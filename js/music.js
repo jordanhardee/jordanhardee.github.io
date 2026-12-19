@@ -76,15 +76,18 @@
       refresh();
     });
   }
-  // The game has its own audio. Do not mix the SM64 menu music into DOOM.
+  // These games have their own audio. Do not mix the SM64 menu music into them.
+  const gameWindows = new Set(['doom', 'space-cadet-pinball']);
   document.addEventListener('xp:window-opened', event => {
-    if (event.detail?.window !== 'doom') return;
-    activeVideos.add('doom');
+    const game = event.detail?.window;
+    if (!gameWindows.has(game)) return;
+    activeVideos.add(game);
     audio.pause();
     refresh();
   });
   document.addEventListener('xp:closed', event => {
-    if (event.detail?.window !== 'doom' || !activeVideos.delete('doom')) return;
+    const game = event.detail?.window;
+    if (!gameWindows.has(game) || !activeVideos.delete(game)) return;
     if (enabled) tryPlay();
     refresh();
   });

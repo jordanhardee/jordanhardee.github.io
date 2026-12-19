@@ -27,6 +27,7 @@
       'cursor-phreak': 'CursorPhreak',
       'club-penguin': 'Club Penguin',
       doom: 'DOOM',
+      'space-cadet-pinball': '3D Pinball',
       'cmd-terminal': 'Command Prompt',
       'kali-terminal': 'Kali terminal',
       'contact': 'Contact',

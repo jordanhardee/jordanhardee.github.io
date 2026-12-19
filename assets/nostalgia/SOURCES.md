@@ -33,6 +33,7 @@ All images on the desktop are sourced from identifiable historical app art, arch
 | AIM | [Wikimedia Commons, AOL Instant Messenger original brand logo](https://commons.wikimedia.org/wiki/File:AIM_logo.svg): authentic yellow running man with blue AOL triangle, converted from vector to a transparent PNG. This is the original brand mark, **not verified as the executable's `.ico` bitmap**. |
 | Pirates of the Caribbean Online | [2007 MMO promotional artwork](https://www.imdb.com/title/tt1042425/), cropped around the actual Disney Pirates Online title. **Exact launcher `.ico` not recovered.** |
 | VirtualBox | [Old Application Icons archive, innotek 2007](https://winclassic.github.io/icons): original 32 × 32 historical `.ico`. |
+| Space Cadet Pinball | [k4zmu2a/SpaceCadetPinball `Icon_128x128.png`](https://github.com/k4zmu2a/SpaceCadetPinball/blob/master/SpaceCadetPinball/Icon_128x128.png) (MIT-licensed decompilation): the game's chrome-pinball program icon, resized to 96 × 96. Functions as an XP shortcut that opens the game from [alula's hosted WebAssembly build](https://pinball.alula.me/) ([source](https://github.com/alula/SpaceCadetPinball)); the game files are served by that site, not this repository. |
 | Floppa.exe | Circular transparent crop from the desktop shortcut screenshot provided by the site owner, retaining the recognizable cat head and shortcut arrow. Functions as an XP shortcut. |
 
 ## Classic Mac OS X icons (upper left)

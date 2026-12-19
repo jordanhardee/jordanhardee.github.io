@@ -13,9 +13,11 @@ test('all vintage app icons, Floppa, and the orange penguin use local PNG artwor
     .map(match => match[1].split('?')[0])
     .filter(path => !path.endsWith('/mywebsearch-toolbar.png') && !path.endsWith('/internet-explorer-6.png')); // New IE app artwork isn't part of the original desktop icon set.
   // The Club Penguin app reuses the original orange-penguin image in its
-  // title bar and taskbar without introducing a new imitation.
-  assert.equal(requested.length, 34);
-  assert.equal(new Set(requested).size, 32);
+  // title bar and taskbar without introducing a new imitation. The Space
+  // Cadet Pinball icon likewise appears on the desktop, in its title bar,
+  // in Start > Games, and on the taskbar.
+  assert.equal(requested.length, 38);
+  assert.equal(new Set(requested).size, 33);
   for (const relativePath of requested) {
     assert.ok(existsSync(join(root, relativePath)), `${relativePath} is missing`);
     const bytes = readFileSync(join(root, relativePath));

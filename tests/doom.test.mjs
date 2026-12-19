@@ -28,7 +28,7 @@ test('engine is original shareware and self-hosted, with MIDI bypass', () => {
   assert.match(workflow, /DOOM_ENGINE_REV=e0ba810/);
   assert.match(workflow, /DOOM_SHAREWARE_REV=dd321b5/);
   assert.match(workflow, /sha256sum --check --status/);
-  assert.match(music, /event\.detail\?\.window !== 'doom'/);
+  assert.match(music, /gameWindows = new Set\(\['doom'/);
 });
 
 test('on-screen controls send one keyboard event to window, not duplicate targets', () => {
