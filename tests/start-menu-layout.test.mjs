@@ -14,7 +14,7 @@ test('Start menu has the classic two columns, header, and footer', () => {
   assert.match(html, /class="xp-menu-side"/);
   assert.match(html, /class="xp-menu-bottom"/);
   assert.match(html, /id="xp-all-programs-toggle"[^>]*aria-expanded="false"/);
-  assert.match(html, /id="xp-nostalgia-toggle"[^>]*role="switch"/);
+  assert.match(html, /id="xp-fart-toggle"[^>]*role="switch"/);
   // Asset cache-busters change when apps are released; verify the script remains loaded.
   assert.match(html, /js\/start-menu\.js\?v=[^"\s]+/);
   assert.match(css, /\.xp-menu-columns\s*\{[^}]*display:\s*grid;[^}]*grid-template-columns:/s);

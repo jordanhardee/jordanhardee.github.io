@@ -8,6 +8,8 @@ const script = readFileSync(new URL('../js/start-menu.js', import.meta.url), 'ut
 function makePage(withAudio, muted = false) {
   let clicks = 0;
   let sounds = 0;
+  let update;
+  let label;
   const attributes = {};
   const start = {
     addEventListener(type, handler) { if (type === 'click') clicks = handler; },
@@ -16,7 +18,7 @@ function makePage(withAudio, muted = false) {
   };
   const menu = {
     hidden: true,
-    setAttribute() {},
+    setAttribute(name, value) { if (name === 'aria-label') label = value; },
     querySelectorAll() { return []; },
     contains() { return false; },
   };
@@ -28,13 +30,13 @@ function makePage(withAudio, muted = false) {
   const document = {
     currentScript: { src: 'https://example.test/js/start-menu.js' },
     getElementById(id) {
-      if (id === 'xp-fart-toggle') return { getAttribute: () => String(muted) };
+      if (id === 'xp-fart-toggle') return { getAttribute: () => String(!muted) };
       return id === 'xp-start-button' ? start : id === 'xp-start-menu' ? menu : id === 'xp-start-label' ? startLabel : null; },
-    addEventListener() {},
+    addEventListener(type, fn) { if (type === 'xp:fart-mode') update = fn; },
   };
   const window = {};
   vm.runInNewContext(script, { document, window, URL, console, Math, ...(withAudio ? {Audio:AudioMock} : {}) });
-  return { open: () => clicks(), menu, attributes, startLabel, getSounds: () => sounds };
+  return { open: () => clicks(), menu, attributes, startLabel, getSounds: () => sounds, getLabel: () => label, setMuted(value) { muted = value; update(); } };
 }
 
 test('fart plays on opening but not closing the XP menu', () => {
@@ -59,9 +61,25 @@ test('menu still opens if the browser has no Web Audio API', () => {
   assert.equal(page.getSounds(), 0);
 });
 
-test('silencing the fart leaves Start functional', () => {
+test('disabling Fart Mode keeps the Start label and suppresses audio', () => {
   const page = makePage(true, true);
   page.open();
   assert.equal(page.menu.hidden, false);
   assert.equal(page.getSounds(), 0);
+  assert.equal(page.startLabel.textContent, 'start');
+});
+
+test('Fart Mode changes both labels immediately while the menu is open', () => {
+  const page = makePage(true);
+  page.open();
+  page.setMuted(true);
+  assert.equal(page.startLabel.textContent, 'start');
+  assert.equal(page.getLabel(), 'Start menu');
+  page.open();
+  page.open();
+  assert.equal(page.getSounds(), 1);
+  page.setMuted(false);
+  assert.equal(page.startLabel.textContent, 'fart');
+  assert.equal(page.getLabel(), 'Fart menu');
+  assert.equal(page.getSounds(), 1);
 });

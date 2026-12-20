@@ -22,9 +22,8 @@
     show();
   };
 
-  function preference(id, update) {
+  function preference(id, update, key = 'jordanhardee-' + id) {
     const input = $(id);
-    const key = 'jordanhardee-' + id;
     const prop = input.type === 'checkbox' ? 'checked' : 'value';
     try {
       const saved = localStorage.getItem(key);
@@ -39,13 +38,17 @@
     });
     update?.(input[prop]);
   }
-  const nostalgia = $('xp-nostalgia-toggle');
-  function syncNostalgia() { $('cp-nostalgia').checked = nostalgia.getAttribute('aria-checked') === 'true'; }
-  syncNostalgia();
-  nostalgia.addEventListener('click', syncNostalgia);
-  $('cp-nostalgia').onchange = () => nostalgia.click();
   const fart = $('xp-fart-toggle');
-  preference('cp-fart', muted => fart.setAttribute('aria-checked', String(muted)));
+  // The previous checkbox stored the inverse (silence sound).
+  try {
+    if (localStorage.getItem('jordanhardee-fart-mode') === null) {
+      $('cp-fart').checked = localStorage.getItem('jordanhardee-cp-fart') !== 'true';
+    }
+  } catch {}
+  preference('cp-fart', enabled => {
+    fart.setAttribute('aria-checked', String(enabled));
+    document.dispatchEvent(new CustomEvent('xp:fart-mode'));
+  }, 'jordanhardee-fart-mode');
   fart.onclick = () => $('cp-fart').click();
   preference('cp-shortcuts', visible => document.body.classList.toggle('hide-shortcuts', !visible));
   preference('cp-session', enabled => { if (!enabled) sessionAudio.pause(); });

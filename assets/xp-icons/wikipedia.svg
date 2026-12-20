@@ -1,8 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
 <defs>
-<radialGradient id="paper" cx="30%" cy="16%" r="90%"><stop stop-color="#ffffff"/><stop offset=".56" stop-color="#f7fbff"/><stop offset="1" stop-color="#b5cbe9"/></radialGradient>
+<radialGradient id="paper" cx="27%" cy="19%" r="81%"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#f7fbff"/><stop offset="1" stop-color="#b5cbe9"/></radialGradient>
+<filter id="relief" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+  <feDropShadow result="base" dx="0.8" dy="1.2" stdDeviation=".45" flood-color="#10214c" flood-opacity=".85"/>
+  <feSpecularLighting in="SourceAlpha" surfaceScale="2" specularConstant=".65" specularExponent="28" lighting-color="white" result="rim">
+    <feDistantLight azimuth="225" elevation="48"/>
+  </feSpecularLighting>
+  <feComposite in="rim" in2="SourceAlpha" operator="in" result="edge"/>
+  <feMerge><feMergeNode in="base"/><feMergeNode in="edge"/></feMerge>
+</filter>
 </defs>
+<g filter="url(#relief)">
 <circle cx="24" cy="24" r="21" fill="url(#paper)" stroke="#25385b"/>
 <path d="M6 15Q24 20 42 15M6 34Q24 29 42 34M24 3Q5 24 24 45Q43 24 24 3" fill="none" stroke="#8291a4" stroke-width="1"/>
 <text x="24" y="33" fill="#1a2031" font-family="Georgia,serif" font-weight="bold" font-size="31" text-anchor="middle">W</text>
+<path d="M6 20Q10 4 27 5" fill="none" stroke="white" stroke-width="2"/>
+</g>
 </svg>

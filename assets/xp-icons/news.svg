@@ -1,12 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
 <defs>
-<radialGradient id="blue" cx="30%" cy="16%" r="90%"><stop stop-color="#aef8ff"/><stop offset=".56" stop-color="#3694ee"/><stop offset="1" stop-color="#10348c"/></radialGradient>
-<radialGradient id="steel" cx="30%" cy="16%" r="90%"><stop stop-color="#ffffff"/><stop offset=".56" stop-color="#cad6ea"/><stop offset="1" stop-color="#657592"/></radialGradient>
-<radialGradient id="paper" cx="30%" cy="16%" r="90%"><stop stop-color="#ffffff"/><stop offset=".56" stop-color="#f7fbff"/><stop offset="1" stop-color="#b5cbe9"/></radialGradient>
+<radialGradient id="blue" cx="27%" cy="19%" r="81%"><stop stop-color="#aef8ff"/><stop offset=".48" stop-color="#3694ee"/><stop offset="1" stop-color="#10348c"/></radialGradient>
+<radialGradient id="steel" cx="27%" cy="19%" r="81%"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#cad6ea"/><stop offset="1" stop-color="#657592"/></radialGradient>
+<radialGradient id="paper" cx="27%" cy="19%" r="81%"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#f7fbff"/><stop offset="1" stop-color="#b5cbe9"/></radialGradient>
+<filter id="relief" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+  <feDropShadow result="base" dx="0.8" dy="1.2" stdDeviation=".45" flood-color="#10214c" flood-opacity=".85"/>
+  <feSpecularLighting in="SourceAlpha" surfaceScale="2" specularConstant=".65" specularExponent="28" lighting-color="white" result="rim">
+    <feDistantLight azimuth="225" elevation="48"/>
+  </feSpecularLighting>
+  <feComposite in="rim" in2="SourceAlpha" operator="in" result="edge"/>
+  <feMerge><feMergeNode in="base"/><feMergeNode in="edge"/></feMerge>
+</filter>
 </defs>
-<path d="M6 7L31 2 40 10V40L6 46Z" fill="url(#paper)" stroke="#25385b" stroke-width="1"/>
-<path d="M31 2V12L40 10Z" fill="url(#steel)" stroke="#25385b" stroke-width="1"/>
-<path d="M10 25L34 21M10 30L34 26M10 35L34 31M10 40L27 37" fill="none" stroke="#576f99" stroke-width="2"/>
-<path d="M10 13L28 10V18L10 21Z" fill="url(#blue)" stroke="#25385b" stroke-width="1"/>
-<path d="M40 16L45 15V37Q45 41 40 40Z" fill="url(#steel)" stroke="#25385b" stroke-width="1"/>
+<g filter="url(#relief)">
+<path d="M4 11 35 5 42 11 45 36Q46 40 40 41L11 45Z" fill="url(#steel)" stroke="#283958"/>
+  <path d="M2 9 36 3 40 36Q40 40 44 39L11 45Q6 45 6 40Z" fill="url(#paper)" stroke="#384969"/>
+  <g transform="rotate(-9 20 22)">
+    <path d="M7 9H35V18H7Z" fill="url(#blue)"/>
+    <text x="21" y="16.5" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="8" fill="white">NEWS</text>
+    <path d="M7 21H35" stroke="#ce3021" stroke-width="2"/>
+    <path d="M7 25H18M7 29H18M7 33H18M7 37H17M21 25H35M21 29H35M21 33H35M21 37H34" stroke="#405476" stroke-width="1.5"/>
+  </g>
+  <circle cx="33" cy="33" r="12" fill="url(#blue)" stroke="#163b73"/>
+  <path d="M22 31 27 24 33 23 36 27 31 30 33 33 28 34 28 39 25 37ZM36 33 43 30 44 35 38 42 34 38Z" fill="#91d83e" stroke="#378534" stroke-width=".7"/>
+  <path d="M24 29Q28 22 36 24" stroke="white" opacity=".85" stroke-width="2" fill="none"/>
+</g>
 </svg>

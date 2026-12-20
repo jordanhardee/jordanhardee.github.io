@@ -1,8 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
 <defs>
-<radialGradient id="steel" cx="30%" cy="16%" r="90%"><stop stop-color="#ffffff"/><stop offset=".56" stop-color="#cad6ea"/><stop offset="1" stop-color="#657592"/></radialGradient>
-<radialGradient id="red" cx="30%" cy="16%" r="90%"><stop stop-color="#ffb496"/><stop offset=".56" stop-color="#ef4231"/><stop offset="1" stop-color="#8a0812"/></radialGradient>
+<radialGradient id="steel" cx="27%" cy="19%" r="81%"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#cad6ea"/><stop offset="1" stop-color="#657592"/></radialGradient>
+<radialGradient id="red" cx="27%" cy="19%" r="81%"><stop stop-color="#ffb496"/><stop offset=".48" stop-color="#ef4231"/><stop offset="1" stop-color="#8a0812"/></radialGradient>
+<filter id="relief" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+  <feDropShadow result="base" dx="0.8" dy="1.2" stdDeviation=".45" flood-color="#10214c" flood-opacity=".85"/>
+  <feSpecularLighting in="SourceAlpha" surfaceScale="2" specularConstant=".65" specularExponent="28" lighting-color="white" result="rim">
+    <feDistantLight azimuth="225" elevation="48"/>
+  </feSpecularLighting>
+  <feComposite in="rim" in2="SourceAlpha" operator="in" result="edge"/>
+  <feMerge><feMergeNode in="base"/><feMergeNode in="edge"/></feMerge>
+</filter>
 </defs>
+<g filter="url(#relief)" transform="rotate(-8 24 24)">
 <path d="M24 2Q35 9 44 8Q44 36 24 46Q4 36 4 8Q15 9 24 2Z" fill="url(#steel)" stroke="#25385b" stroke-width="1"/>
 <path d="M24 6L40 11Q39 33 24 41Z M24 6L8 11Q8 19 11 24H37Q34 34 24 41Z" fill="url(#red)" stroke="#932221" stroke-width="1"/>
+<path d="M7 12Q8 30 23 42M10 11L23 7" fill="none" stroke="white" stroke-width="1.4"/><circle cx="8" cy="12" r="1.3" fill="#3c5069"/><circle cx="40" cy="12" r="1.3" fill="#3c5069"/><circle cx="24" cy="42" r="1.3" fill="#3c5069"/>
+</g>
 </svg>

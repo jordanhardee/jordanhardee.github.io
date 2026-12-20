@@ -29,7 +29,7 @@ test('retro terminal launchers have actual windows, inputs, and taskbar buttons'
   assert.match(html, /data-launch="club-penguin"/);
 });
 
-test('CMD, Club Penguin, Kali and the iOS folder are nostalgia-only Easter eggs, absent from every Start menu section', () => {
+test('CMD, Club Penguin, Kali and the iOS folder are desktop Easter eggs, absent from every Start menu section', () => {
   const menuStart = html.indexOf('<nav class="xp-start-menu"');
   const menu = html.slice(menuStart, html.indexOf('</nav>', menuStart) + '</nav>'.length);
   assert.ok(menu.length > 0, 'Start menu markup missing');
@@ -37,8 +37,8 @@ test('CMD, Club Penguin, Kali and the iOS folder are nostalgia-only Easter eggs,
     assert.doesNotMatch(menu, new RegExp(`data-open-window="${name}"`), `${name} appears in Start menu`);
   }
   assert.doesNotMatch(menu, /Club Penguin|Kali Terminal|Command Prompt|>CMD</i);
-  assert.match(windowModule, /nostalgiaOnlyApps\.has\(module\.dataset\.window\).*nostalgia-mode/);
-  assert.match(startMenu, /\['cmd-terminal', 'club-penguin', 'kali-terminal', 'ios-device'\]\.forEach\(window/);
+  assert.doesNotMatch(windowModule, /nostalgiaOnlyApps/);
+  assert.doesNotMatch(startMenu, /nostalgiaPreference/);
 });
 
 test('fake CMD and Kali accept commands but safely render input as text', () => {

@@ -1,10 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
 <defs>
-<radialGradient id="blue" cx="30%" cy="16%" r="90%"><stop stop-color="#aef8ff"/><stop offset=".56" stop-color="#3694ee"/><stop offset="1" stop-color="#10348c"/></radialGradient>
-<radialGradient id="gold" cx="30%" cy="16%" r="90%"><stop stop-color="#fffabe"/><stop offset=".56" stop-color="#ffc233"/><stop offset="1" stop-color="#c15c06"/></radialGradient>
-<radialGradient id="red" cx="30%" cy="16%" r="90%"><stop stop-color="#ffb496"/><stop offset=".56" stop-color="#ef4231"/><stop offset="1" stop-color="#8a0812"/></radialGradient>
-<radialGradient id="green" cx="30%" cy="16%" r="90%"><stop stop-color="#ebffa6"/><stop offset=".56" stop-color="#81c942"/><stop offset="1" stop-color="#146632"/></radialGradient>
+<radialGradient id="blue" cx="27%" cy="19%" r="81%"><stop stop-color="#aef8ff"/><stop offset=".48" stop-color="#3694ee"/><stop offset="1" stop-color="#10348c"/></radialGradient>
+<radialGradient id="gold" cx="27%" cy="19%" r="81%"><stop stop-color="#fffabe"/><stop offset=".48" stop-color="#ffc233"/><stop offset="1" stop-color="#c15c06"/></radialGradient>
+<radialGradient id="red" cx="27%" cy="19%" r="81%"><stop stop-color="#ffb496"/><stop offset=".48" stop-color="#ef4231"/><stop offset="1" stop-color="#8a0812"/></radialGradient>
+<radialGradient id="green" cx="27%" cy="19%" r="81%"><stop stop-color="#ebffa6"/><stop offset=".48" stop-color="#81c942"/><stop offset="1" stop-color="#146632"/></radialGradient>
+<filter id="relief" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+  <feDropShadow result="base" dx="0.8" dy="1.2" stdDeviation=".45" flood-color="#10214c" flood-opacity=".85"/>
+  <feSpecularLighting in="SourceAlpha" surfaceScale="2" specularConstant=".65" specularExponent="28" lighting-color="white" result="rim">
+    <feDistantLight azimuth="225" elevation="48"/>
+  </feSpecularLighting>
+  <feComposite in="rim" in2="SourceAlpha" operator="in" result="edge"/>
+  <feMerge><feMergeNode in="base"/><feMergeNode in="edge"/></feMerge>
+</filter>
 </defs>
+<g filter="url(#relief)">
 <rect x="3" y="3" width="12" height="12" rx="2" fill="url(#gold)" stroke="#354266"/>
 <rect x="18" y="3" width="12" height="12" rx="2" fill="url(#blue)" stroke="#354266"/>
 <rect x="33" y="3" width="12" height="12" rx="2" fill="url(#red)" stroke="#354266"/>
@@ -14,4 +23,6 @@
 <rect x="3" y="33" width="12" height="12" rx="2" fill="url(#red)" stroke="#354266"/>
 <rect x="18" y="33" width="12" height="12" rx="2" fill="url(#green)" stroke="#354266"/>
 <rect x="33" y="33" width="12" height="12" rx="2" fill="url(#gold)" stroke="#354266"/>
+
+</g>
 </svg>

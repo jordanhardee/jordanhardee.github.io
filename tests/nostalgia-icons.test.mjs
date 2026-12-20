@@ -51,11 +51,10 @@ test('iOS icons live on the iPod inside the desktop iOS folder', () => {
   }
 });
 
-test('nostalgia icons default to visible and have a persistent Start menu switch', () => {
-  assert.match(stylesheet, /\.nostalgia-layer\s*\{\s*display:\s*none\s*!important;/);
-  assert.match(markup, /id="xp-nostalgia-toggle"[^>]*role="switch"[^>]*aria-checked="true"/);
-  assert.match(startMenu, /localStorage\.getItem\(nostalgiaPreference\) !== 'off'/);
-  assert.match(startMenu, /setNostalgiaMode\(nostalgiaEnabled\)/);
-  assert.match(startMenu, /localStorage\.setItem\(nostalgiaPreference/);
+test('vintage shortcuts stay visible regardless of old preferences', () => {
+  assert.match(markup, /<aside class="desktop-icon-museum"/);
+  assert.doesNotMatch(stylesheet, /nostalgia-mode/);
+  assert.doesNotMatch(markup, /xp-nostalgia-toggle|cp-nostalgia/);
+  assert.doesNotMatch(startMenu, /nostalgiaPreference|setNostalgiaMode/);
   assert.match(stylesheet, /html, body\s*\{\s*height:\s*100%;\s*overflow:\s*hidden;/);
 });

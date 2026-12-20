@@ -15,7 +15,7 @@ test('Start menu footer is just Log Off and Turn Off Computer', () => {
   assert.doesNotMatch(footer, /xp-nostalgia-toggle|xp-menu-dismiss|Close Menu/);
   // The switches moved into the right-hand column.
   const side = html.slice(html.indexOf('<div class="xp-menu-side">'), html.indexOf('<div class="xp-menu-bottom">'));
-  assert.match(side, /id="xp-nostalgia-toggle"/);
+  assert.match(side, /id="xp-fart-toggle"/);
   assert.match(html, /js\/xp-session\.js\?v=/);
 });
 

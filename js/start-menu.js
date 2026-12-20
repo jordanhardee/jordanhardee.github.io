@@ -3,8 +3,7 @@
   const start = document.getElementById('xp-start-button');
   const startLabel = document.getElementById('xp-start-label');
   const menu = document.getElementById('xp-start-menu');
-  const nostalgiaToggle = document.getElementById('xp-nostalgia-toggle');
-  const nostalgiaDescription = document.getElementById('xp-nostalgia-description');
+  const fartToggle = document.getElementById('xp-fart-toggle');
   const allProgramsToggle = document.getElementById('xp-all-programs-toggle');
   const allProgramsLabel = document.getElementById('xp-all-programs-label');
   const programList = document.getElementById('xp-program-list');
@@ -33,7 +32,6 @@
     guestbook: new URL('./guestbook.mjs?v=20261101-guestbook', document.currentScript.src).href,
   };
   const loadedApps = new Set();
-  let openedOnce = false;
   let kaliSoundActive = false;
   // The short "Dry fart" sound from the Archive.org Fart Sounds collection.
   // Playing directly inside the click handler satisfies iOS audio gesture rules.
@@ -46,7 +44,6 @@
   }
 
   function playFart() {
-    if (document.getElementById('xp-fart-toggle')?.getAttribute('aria-checked') === 'true') return;
     if (!fartAudio || kaliSoundActive) return;
     try {
       fartAudio.pause();
@@ -109,40 +106,17 @@
   });
   menuDismiss?.addEventListener('click', () => showMenu(false));
 
-  const nostalgiaPreference = 'jordanhardee-nostalgia-mode';
-  function setNostalgiaMode(enabled) {
-    document.body?.classList?.toggle('nostalgia-mode', enabled);
-    nostalgiaToggle?.setAttribute('aria-checked', String(enabled));
-    if (nostalgiaDescription) nostalgiaDescription.textContent = enabled
-      ? 'On · vintage icons visible'
-      : 'Off · show vintage icons';
+  function updateStartLabel() {
+    const enabled = fartToggle?.getAttribute('aria-checked') !== 'false';
+    if (!enabled) fartAudio?.pause();
+    if (startLabel) startLabel.textContent = enabled ? 'fart' : 'start';
+    menu.setAttribute('aria-label', enabled ? 'Fart menu' : 'Start menu');
+    return enabled;
   }
-  let nostalgiaEnabled = true;
-  try { nostalgiaEnabled = localStorage.getItem(nostalgiaPreference) !== 'off'; } catch { /* private mode */ }
-  setNostalgiaMode(nostalgiaEnabled);
-  nostalgiaToggle?.addEventListener('click', () => {
-    const enabled = !document.body?.classList?.contains('nostalgia-mode');
-    setNostalgiaMode(enabled);
-    if (!enabled) {
-      // These Easter eggs are only available while nostalgia mode is active.
-      ['cmd-terminal', 'club-penguin', 'kali-terminal', 'ios-device'].forEach(window => {
-        document.dispatchEvent(new CustomEvent('xp:close-window', { detail: { window } }));
-      });
-    }
-    try { localStorage.setItem(nostalgiaPreference, enabled ? 'on' : 'off'); } catch { /* private mode */ }
-    showMenu(false);
-  });
-
+  document.addEventListener('xp:fart-mode', updateStartLabel);
   start.addEventListener('click', () => {
     const opening = menu.hidden;
-    if (opening) {
-      playFart();
-      if (!openedOnce) {
-        openedOnce = true;
-        if (startLabel) startLabel.textContent = 'fart';
-        menu.setAttribute('aria-label', 'Fart menu');
-      }
-    }
+    if (opening && updateStartLabel()) playFart();
     showMenu(opening);
   });
   const folderButtons = Array.from(menu.querySelectorAll('[data-folder-toggle]'));

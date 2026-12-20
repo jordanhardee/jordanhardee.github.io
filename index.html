@@ -6,7 +6,7 @@
     <link rel="icon" href="/assets/img/icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Jordan's personal website.">
-    <link rel="stylesheet" href="css/style.css?v=20261220-sbsettings">
+    <link rel="stylesheet" href="css/style.css?v=xp-refresh-1">
     <link rel="stylesheet" href="css/jpod.css?v=20261220-sbsettings">
     <script>
       // Libreboot boot screen (js/libreboot-boot.js): once per browser, on ?boot, or from Start > Restart.
@@ -107,7 +107,7 @@
       <button class="aquarium-glass-repair" type="button" hidden>Repair glass</button>
       <span class="aquarium-glass-status" role="status" aria-live="polite"></span>
     </div>
-    <aside class="desktop-icon-museum nostalgia-layer" aria-label="Classic application shortcuts">
+    <aside class="desktop-icon-museum" aria-label="Classic application shortcuts">
       <section class="nostalgia-icon-section" aria-label="Desktop shortcuts">
         <div class="nostalgia-icon-grid">
           <button class="xp-desktop-shortcut" id="floppa-exe-shortcut" type="button" aria-label="Floppa.exe desktop shortcut. Double-click on desktop or tap on mobile to open." aria-pressed="false" title="Floppa.exe — double-click or tap to open">
@@ -131,7 +131,7 @@
             <span class="xp-desktop-shortcut-label">Space Cadet Pinball</span>
           </button>
           <button class="nostalgia-desktop-icon nostalgia-launcher club-penguin-shortcut" id="club-penguin-shortcut" data-launch="club-penguin" type="button" title="Play Club Penguin.exe"><img src="assets/nostalgia/club-penguin/orange-penguin.png" alt=""><span>Club Penguin</span></button>
-          <button class="nostalgia-desktop-icon nostalgia-launcher xp-folder-shortcut" id="ios-folder-shortcut" data-launch="ios-device" type="button" title="iOS — open the folder"><img src="assets/windows-xp/folder.ico" alt=""><span>iOS</span></button>
+          <button class="nostalgia-desktop-icon nostalgia-launcher xp-folder-shortcut" id="ios-folder-shortcut" data-launch="ios-device" type="button" title="iOS — open the folder"><img src="assets/windows-xp/folder.png" alt=""><span>iOS</span></button>
         </div>
       </section>
       <section class="nostalgia-icon-section nostalgia-mac-section" aria-label="Additional classic application shortcuts">
@@ -403,13 +403,13 @@
               </div>
               <fieldset id="cp-display" hidden>
                 <legend>Desktop</legend>
-                <label><input type="checkbox" id="cp-nostalgia"> Nostalgia Mode</label>
+
                 <label><input type="checkbox" id="cp-shortcuts" checked> Show application shortcuts</label>
               </fieldset>
               <fieldset id="cp-sounds" hidden>
                 <legend>Sound scheme</legend>
                 <label><input type="checkbox" id="cp-session" checked> Play Windows XP system sounds</label>
-                <label><input type="checkbox" id="cp-fart"> Silence fart sound</label>
+                <label><input type="checkbox" id="cp-fart" checked> Fart Mode</label>
                 <label>Program event <select id="cp-event"><option>Startup</option><option>Shutdown</option><option>Logoff</option><option>Logon</option></select></label>
                 <button id="cp-play">▶ Play sound</button>
               </fieldset>
@@ -444,6 +444,7 @@
           </nav>
           <input hidden id="media-file" type="file" accept="audio/*" multiple>
           <dialog id="media-about"><strong>Windows Media Player for Windows XP</strong><p>A browser recreation of version 8.00.</p><form method="dialog"><button>OK</button></form></dialog>
+          <div class="media-brand"><img src="assets/windows-xp/player.png" alt="">Windows Media Player<span></span><button id="media-list-toggle" aria-pressed="true" title="Show or hide playlist">Playlist</button></div>
           <div class="media-main">
             <nav class="media-features" aria-label="Player features">
               <button id="media-playing" aria-pressed="true">Now Playing</button>
@@ -452,12 +453,17 @@
               <button id="media-library" aria-pressed="false">Media Library</button>
               <button disabled>Radio Tuner</button>
               <button disabled>Copy to CD or Device</button>
-              <button disabled>Skin Chooser</button>
+              <button id="media-skin" aria-pressed="false">Skin Chooser</button>
             </nav>
             <div class="media-stage">
               <canvas class="media-canvas" id="media-canvas" aria-label="Music visualization"></canvas>
               <div class="media-now" aria-live="polite"><strong id="media-title">Pick a track</strong><span id="media-artist">Windows Media Player</span></div>
-              <div class="media-viz-name" id="media-viz-name">Spectrum Bars</div>
+              <div class="media-presets">
+                <button id="media-viz-back" title="Previous visualization" aria-label="Previous visualization">◀</button>
+                <select id="media-viz-name" aria-label="Visualization"></select>
+                <button id="media-viz" title="Next visualization" aria-label="Next visualization">▶</button>
+                <button id="media-expand" title="Full screen" aria-label="Full screen">⛶</button>
+              </div>
             </div>
             <aside class="media-playlist" aria-label="Playlist">
               <div class="media-playlist-head">Now Playing</div>
@@ -472,7 +478,7 @@
               <button class="media-btn" id="media-stop" type="button" aria-label="Stop" title="Stop">■</button>
               <button class="media-btn" id="media-next" type="button" aria-label="Next track" title="Next">⏭</button>
               <span class="media-time" id="media-time">0:00 / 0:00</span>
-              <button class="media-viz-button" id="media-viz" type="button" title="Next visualization">Visualizations</button>
+
               <div class="media-volume"><button id="media-mute" aria-label="Mute" aria-pressed="false" title="Mute"><svg width="17" height="16" viewBox="0 0 17 16"><path d="M1 6H4L9 2V14L4 10H1Z" fill="currentColor"/><path d="M11 5Q15 8 11 11M13 2Q19 8 13 14" stroke="currentColor" fill="none"/></svg></button><input id="media-volume" type="range" min="0" max="100" value="80" aria-label="Volume"></div>
             </div>
           </div>
@@ -932,20 +938,15 @@
           </div>
           <div class="xp-menu-side-group xp-menu-preferences">
             <button class="xp-menu-item" data-open-window="control-panel" type="button"><img class="xp-menu-image-icon" src="assets/windows-xp/control.ico" alt=""><span class="xp-menu-label"><strong>Control Panel</strong></span></button>
-            <button class="xp-menu-item xp-nostalgia-toggle" id="xp-nostalgia-toggle" type="button" role="switch" aria-checked="true">
-              <img class="xp-app-icon xp-art" src="assets/xp-icons/nostalgia.svg" alt="">
-              <span class="xp-menu-label"><strong>Nostalgia Mode</strong><small id="xp-nostalgia-description">On · vintage icons visible</small></span>
-              <span class="xp-nostalgia-track" aria-hidden="true"><span></span></span>
-            </button>
-            <button class="xp-menu-item xp-nostalgia-toggle" id="xp-fart-toggle" type="button" role="switch" aria-checked="false">
+            <button class="xp-menu-item xp-fart-toggle" id="xp-fart-toggle" type="button" role="switch" aria-checked="true">
               <img class="xp-menu-image-icon" src="assets/windows-xp/sound.png" alt="">
-              <span class="xp-menu-label"><strong>Silence fart sound</strong></span>
-              <span class="xp-nostalgia-track" aria-hidden="true"><span></span></span>
+              <span class="xp-menu-label"><strong>Fart Mode</strong></span>
+              <span class="xp-switch-track" aria-hidden="true"><span></span></span>
             </button>
             <button class="xp-menu-item xp-floppa-toggle" id="xp-floppa-toggle" type="button" role="switch" aria-checked="true" hidden>
               <img class="xp-app-icon xp-art" src="assets/xp-icons/cats.svg" alt="">
               <span class="xp-menu-label"><strong>Floppa Friday</strong><small id="xp-floppa-description">On · roaming Floppa visible</small></span>
-              <span class="xp-nostalgia-track" aria-hidden="true"><span></span></span>
+              <span class="xp-switch-track" aria-hidden="true"><span></span></span>
             </button>
           </div>
           <div class="xp-menu-side-group">
@@ -1136,7 +1137,7 @@
     <script src="js/hacker-news.js?v=20261029-three-panels"></script>
     <script src="js/apod.js?v=20261029-apod-scroll"></script>
     <script src="js/daily-office.js?v=20261029-xp-lazy-offices"></script>
-    <script src="js/module-fullscreen.js?v=20261220-sbsettings"></script>
+    <script src="js/module-fullscreen.js?v=xp-refresh-1"></script>
     <script src="js/window-text-size.js?v=20261029-first-launch"></script>
     <script src="js/window-manager.js?v=20261220-sbsettings"></script>
     <script src="js/internet-explorer.js?v=20261104-ie6-back"></script>
@@ -1163,14 +1164,14 @@
     </script>
     <script src="js/release-cats.js?v=20261108-catfish"></script>
     <script src="js/floppa-friday.js?v=20261107-friday-toggle"></script>
-    <script src="js/start-menu.js?v=20261220-sbsettings"></script>
-    <script src="js/control-panel.js?v=20261220"></script>
+    <script src="js/start-menu.js?v=xp-refresh-1"></script>
+    <script src="js/control-panel.js?v=xp-refresh-1"></script>
     <script src="js/xp-session.js?v=20261220-sounds"></script>
     <script src="js/desktop-apps.js?v=20261220-app-icons"></script>
     <script src="js/desktop-icons.js?v=20261220-app-icons"></script>
     <script src="js/jpod.js?v=20261220-extra-pages"></script>
     <script src="js/music.js?v=20261219-space-cadet-pinball"></script>
-    <script src="js/media-player.js?v=20261220-sbsettings"></script>
+    <script src="js/media-player.js?v=xp-refresh-1"></script>
     <script src="js/screensaver.js?v=20261220-effects"></script>
     <script src="js/kali-soundtrack.js?v=20261220-self-hosted-pinball"></script>
     <script src="js/aquarium-construction.js?v=20261110-animated-glass-repair"></script>

@@ -4,7 +4,6 @@
 (function () {
   const modules = [...document.querySelectorAll('[data-window].intel-panel, [data-window].hn-panel, [data-window].apod-panel, [data-window].office-panel, [data-window].xp-app-window')];
   const taskButtons = new Map([...document.querySelectorAll('.xp-task-button')].map(button => [button.dataset.window, button]));
-  const nostalgiaOnlyApps = new Set(['cmd-terminal', 'club-penguin', 'kali-terminal']);
   const casinoApps = new Set(['blackjack', 'brainrot-slots']);
   const casinoGate = document.getElementById('casino-gate');
   const casinoGameName = document.getElementById('casino-gate-game');
@@ -187,7 +186,6 @@
   }
 
   function openApp(module) {
-    if (nostalgiaOnlyApps.has(module.dataset.window) && !document.body.classList.contains('nostalgia-mode')) return;
     if (casinoApps.has(module.dataset.window) && module.classList.contains('module-closed')) {
       requestCasinoAccess(module);
       return;

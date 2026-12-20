@@ -25,7 +25,7 @@
     { title: 'Voodoo People', artist: 'The Prodigy', src: 'https://archive.org/download/prodigydisco_202004/The%20Prodigy/The%20Prodigy/1994%20-%20The%20Prodigy%20-%20Voodoo%20People/01.%20The%20Prodigy%20-%20Voodoo%20People.mp3' },
     { title: 'Holy Moly', artist: 'Floppa Friday', src: 'assets/floppa-friday/holy-moly.mp3' },
   ];
-  const VIZ = ['Spectrum Bars', 'Scope Ribbon', 'Plasma Tunnel', 'Starburst', 'Water Rings'];
+  const VIZ = ['Alchemy • Bloom', 'Alchemy • Vortex', 'Particle Fountain', 'Spectrum Bars', 'Scope Ribbon', 'Plasma Tunnel', 'Starburst', 'Water Rings'];
 
   let audioCtx = null;
   let analyser = null;
@@ -35,6 +35,7 @@
   let current = 0;
   let playing = false;
   let viz = 0;
+  VIZ.forEach(name => vizName.add(new Option(name)));
   let mediaEl = null;
   let mediaSource = null;
   let analysedMedia = true;
@@ -232,7 +233,8 @@
   }
   function updateTime() {
     const { now, total } = position();
-    timeEl.textContent = `${fmt(now)} / ${fmt(total)}`;
+    const time = `${fmt(now)} / ${fmt(total)}`;
+    if (timeEl.textContent !== time) timeEl.textContent = time;
     if (total && document.activeElement !== seek) seek.value = String(Math.round(now / total * 1000));
   }
 
@@ -254,12 +256,45 @@
     if (master) master.gain.value = volume.value / 100;
     if (mediaEl && !analysedMedia) mediaEl.volume = volume.value / 100;
   });
-  function nextViz() { viz = (viz + 1) % VIZ.length; vizName.textContent = VIZ[viz]; vizName.classList.remove('is-flash'); void vizName.offsetWidth; vizName.classList.add('is-flash'); }
-  $('media-viz').addEventListener('click', nextViz);
-  canvas.addEventListener('click', nextViz);
+  function selectViz(index) {
+    viz = (index + VIZ.length) % VIZ.length;
+    vizName.selectedIndex = viz;
+    ctx.clearRect(0, 0, W, H);
+    if (root.classList.contains('is-library')) $('media-playing').click();
+    startLoop();
+  }
+  vizName.onchange = () => selectViz(vizName.selectedIndex);
+  $('media-viz-back').onclick = () => selectViz(viz - 1);
+  $('media-viz').onclick = canvas.onclick = () => selectViz(viz + 1);
+  const stage = canvas.parentElement;
+  $('media-expand').onclick = async () => {
+    if (document.fullscreenElement === stage) return document.exitFullscreen();
+    if (root.classList.contains('expanded')) return root.classList.remove('expanded');
+    if (stage.requestFullscreen) {
+      try { await stage.requestFullscreen(); return; } catch { /* use in-window view */ }
+    }
+    root.classList.add('expanded');
+  };
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') root.classList.remove('expanded');
+  });
+  $('media-list-toggle').onclick = event => {
+    if (root.classList.contains('is-library')) $('media-playing').click();
+    event.currentTarget.setAttribute('aria-pressed', String(!root.classList.toggle('no-list')));
+  };
+  $('media-skin').onclick = event => {
+    event.currentTarget.setAttribute('aria-pressed', String(root.classList.toggle('midnight')));
+  };
+  document.addEventListener('xp:restored', event => {
+    if (event.detail?.window === 'media-player') startLoop();
+  });
+  document.addEventListener('visibilitychange', startLoop);
 
   // Stop the music when the window closes; keep it going when minimized.
-  document.addEventListener('xp:closed', event => { if (event.detail?.window === 'media-player') stop(); });
+  document.addEventListener('xp:closed', event => { if (event.detail?.window === 'media-player') {
+      root.classList.remove('expanded');
+      stop();
+    } });
   document.addEventListener('xp:window-opened', event => {
     if (event.detail?.window !== 'media-player') return;
     highlight();
@@ -387,20 +422,74 @@
 
   function draw(now) {
     frame = 0;
-    if (root.closest('.module-closed, .module-minimized') || document.hidden) return;
+    if (root.classList.contains('is-library') || root.closest('.module-closed, .module-minimized') || document.hidden) return;
     sample(now);
     const t = (now - t0) / 1000;
     const bass = energy(0, 8);
     const mids = energy(8, 48);
-    if (viz === 0) bars(t);
-    else if (viz === 1) scope(t, bass);
-    else if (viz === 2) tunnel(t, bass, mids);
-    else if (viz === 3) starburst(t, bass);
+    if (viz < 2) alchemy(t, bass, mids, viz === 1);
+    else if (viz === 2) fountain(t, bass, mids);
+    else if (viz === 3) bars();
+    else if (viz === 4) scope(t, bass);
+    else if (viz === 5) tunnel(t, bass, mids);
+    else if (viz === 6) starburst(t, bass);
     else rings(t, bass, mids);
     updateTime();
     frame = requestAnimationFrame(draw);
   }
   function startLoop() { if (!frame) frame = requestAnimationFrame(draw); }
+
+  // Layers of luminous, twisting loops with independent bass and treble motion.
+  function alchemy(t, bass, mids, vortex) {
+    const size = Math.min(W, H);
+    ctx.fillStyle = 'rgba(1, 0, 12, .29)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.globalCompositeOperation = 'lighter';
+    const phase = t * .64;
+    for (let layer = 0; layer < 42; layer++) {
+      const z = layer / 42;
+      const twist = phase + z * (1.7 + Math.sin(phase) * .9);
+      const depth = vortex ? (z + t * .24) % 1 : z;
+      const radius = size * (vortex ? .035 + depth ** 2 * .75 : .19 + z * .19 + bass * .095);
+      ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const a = i * Math.PI / 120;
+        const ripple = (wave[Math.floor(i * (wave.length - 1) / 240)] - 128) / 128;
+        const petal = Math.sin(a * (vortex ? 4 : 5) + twist * 2);
+        const r = radius * (1 + (.26 + mids * .33) * petal + .12 * Math.cos(3 * a - t + z * 5) + ripple * .13);
+        const x = Math.cos(a + phase) * r + size * .09 * Math.sin(phase * 2 + depth * 6);
+        const y = Math.sin(a + phase) * r * (.83 + .15 * Math.sin(t + z * 4));
+        ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = `hsla(${190 + 128 * z + 60 * Math.sin(phase) + bass * 36},100%,58%,${.09 + .2 * Math.sin(z * Math.PI)})`;
+      ctx.lineWidth = .6 + bass * 1.2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function fountain(t, bass, mids) {
+    ctx.fillStyle = 'rgba(0, 2, 18, .25)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let j = 0; j < 12; j++) {
+      ctx.fillStyle = `hsl(${(t * 35 + j * 16) % 360}, 100%, 65%)`;
+      for (let i = 0; i < 100; i++) {
+        const u = (i / 100 + t * .45) % 1;
+        const a = j * Math.PI / 6 + t - u * 3;
+        const x = W * (.5 + Math.cos(a) * u * (.42 + mids * .3));
+        const y = H * (.95 - u * (1 - u) * (2.6 + bass + Math.sin(a) * .6));
+        ctx.globalAlpha = 1 - u;
+        const d = 1 + freq[j * 3] / 80 + Math.sin(a) * .7;
+        ctx.fillRect(x, y, d, d);
+      }
+    }
+    ctx.restore();
+  }
 
   function bars() {
     ctx.fillStyle = 'rgba(0, 6, 20, .55)';
