@@ -27,13 +27,23 @@
     get(key, fallback) { try { const v = window.localStorage.getItem(`jordanhardee-jpod-${key}`); return v === null ? fallback : v; } catch { return fallback; } },
     set(key, value) { try { window.localStorage.setItem(`jordanhardee-jpod-${key}`, value); } catch { /* private mode */ } },
   };
+  const shots = [
+    ['assets/jpod/black-ops.jpg', 'Call of Duty Black Ops'],
+    ['assets/jpod/galaxy.jpg', 'Pink galaxy'],
+    ['floppa.jpeg', 'Floppa, sunglasses on'],
+    ['assets/floppa-friday/beanie-floppa.webp', 'Beanie Floppa'],
+    ['assets/floppa-friday/fractal-floppas.webp', 'Floppa fractal'],
+    ['assets/aquascape.webp', 'The aquarium'],
+    ['assets/cats/jump.gif', 'Cat, mid-jump'],
+  ];
+  const wallpaperChoices = ['galaxy', 'black', 'floppa', 'aurora'];
   const settings = {
     airplane: storage.get('airplane', 'off') === 'on',
     sounds: storage.get('sounds', 'on') === 'on',
     bluetooth: storage.get('bluetooth', storage.get('wifi', 'on')) === 'on',
     wifi: storage.get('wifi', 'on') === 'on',
     brightness: Number(storage.get('brightness', '1')) || 1,
-    wallpaper: storage.get('wallpaper', 'black'),
+    wallpaper: storage.get('wallpaper', 'galaxy'),
     theme: storage.get('theme', 'stock') === 'theme' ? 'theme' : 'stock',
   };
 
@@ -68,7 +78,7 @@
     winterboard: { label: 'WinterBoard', icon: jb('winterboard'), app: 'winterboard' },
     installer: { label: 'Installer', icon: jb('installer') },
     redsn0w: { label: 'redsn0w', icon: jb('redsn0w-icon') },
-    installous: { label: 'Installous', icon: jb('installous') },
+    installous: { label: 'Installous', icon: jb('installous'), badge: { stock: 9, theme: 9 } },
     ifile: { label: 'iFile', icon: jb('ifile'), app: 'ifile' },
     terminal: { label: 'MobileTerminal', icon: jb('mobileterminal'), app: 'terminal' },
     openssh: { label: 'OpenSSH', icon: jb('openssh'), xp: 'kali-terminal' },
@@ -104,7 +114,6 @@
     funnypro: { label: 'Funny Pro', icon: game('funnypro'), deletable: true },
     netflix: { label: 'Netflix', icon: game('netflix'), deletable: true },
     pgcomics: { label: 'PG Comics', icon: game('pgcomics'), deletable: true },
-    ghostradar: { label: 'GhostRadar C', icon: game('ghostradar'), deletable: true },
     uno: { label: 'UNO', icon: game('uno'), deletable: true },
     spavatar: { label: 'SP Avatar', icon: game('spavatar'), deletable: true },
     icover: { label: 'iCover', icon: game('icover'), deletable: true },
@@ -113,15 +122,13 @@
     mim: { label: 'MIM', icon: game('mim'), deletable: true },
     visiontest: { label: 'Vision Test', icon: game('visiontest'), deletable: true },
     moviequizzle: { label: 'Movie Quizzle', icon: game('moviequizzle'), deletable: true },
-    horoscopes: { label: 'Horoscopes', icon: game('horoscopes'), deletable: true },
     holybible: { label: 'Holy Bible', icon: game('holybible'), deletable: true },
   };
-  const JAILBREAK_PAGE = ['winterboard', 'installer', 'redsn0w', 'installous', 'ifile', 'terminal', 'openssh', 'snes4iphone', 'checkra1n'];
+  const JAILBREAK_PAGE = ['winterboard', 'installer', 'redsn0w', 'ifile', 'terminal', 'openssh', 'snes4iphone', 'checkra1n'];
   const GAMES_PAGE = ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'ibeer', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun'];
-  // Rock and Installous are already on the earlier pages.
   const EXTRA_PAGES = [
-    ['iteleport', 'parkour', 'pockettanks', 'freemouse', 'onn', 'buzzer', 'labyrinth', 'redegeneration', 're4', 'iemoji', 'pocketgod', 'papijump', 'crazytanks', 'funnypro'],
-    ['netflix', 'pgcomics', 'ghostradar', 'uno', 'spavatar', 'icover', 'crazymouth', 'liquid', 'mim', 'visiontest', 'moviequizzle', 'horoscopes', 'holybible'],
+    ['iteleport', 'installous', 'parkour', 'pockettanks', 'freemouse', 'onn', 'buzzer', 'labyrinth', 'redegeneration', 're4', 'iemoji', 'pocketgod', 'papijump', 'crazytanks', 'funnypro'],
+    ['netflix', 'pgcomics', 'uno', 'spavatar', 'icover', 'crazymouth', 'liquid', 'mim', 'visiontest', 'moviequizzle', 'holybible'],
   ];
   // Stock layout is his first screenshot; the WinterBoard layout is the third.
   const LAYOUTS = {
@@ -463,7 +470,7 @@
     });
     screen.classList.toggle('is-airplane', settings.airplane);
     screen.classList.toggle('is-bt-off', !settings.bluetooth);
-    screen.dataset.wallpaper = ['black', 'floppa', 'aurora'].includes(settings.wallpaper) ? settings.wallpaper : 'black';
+    screen.dataset.wallpaper = wallpaperChoices.includes(settings.wallpaper) ? settings.wallpaper : 'galaxy';
     dim?.style.setProperty('--jpod-dim', String(Math.min(.75, Math.max(0, 1 - settings.brightness))));
   }
   applySettings();
@@ -939,28 +946,103 @@
     },
 
     photos(root) {
-      const shots = [
-        ['floppa.jpeg', 'Floppa, sunglasses on'],
-        ['assets/floppa-friday/beanie-floppa.webp', 'Beanie Floppa'],
-        ['assets/floppa-friday/fractal-floppas.webp', 'Floppa fractal'],
-        ['assets/aquascape.webp', 'The aquarium'],
-        ['assets/cats/jump.gif', 'Cat, mid-jump'],
-      ];
       const wrap = el('div', { class: 'jpod-photos' });
-      const grid = el('div', { class: 'jpod-photo-grid' }, shots.map(([src, label]) => el('button', {
-        type: 'button', 'aria-label': label, style: `background-image: url('${src}')`,
-        onclick: () => {
-          const full = el('div', { class: 'jpod-photo-full', role: 'button', tabindex: '0', 'aria-label': 'Close photo' },
-            el('img', { src, alt: label }), el('span', { text: `${label} · tap to go back` }));
-          const close = () => full.remove();
-          full.addEventListener('click', close);
-          full.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') close(); });
-          wrap.append(full);
-          full.focus();
-        },
-      })));
+      let timer;
+      function stop() {
+        window.clearInterval(timer);
+        timer = null;
+      }
+
+      function openPhoto(index) {
+        const strip = el('div', { class: 'jpod-photo-strip' }, shots.map(([src, alt]) =>
+          el('img', { src, alt, draggable: 'false' })));
+        const stage = el('button', { class: 'jpod-photo-stage', type: 'button', 'aria-label': 'Show or hide photo controls' }, strip);
+        const header = nav('', { back: close, backLabel: 'Camera Roll' });
+        const title = header.querySelector('h3');
+        title.setAttribute('aria-live', 'polite');
+        const control = (label, symbol, onclick) => el('button', {
+          type: 'button', 'aria-label': label, text: symbol, onclick,
+        });
+        const prev = control('Previous photo', '◀', () => show(index - 1));
+        const next = control('Next photo', '▶', () => show(index + 1));
+        const play = control('Play slideshow', '▶', () => {
+          if (timer) pause();
+          else {
+            play.textContent = 'Ⅱ';
+            play.setAttribute('aria-label', 'Pause slideshow');
+            timer = window.setInterval(() => show((index + 1) % shots.length), 3000);
+          }
+        });
+        const toolbar = el('div', { class: 'jpod-photo-tools' }, prev, play, next);
+        const viewer = el('div', { class: 'jpod-photo-full' }, stage, header, toolbar);
+        function pause() {
+          stop();
+          play.textContent = '▶';
+          play.setAttribute('aria-label', 'Play slideshow');
+        }
+        function close() {
+          stop();
+          viewer.remove();
+          grid.children[index].focus({ preventScroll: true });
+        }
+        function position(offset = 0) {
+          strip.style.transform = `translateX(${-index * 320 + offset}px)`;
+        }
+        function show(i) {
+          index = Math.max(0, Math.min(shots.length - 1, i));
+          title.textContent = `${index + 1} of ${shots.length}`;
+          prev.disabled = index === 0;
+          next.disabled = index === shots.length - 1;
+          position();
+        }
+
+        let start;
+        let dragged = false;
+        stage.onpointerdown = event => {
+          if (!event.isPrimary || event.button !== 0) return;
+          start = event.clientX;
+          dragged = false;
+          stage.setPointerCapture(event.pointerId);
+          strip.classList.add('is-tracking');
+        };
+        stage.onpointermove = event => {
+          if (!event.isPrimary || start == null) return;
+          const dx = (event.clientX - start) / scaleNow();
+          if (Math.abs(dx) > 6) dragged = true;
+          position(dx);
+        };
+        stage.onpointerup = stage.onpointercancel = event => {
+          if (!event.isPrimary || start == null) return;
+          const dx = (event.clientX - start) / scaleNow();
+          start = null;
+          strip.classList.remove('is-tracking');
+          if (event.type === 'pointerup' && Math.abs(dx) > 45) {
+            dragged = true;
+            pause();
+            show(index - Math.sign(dx));
+          } else position();
+        };
+        stage.onclick = event => {
+          if (event.detail && dragged) return;
+          viewer.classList.toggle('is-immersive');
+        };
+        viewer.onkeydown = event => {
+          if (event.key === 'Escape') close();
+          else if (event.key === 'ArrowRight') show(index + 1);
+          else if (event.key === 'ArrowLeft') show(index - 1);
+          else return;
+          event.preventDefault();
+          event.stopPropagation();
+        };
+        show(index);
+        wrap.append(viewer);
+        stage.focus({ preventScroll: true });
+      }
+      const grid = el('div', { class: 'jpod-photo-grid' }, shots.map(([src, label], i) =>
+        el('button', { type: 'button', 'aria-label': label, style: `background-image: url('${src}')`, onclick: () => openPhoto(i) })));
       wrap.append(nav('Camera Roll'), el('div', { class: 'jpod-view-scroll' }, grid, el('p', { class: 'jpod-photo-count', text: `${shots.length} Photos` })));
       root.append(wrap);
+      return stop;
     },
 
     calendar(root) {
@@ -1027,7 +1109,7 @@
             el('button', { type: 'button', class: 'jpod-row', onclick: () => toast('Up to date', 'Updating would remove your jailbreak. Keeping 4.2.1.') }, 'Software Update'))));
       }
       function wallpapers() {
-        const choices = el('div', { class: 'jpod-wallpapers' }, ['black', 'floppa', 'aurora'].map(name => el('button', {
+        const choices = el('div', { class: 'jpod-wallpapers' }, wallpaperChoices.map(name => el('button', {
           type: 'button', class: `wp-${name}${settings.wallpaper === name ? ' is-current' : ''}`, 'aria-label': `${name} wallpaper`,
           onclick: event => {
             settings.wallpaper = name;
@@ -1039,7 +1121,7 @@
         wrap.replaceChildren(nav('Wallpaper', { back: main, backLabel: 'Settings' }), el('div', { class: 'jpod-view-scroll' }, choices));
       }
       function about() {
-        const rows = [['Name', 'Henry Jordan Hardee'], ['Songs', '1,337'], ['Videos', '42'], ['Photos', '5'], ['Applications', String(Object.keys(APPS).length - deleted.size)], ['Capacity', '32 GB'], ['Available', '1.3 GB'], ['Version', '4.2.1 (8C148)'], ['Jailbroken', 'Yes ✓']];
+        const rows = [['Name', 'Henry Jordan Hardee'], ['Songs', '1,337'], ['Videos', '42'], ['Photos', String(shots.length)], ['Applications', String(Object.keys(APPS).length - deleted.size)], ['Capacity', '32 GB'], ['Available', '1.3 GB'], ['Version', '4.2.1 (8C148)'], ['Jailbroken', 'Yes ✓']];
         wrap.replaceChildren(nav('About', { back: main, backLabel: 'Settings' }), el('div', { class: 'jpod-view-scroll' },
           el('div', { class: 'jpod-group jpod-about' }, rows.map(([k, v]) => el('div', { class: 'jpod-row' }, el('span', { text: k }), el('small', { text: v }))))));
       }

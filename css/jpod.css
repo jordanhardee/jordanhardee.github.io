@@ -110,7 +110,7 @@
   left: 34px;
   width: 320px;
   height: 480px;
-  overflow: hidden;
+  overflow: clip;
   background: #000;
   color: #fff;
   box-shadow: 0 0 0 1px #000;
@@ -118,6 +118,7 @@
   cursor: default;
 }
 .jpod-screen::before { content: ''; position: absolute; inset: 0; z-index: 0; background: #000; }
+.jpod-screen[data-wallpaper="galaxy"]::before, .jpod-wallpapers .wp-galaxy { background: #301d46 url('../assets/jpod/galaxy.jpg') center / cover no-repeat; }
 .jpod-screen[data-wallpaper="floppa"]::before { background: #000 url('../floppa.jpeg') center / cover no-repeat; }
 .jpod-screen[data-wallpaper="aurora"]::before {
   background:
@@ -429,7 +430,9 @@
 /* ---------- Lock screen ---------- */
 .jpod-lock {
   position: absolute;
-  inset: 20px 0 0 0;
+  inset: 0;
+  padding-top: 20px;
+  background: #000 url('../assets/jpod/black-ops.jpg') center / cover no-repeat;
   z-index: 8;
   display: flex;
   flex-direction: column;
@@ -568,14 +571,31 @@
   font: 19px/26px "Marker Felt", "Noteworthy", "Comic Sans MS", "Chalkboard SE", cursive;
 }
 
-/* Photos */
-.jpod-photos { flex: 1; display: flex; flex-direction: column; background: #000; }
+/* Camera Roll and the edge-to-edge photo viewer. */
+.jpod-photos { flex: 1; display: flex; flex-direction: column; background: white; min-height: 0; }
 .jpod-photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; }
-.jpod-photo-grid button { aspect-ratio: 1; padding: 0; border: 0; background: #222 center / cover no-repeat; cursor: pointer; }
-.jpod-photo-count { margin: 14px 0; color: #aaa; font: 15px Helvetica, Arial, sans-serif; text-align: center; }
-.jpod-photo-full { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: #000; cursor: pointer; animation: jpod-open .25s ease; }
-.jpod-photo-full img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.jpod-photo-full span { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px; background: linear-gradient(transparent, #000c); color: #ddd; font: 12px Helvetica, Arial, sans-serif; text-align: center; }
+.jpod-photo-grid button { aspect-ratio: 1; padding: 0; border: 0; background: #eee center / cover no-repeat; cursor: pointer; }
+.jpod-photo-count { margin: 14px 0; color: #777; font: 16px Helvetica, Arial, sans-serif; text-align: center; }
+.jpod-app-view:has(.jpod-photo-full) { inset: 0; z-index: 13; }
+.jpod-photo-full { position: absolute; inset: 0; overflow: hidden; background: #000; animation: jpod-open .25s ease; }
+.jpod-photo-stage { display: block; width: 100%; height: 100%; padding: 0; border: none; background: #000; cursor: pointer; touch-action: none; overflow: hidden; }
+.jpod-photo-strip { display: flex; height: 100%; transition: transform .24s ease-out; pointer-events: none; }
+.jpod-photo-strip.is-tracking { transition: none; }
+.jpod-photo-full img { flex: 0 0 100%; min-width: 0; width: 100%; height: 100%; margin: 0; object-fit: contain; }
+.jpod-photo-full .jpod-nav, .jpod-photo-tools {
+  position: absolute; inset: 0 0 auto; height: 44px;
+  color: #fff; background: linear-gradient(#5c6673e8,#313b47e8 49%,#1a232fe8 51%,#0c1119ed);
+  text-shadow: 0 -1px black; transition: opacity .2s;
+}
+.jpod-photo-full .jpod-nav { grid-template-columns: 102px 1fr 102px; border-color: #000; }
+.jpod-photo-full .jpod-nav-button { background: linear-gradient(#717987,#333e4a 49%,#202937 51%,#364353); border-color: #141e29; white-space: nowrap; }
+.jpod-photo-tools { inset: auto 0 0; display: flex; justify-content: center; gap: 24px; border-top: 1px solid #fff4; }
+.jpod-photo-tools button { width: 52px; border: 0; padding: 0; background: none; color: white; font: 18px Arial,sans-serif; cursor: pointer; text-shadow: 0 -1px black; }
+.jpod-photo-tools button:first-child::before, .jpod-photo-tools button:last-child::after { content: ''; display: inline-block; height: 14px; width: 3px; background: currentColor; }
+.jpod-photo-tools button:disabled { opacity: .3; cursor: default; }
+.jpod-photo-tools button:active { color: #8cd6ff; }
+.jpod-photo-full.is-immersive :is(.jpod-nav,.jpod-photo-tools) { visibility: hidden; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .jpod-photo-strip { transition: none; } }
 
 /* Calendar */
 .jpod-cal { flex: 1; display: flex; flex-direction: column; background: #f5f6f8; }
@@ -591,7 +611,7 @@
 .jpod-cal-events strong { display: block; margin-bottom: 6px; color: #2c3440; font-size: 15px; }
 
 /* Settings (grouped table on pinstripes) */
-.jpod-settings { flex: 1; display: flex; flex-direction: column; background: repeating-linear-gradient(90deg, #c5ccd4 0 5px, #cbd2d9 5px 7px); }
+.jpod-settings { min-height: 0; flex: 1; display: flex; flex-direction: column; background: repeating-linear-gradient(90deg, #c5ccd4 0 5px, #cbd2d9 5px 7px); }
 .jpod-group { margin: 12px 10px; border: 1px solid #a8adb4; border-radius: 9px; background: #fff; overflow: hidden; }
 .jpod-group-title { margin: 14px 20px -6px; color: #4c566a; font: bold 15px Helvetica, Arial, sans-serif; text-shadow: 0 1px #fff; }
 .jpod-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 10px; border: 0; border-top: 1px solid #d9d9d9; background: #fff; color: #000; font: bold 16px Helvetica, Arial, sans-serif; text-align: left; }

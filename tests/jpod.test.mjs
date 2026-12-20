@@ -165,14 +165,34 @@ test('both themes include the two extra screenshot pages without duplicate apps'
     const ids = [...pages.flat(), ...dock];
     assert.equal(new Set(ids).size, ids.length);
     assert.equal(pages.length, 5);
-    assert.equal(pages[3].length, 14);
-    assert.equal(pages[4].length, 13);
+    assert.equal(pages[3].length, 15);
+    assert.equal(pages[4].length, 11);
     for (const id of pages.slice(3).flat()) {
       const { icon } = APPS[id];
       assert.equal(icon.stock, icon.theme);
       const png = readFileSync(new URL(icon.stock, root));
-      assert.equal(png.readUInt32BE(16), 57);
-      assert.equal(png.readUInt32BE(20), 57);
+      const size = id === 'installous' ? 96 : 57;
+      assert.equal(png.readUInt32BE(16), size);
+      assert.equal(png.readUInt32BE(20), size);
     }
   }
+});
+
+test('iPod uses the supplied wallpapers and a full-width, navigable Camera Roll', () => {
+  for (const file of ['black-ops.jpg', 'galaxy.jpg']) {
+    const name = 'assets/jpod/' + file;
+    assert.ok(existsSync(new URL(name, root)));
+    assert.ok(jpod.includes(name) && jpodCss.includes(name));
+  }
+  assert.match(jpod, /storage.get\('wallpaper', 'galaxy'\)/);
+  assert.match(jpodCss, /\.jpod-lock\s*\{[^}]*black-ops\.jpg/);
+  assert.match(jpodCss, /\.jpod-photo-full img\s*\{[^}]*width: 100%; height: 100%;[^}]*object-fit: contain/);
+  assert.match(jpod, /stage\.onpointermove/);
+  assert.match(jpod, /backLabel: 'Camera Roll'/);
+  assert.match(jpod, /return stop;/);
+});
+
+test('the screenshot page keeps its first three rows and compacts the last row', () => {
+  assert.doesNotMatch(jpod, /ghostradar|horoscopes/i);
+  assert.match(jpod, /\['iteleport', 'installous', 'parkour', 'pockettanks', 'freemouse', 'onn', 'buzzer', 'labyrinth', 'redegeneration', 're4', 'iemoji', 'pocketgod', 'papijump', 'crazytanks', 'funnypro'\]/);
 });
