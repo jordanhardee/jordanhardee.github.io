@@ -1,24 +1,28 @@
-// jPod: the 2010-era touch handheld inside the desktop's iOS folder.
-// Everything here is local and fake: no network, no real file system, no shell.
+// The 2010 iPod touch that lives in the desktop's iOS folder. It sits right on
+// the desktop (drag its metal edge to move it); Sleep/Wake turns it off and puts
+// it away. Everything is local and pretend: no network, no real files, no shell.
 (function () {
   'use strict';
 
-  const device = document.getElementById('jpod');
-  const stage = document.getElementById('jpod-stage');
-  const screen = document.getElementById('jpod-screen');
-  const pages = document.getElementById('jpod-pages');
-  const home = document.getElementById('jpod-home');
-  const view = document.getElementById('jpod-app-view');
-  const homeButton = document.getElementById('jpod-home-button');
-  const sleepButton = document.getElementById('jpod-sleep');
-  const knob = document.getElementById('jpod-slider-knob');
-  const slider = document.getElementById('jpod-slider');
-  const respring = document.getElementById('jpod-respring');
-  const dim = document.getElementById('jpod-dim');
-  if (!device || !stage || !screen || !pages || !home || !view || !homeButton || !knob || !slider) return;
+  const $ = id => document.getElementById(id);
+  const floating = $('jpod-floating');
+  const device = $('jpod');
+  const screen = $('jpod-screen');
+  const home = $('jpod-home');
+  const pagesEl = $('jpod-pages');
+  const dotsEl = $('jpod-page-dots');
+  const dockEl = $('jpod-dock');
+  const folderEl = $('jpod-folder');
+  const view = $('jpod-app-view');
+  const homeButton = $('jpod-home-button');
+  const sleepButton = $('jpod-sleep');
+  const knob = $('jpod-slider-knob');
+  const slider = $('jpod-slider');
+  const respring = $('jpod-respring');
+  const dim = $('jpod-dim');
+  const alertLayer = $('jpod-alert-layer');
+  if (!floating || !device || !screen || !pagesEl || !dockEl || !view || !homeButton || !knob || !slider) return;
 
-  const dots = [...device.querySelectorAll('.jpod-page-dots button')];
-  const pageCount = pages.children.length;
   const storage = {
     get(key, fallback) { try { const v = window.localStorage.getItem(`jordanhardee-jpod-${key}`); return v === null ? fallback : v; } catch { return fallback; } },
     set(key, value) { try { window.localStorage.setItem(`jordanhardee-jpod-${key}`, value); } catch { /* private mode */ } },
@@ -27,63 +31,330 @@
     airplane: storage.get('airplane', 'off') === 'on',
     wifi: storage.get('wifi', 'on') === 'on',
     brightness: Number(storage.get('brightness', '1')) || 1,
-    wallpaper: storage.get('wallpaper', 'aurora'),
+    wallpaper: storage.get('wallpaper', 'black'),
+    theme: storage.get('theme', 'stock') === 'theme' ? 'theme' : 'stock',
   };
-  let page = 0;
+
+  // ---------- The apps on Jordan's iPod (icons cropped from his own screenshots) ----------
+  const IPOD = 'assets/jpod/ipod/';
+  const JB = 'assets/nostalgia/ios/';
+  const both = file => ({ stock: `${IPOD}stock-${file}.png`, theme: `${IPOD}theme-${file}.png` });
+  const jb = file => ({ stock: `${JB}${file}.png`, theme: `${JB}${file}.png` });
+  const game = file => ({ stock: `${IPOD}game-${file}.png`, theme: `${IPOD}game-${file}.png` });
+  const APPS = {
+    mail: { label: 'Mail', icon: both('mail'), xp: 'contact' },
+    calendar: { label: 'Calendar', icon: both('calendar'), app: 'calendar', calendar: true },
+    photos: { label: 'Photos', icon: both('photos'), app: 'photos' },
+    contacts: { label: 'Contacts', icon: both('contacts'), app: 'contacts' },
+    youtube: { label: 'YouTube', icon: both('youtube') },
+    stocks: { label: 'Stocks', icon: both('stocks') },
+    maps: { label: 'Maps', icon: both('maps') },
+    weather: { label: 'Weather', icon: both('weather') },
+    notes: { label: 'Notes', icon: both('notes'), app: 'notes' },
+    utilities: { label: 'Utilities', icon: { stock: `${IPOD}stock-utilities.png`, theme: `${IPOD}stock-utilities.png` }, folder: ['clock', 'calculator'] },
+    settings: { label: 'Settings', icon: both('settings'), app: 'settings' },
+    itunes: { label: 'iTunes', icon: both('itunes') },
+    music: { label: 'Music', icon: both('music'), action: 'music' },
+    videos: { label: 'Videos', icon: both('videos') },
+    safari: { label: 'Safari', icon: both('safari'), xp: 'internet-explorer' },
+    appstore: { label: 'App Store', icon: both('appstore'), badge: { theme: 4 } },
+    clock: { label: 'Clock', icon: { stock: `${IPOD}theme-clock.png`, theme: `${IPOD}theme-clock.png` }, app: 'clock' },
+    calculator: { label: 'Calculator', icon: { stock: `${IPOD}theme-calculator.png`, theme: `${IPOD}theme-calculator.png` }, app: 'calculator' },
+    cydia: { label: 'Cydia', icon: { stock: `${JB}cydia.png`, theme: `${IPOD}theme-cydia.png` }, badge: { theme: 2 } },
+    rock: { label: 'Rock', icon: { stock: `${JB}rock.png`, theme: `${IPOD}theme-rock.png` } },
+    icy: { label: 'Icy', icon: { stock: `${JB}icy.png`, theme: `${IPOD}theme-icy.png` } },
+    winterboard: { label: 'WinterBoard', icon: jb('winterboard'), app: 'winterboard' },
+    installer: { label: 'Installer', icon: jb('installer') },
+    redsn0w: { label: 'redsn0w', icon: jb('redsn0w-icon') },
+    installous: { label: 'Installous', icon: jb('installous') },
+    ifile: { label: 'iFile', icon: jb('ifile'), app: 'ifile' },
+    terminal: { label: 'MobileTerminal', icon: jb('mobileterminal'), app: 'terminal' },
+    openssh: { label: 'OpenSSH', icon: jb('openssh'), xp: 'kali-terminal' },
+    snes4iphone: { label: 'snes4iphone', icon: jb('snes4iphone') },
+    checkra1n: { label: 'checkra1n', icon: jb('checkra1n') },
+    gpsphone: { label: 'gpSPhone', icon: game('gpsphone') },
+    ibug: { label: 'iBug', icon: game('ibug'), deletable: true },
+    maxinjury: { label: 'MaxInjury', icon: game('maxinjury'), deletable: true },
+    fs5hockey: { label: 'FS5 Hockey', icon: game('fs5hockey'), deletable: true },
+    zippo: { label: 'Zippo Lighter', icon: game('zippo'), deletable: true },
+    '21pro': { label: '21 Pro', icon: game('21pro'), xp: 'blackjack', deletable: true },
+    gameloft: { label: 'Gameloft', icon: game('gameloft') },
+    ibeer: { label: 'iBeer', icon: game('ibeer'), deletable: true },
+    isoda: { label: 'iSoda', icon: game('isoda'), deletable: true },
+    imilk: { label: 'iMilk', icon: game('imilk'), deletable: true },
+    fragger: { label: 'Fragger', icon: game('fragger'), deletable: true },
+    imunchies: { label: 'iMunchies', icon: game('imunchies'), deletable: true },
+    insults: { label: 'Insults', icon: game('insults'), deletable: true },
+    bankrun: { label: 'Bank Run', icon: game('bankrun'), deletable: true },
+  };
+  const JAILBREAK_PAGE = ['winterboard', 'installer', 'redsn0w', 'installous', 'ifile', 'terminal', 'openssh', 'snes4iphone', 'checkra1n'];
+  const GAMES_PAGE = ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'ibeer', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun'];
+  // Stock layout is his first screenshot; the WinterBoard layout is the third.
+  const LAYOUTS = {
+    stock: {
+      pages: [
+        ['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes'],
+        ['cydia', 'rock', 'icy', ...JAILBREAK_PAGE],
+        GAMES_PAGE,
+      ],
+      dock: ['music', 'videos', 'safari', 'appstore'],
+    },
+    theme: {
+      pages: [
+        ['safari', 'calendar', 'mail', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'clock', 'calculator', 'notes', 'settings', 'appstore', 'cydia', 'rock', 'icy'],
+        JAILBREAK_PAGE,
+        GAMES_PAGE,
+      ],
+      dock: ['music', 'videos', 'photos', 'itunes'],
+    },
+  };
+
+  const deleted = new Set();
+  let page = 1;
+  let pageCount = 1;
   let currentApp = null;
   let appCleanup = null;
-  let wiggleTimer = 0;
+  let pendingTheme = null;
 
-  // ---------- Scale the 368 × 676 device to whatever the XP window allows ----------
-  function fit() {
-    const width = stage.clientWidth;
-    const height = stage.clientHeight;
-    if (!width || !height) return;
-    const scale = Math.min((width - 24) / 368, (height - 24) / 676, 1.35);
-    device.style.setProperty('--jpod-scale', String(Math.max(.35, scale)));
+  // ---------- Drawing the home screen ----------
+  function iconFor(id) {
+    const spec = APPS[id];
+    return spec.icon[settings.theme] || spec.icon.stock;
   }
-  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(stage);
-  window.addEventListener('resize', fit);
-  document.addEventListener('xp:window-opened', event => {
-    if (event.detail?.window !== 'ios-device') return;
-    requestAnimationFrame(fit);
-    if (device.dataset.state === 'asleep') setState('locked');
-  });
-  document.addEventListener('xp:closed', event => {
-    if (event.detail?.window !== 'ios-device') return;
+
+  function appButton(id) {
+    const spec = APPS[id];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'jpod-app';
+    button.dataset.id = id;
+    if (!spec.app && !spec.xp && !spec.folder && !spec.action) button.title = 'Not every icon opens';
+    const icon = document.createElement('span');
+    icon.className = 'jpod-icon';
+    const img = document.createElement('img');
+    img.src = iconFor(id);
+    img.alt = '';
+    img.draggable = false;
+    icon.append(img);
+    if (spec.calendar) {
+      const now = new Date();
+      if (settings.theme === 'stock') {
+        const weekday = document.createElement('span');
+        weekday.className = 'jpod-cal-weekday';
+        weekday.textContent = now.toLocaleDateString('en-US', { weekday: 'long' });
+        icon.append(weekday);
+      }
+      const day = document.createElement('span');
+      day.className = 'jpod-cal-day';
+      day.textContent = String(now.getDate());
+      icon.append(day);
+    }
+    const badge = spec.badge?.[settings.theme];
+    if (badge) {
+      const b = document.createElement('span');
+      b.className = 'jpod-badge';
+      b.textContent = String(badge);
+      icon.append(b);
+    }
+    if (spec.deletable) {
+      const x = document.createElement('span');
+      x.className = 'jpod-delete';
+      x.setAttribute('role', 'button');
+      x.setAttribute('aria-label', `Delete ${spec.label}`);
+      x.textContent = '×';
+      icon.append(x);
+    }
+    const label = document.createElement('span');
+    label.className = 'jpod-label';
+    label.textContent = spec.label;
+    button.append(icon, label);
+    return button;
+  }
+
+  function render() {
+    device.dataset.theme = settings.theme;
+    const layout = LAYOUTS[settings.theme];
+    const spotlight = buildSpotlight();
+    const iconPages = layout.pages.map((ids, index) => {
+      const pageEl = document.createElement('div');
+      pageEl.className = 'jpod-page';
+      pageEl.setAttribute('aria-label', `Page ${index + 1}`);
+      ids.filter(id => !deleted.has(id)).forEach(id => pageEl.append(appButton(id)));
+      return pageEl;
+    });
+    pagesEl.replaceChildren(spotlight, ...iconPages);
+    pageCount = iconPages.length + 1;
+    dockEl.replaceChildren(...layout.dock.map(appButton));
+    dotsEl.replaceChildren(...Array.from({ length: pageCount }, (_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = i === 0 ? 'is-search' : '';
+      dot.setAttribute('aria-label', i === 0 ? 'Search' : `Page ${i}`);
+      dot.addEventListener('click', () => goToPage(i));
+      return dot;
+    }));
+    goToPage(Math.min(page, pageCount - 1));
+  }
+
+  function buildSpotlight() {
+    const wrap = document.createElement('div');
+    wrap.className = 'jpod-spotlight';
+    const input = document.createElement('input');
+    input.type = 'search';
+    input.placeholder = 'Search iPod';
+    input.setAttribute('aria-label', 'Search apps');
+    const list = document.createElement('ul');
+    list.className = 'jpod-spotlight-results';
+    const hint = document.createElement('p');
+    hint.className = 'jpod-spotlight-hint';
+    hint.textContent = 'Type an app name';
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      list.replaceChildren();
+      hint.hidden = Boolean(q);
+      if (!q) return;
+      Object.entries(APPS)
+        .filter(([id, spec]) => !deleted.has(id) && spec.label.toLowerCase().includes(q))
+        .slice(0, 8)
+        .forEach(([id, spec]) => {
+          const item = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          const img = document.createElement('img');
+          img.src = iconFor(id);
+          img.alt = '';
+          button.append(img, spec.label);
+          button.addEventListener('click', () => launch(id, null));
+          item.append(button);
+          list.append(item);
+        });
+      if (!list.children.length) { hint.hidden = false; hint.textContent = 'No Results'; }
+    });
+    wrap.append(input, list, hint);
+    return wrap;
+  }
+
+  function goToPage(index) {
+    page = Math.max(0, Math.min(pageCount - 1, index));
+    pagesEl.style.transform = `translateX(${-page * 320}px)`;
+    [...dotsEl.children].forEach((dot, i) => {
+      dot.classList.toggle('is-current', i === page);
+      dot.setAttribute('aria-selected', String(i === page));
+    });
+  }
+
+  // ---------- On the desktop: open, put away, drag around ----------
+  const taskbar = () => document.querySelector('.xp-taskbar')?.getBoundingClientRect().height || 38;
+  let pos = null;
+  try { pos = JSON.parse(storage.get('position', 'null')); } catch { pos = null; }
+
+  function scale() {
+    return Math.max(.4, Math.min(1, (window.innerHeight - taskbar() - 16) / 716, (window.innerWidth - 12) / 402));
+  }
+  function place() {
+    const s = scale();
+    floating.style.setProperty('--jpod-scale', String(s));
+    const w = 402 * s;
+    const h = 716 * s;
+    const maxX = Math.max(0, window.innerWidth - w);
+    const maxY = Math.max(0, window.innerHeight - taskbar() - h);
+    const x = pos && Number.isFinite(pos.x) ? pos.x : (window.innerWidth - w) / 2;
+    const y = pos && Number.isFinite(pos.y) ? pos.y : (window.innerHeight - taskbar() - h) / 2;
+    floating.style.left = `${Math.round(Math.min(maxX, Math.max(0, x)))}px`;
+    floating.style.top = `${Math.round(Math.min(maxY, Math.max(0, y)))}px`;
+  }
+  window.addEventListener('resize', () => { if (!floating.hidden) place(); });
+
+  let closeTimer = 0;
+  function open() {
+    window.clearTimeout(closeTimer);
+    floating.classList.remove('is-closing');
+    if (!floating.hidden) { raise(); return; }
+    floating.hidden = false;
+    place();
+    raise();
+    floating.classList.add('is-opening');
+    window.setTimeout(() => floating.classList.remove('is-opening'), 360);
+    setState('locked');
+    knob.focus({ preventScroll: true });
+  }
+  function putAway() {
+    if (floating.hidden) return;
     closeApp(true);
+    closeFolder();
     stopWiggle();
+    hideAlert();
     setState('asleep');
+    closeTimer = window.setTimeout(() => {
+      floating.classList.add('is-closing');
+      closeTimer = window.setTimeout(() => {
+        floating.hidden = true;
+        floating.classList.remove('is-closing');
+      }, 340);
+    }, 220);
+  }
+  function raise() { floating.style.zIndex = '9000'; }
+
+  document.addEventListener('xp:open-window', event => { if (event.detail?.window === 'ios-device') open(); });
+  document.addEventListener('xp:close-window', event => { if (event.detail?.window === 'ios-device') putAway(); });
+  // Desktop windows that come forward go in front of the iPod, like papers on a desk.
+  document.addEventListener('xp:bring-to-front', () => { floating.style.zIndex = '25'; });
+  floating.addEventListener('pointerdown', raise, true);
+
+  let move = null;
+  device.addEventListener('pointerdown', event => {
+    if (event.button > 0 || event.target.closest('.jpod-screen, button')) return;
+    event.preventDefault();
+    const rect = floating.getBoundingClientRect();
+    move = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
+    device.classList.add('is-moving');
+    try { device.setPointerCapture(event.pointerId); } catch { /* window listeners also work */ }
   });
-
-  function scaleNow() {
-    return device.getBoundingClientRect().width / 368 || 1;
+  device.addEventListener('pointermove', event => {
+    if (!move || event.pointerId !== move.id) return;
+    pos = { x: event.clientX - move.dx, y: event.clientY - move.dy };
+    place();
+  });
+  function endMove(event) {
+    if (!move || event.pointerId !== move.id) return;
+    move = null;
+    device.classList.remove('is-moving');
+    const rect = floating.getBoundingClientRect();
+    pos = { x: rect.left, y: rect.top };
+    storage.set('position', JSON.stringify(pos));
   }
+  device.addEventListener('pointerup', endMove);
+  device.addEventListener('pointercancel', endMove);
 
-  // ---------- Clock, status bar and lock screen ----------
-  function timeText(date) {
-    return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-  }
+  // ---------- Status bar, clock and battery ----------
   function tick() {
     const now = new Date();
-    const status = document.getElementById('jpod-status-time');
-    const lockTime = document.getElementById('jpod-lock-time');
-    const lockDate = document.getElementById('jpod-lock-date');
-    const calDay = document.getElementById('jpod-calendar-day');
-    const calDate = document.getElementById('jpod-calendar-date');
-    if (status) status.textContent = timeText(now);
-    if (lockTime) lockTime.textContent = timeText(now).replace(/\s?[AP]M$/, '');
+    const lockTime = $('jpod-lock-time');
+    const lockDate = $('jpod-lock-date');
+    if (lockTime) lockTime.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/, '');
     if (lockDate) lockDate.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-    if (calDay) calDay.textContent = now.toLocaleDateString('en-US', { weekday: 'long' });
-    if (calDate) calDate.textContent = String(now.getDate());
+    device.querySelectorAll('.jpod-cal-day').forEach(n => { n.textContent = String(now.getDate()); });
+    device.querySelectorAll('.jpod-cal-weekday').forEach(n => { n.textContent = now.toLocaleDateString('en-US', { weekday: 'long' }); });
   }
   tick();
   window.setInterval(tick, 15000);
 
+  function showBattery(level) {
+    const pct = Math.max(1, Math.min(100, Math.round(level * 100)));
+    const label = $('jpod-battery-pct');
+    if (label) label.textContent = `${pct}%`;
+    device.style.setProperty('--jpod-battery', String(pct / 100));
+  }
+  showBattery(.72); // what it said in 2010
+  navigator.getBattery?.().then(battery => {
+    showBattery(battery.level);
+    battery.addEventListener?.('levelchange', () => showBattery(battery.level));
+  }).catch(() => {});
+
   function applySettings() {
     screen.classList.toggle('is-airplane', settings.airplane);
-    screen.classList.toggle('is-wifi-off', !settings.wifi);
-    screen.dataset.wallpaper = ['aurora', 'pebbles', 'floppa'].includes(settings.wallpaper) ? settings.wallpaper : 'aurora';
+    screen.classList.toggle('is-bt-off', !settings.wifi);
+    screen.dataset.wallpaper = ['black', 'floppa', 'aurora'].includes(settings.wallpaper) ? settings.wallpaper : 'black';
     dim?.style.setProperty('--jpod-dim', String(Math.min(.75, Math.max(0, 1 - settings.brightness))));
   }
   applySettings();
@@ -96,6 +367,7 @@
   // ---------- Slide to open ----------
   let slide = null;
   const maxSlide = () => slider.clientWidth - knob.offsetWidth - 6;
+  const scaleNow = () => device.getBoundingClientRect().width / 402 || 1;
   function resetKnob(animate) {
     knob.classList.toggle('is-returning', animate);
     knob.style.transform = '';
@@ -105,6 +377,9 @@
   function unlock() {
     resetKnob(false);
     setState('home');
+    arrive();
+  }
+  function arrive() {
     device.classList.add('is-arriving');
     window.setTimeout(() => device.classList.remove('is-arriving'), 700);
   }
@@ -113,7 +388,7 @@
     event.preventDefault();
     slide = { id: event.pointerId, x: event.clientX, scale: scaleNow() };
     knob.classList.remove('is-returning');
-    try { knob.setPointerCapture(event.pointerId); } catch { /* window listeners still work */ }
+    try { knob.setPointerCapture(event.pointerId); } catch { /* fine */ }
   });
   knob.addEventListener('pointermove', event => {
     if (!slide || event.pointerId !== slide.id) return;
@@ -140,57 +415,43 @@
     const state = device.dataset.state;
     if (state === 'asleep') { setState('locked'); return; }
     if (state === 'locked') return;
-    if (wiggleTimer || device.classList.contains('is-wiggling')) { stopWiggle(); return; }
+    if (!alertLayer.hidden) { hideAlert(); return; }
+    if (device.classList.contains('is-wiggling')) { stopWiggle(); return; }
+    if (!folderEl.hidden) { closeFolder(); return; }
     if (currentApp) { closeApp(); return; }
-    if (page !== 0) goToPage(0);
+    // Home on page 1 goes to Spotlight, anywhere else back to page 1 (iOS 4).
+    goToPage(page === 1 ? 0 : 1);
   });
-  sleepButton?.addEventListener('click', () => {
-    if (device.dataset.state === 'asleep') { setState('locked'); return; }
-    closeApp(true);
-    stopWiggle();
-    setState('asleep');
-  });
+  // Sleep/Wake: the screen goes dark and the iPod is put away.
+  sleepButton?.addEventListener('click', putAway);
   device.querySelector('.jpod-off')?.addEventListener('click', () => setState('locked'));
 
-  // ---------- Pages ----------
-  function goToPage(index) {
-    page = Math.max(0, Math.min(pageCount - 1, index));
-    pages.style.transform = `translateX(${-page * (100 / pageCount)}%)`;
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('is-current', i === page);
-      dot.setAttribute('aria-selected', String(i === page));
-    });
-  }
-  dots.forEach(dot => dot.addEventListener('click', () => goToPage(Number(dot.dataset.page) || 0)));
-  goToPage(0);
-
+  // ---------- Swiping between pages ----------
   let swipe = null;
   let suppressTap = false;
-  pages.addEventListener('pointerdown', event => {
-    if (device.dataset.state !== 'home' || event.button > 0) return;
-    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, moved: false, scale: scaleNow() };
+  pagesEl.addEventListener('pointerdown', event => {
+    if (device.dataset.state !== 'home' || event.button > 0 || event.target.closest('input')) return;
+    swipe = { id: event.pointerId, x: event.clientX, dx: 0, moved: false, scale: scaleNow() };
   });
-  pages.addEventListener('pointermove', event => {
+  pagesEl.addEventListener('pointermove', event => {
     if (!swipe || event.pointerId !== swipe.id) return;
     const dx = (event.clientX - swipe.x) / swipe.scale;
     if (!swipe.moved && Math.abs(dx) > 8) {
       swipe.moved = true;
-      pages.classList.add('is-tracking');
-      try { pages.setPointerCapture(event.pointerId); } catch { /* fine */ }
-      cancelWiggleHold();
+      pagesEl.classList.add('is-tracking');
+      try { pagesEl.setPointerCapture(event.pointerId); } catch { /* fine */ }
+      cancelHold();
     }
     if (!swipe.moved) return;
     swipe.dx = dx;
-    // Resist past the first and last page, like rubber.
     const edge = (page === 0 && dx > 0) || (page === pageCount - 1 && dx < 0);
-    const offset = edge ? dx / 3 : dx;
-    pages.style.transform = `translateX(calc(${-page * (100 / pageCount)}% + ${offset}px))`;
+    pagesEl.style.transform = `translateX(${-page * 320 + (edge ? dx / 3 : dx)}px)`;
   });
   function endSwipe(event) {
     if (!swipe || event.pointerId !== swipe.id) return;
     const { moved, dx } = swipe;
     swipe = null;
-    pages.classList.remove('is-tracking');
+    pagesEl.classList.remove('is-tracking');
     if (!moved) return;
     suppressTap = true;
     window.setTimeout(() => { suppressTap = false; }, 0);
@@ -198,73 +459,149 @@
     else if (dx > 50) goToPage(page - 1);
     else goToPage(page);
   }
-  pages.addEventListener('pointerup', endSwipe);
-  pages.addEventListener('pointercancel', endSwipe);
+  pagesEl.addEventListener('pointerup', endSwipe);
+  pagesEl.addEventListener('pointercancel', endSwipe);
   screen.addEventListener('keydown', event => {
-    if (device.dataset.state !== 'home' || currentApp) return;
+    if (device.dataset.state !== 'home' || currentApp || event.target.closest('input, textarea')) return;
     if (event.key === 'ArrowRight') goToPage(page + 1);
     if (event.key === 'ArrowLeft') goToPage(page - 1);
   });
 
-  // ---------- Hold to wiggle ----------
+  // ---------- Hold to wiggle; delete App Store games ----------
   let holdTimer = 0;
-  function cancelWiggleHold() { window.clearTimeout(holdTimer); holdTimer = 0; }
-  function stopWiggle() {
-    cancelWiggleHold();
-    wiggleTimer = 0;
-    device.classList.remove('is-wiggling');
-  }
+  function cancelHold() { window.clearTimeout(holdTimer); holdTimer = 0; }
+  function stopWiggle() { cancelHold(); device.classList.remove('is-wiggling'); }
   home.addEventListener('pointerdown', event => {
     const app = event.target.closest('.jpod-app');
     if (!app || device.dataset.state !== 'home') return;
     app.classList.add('is-pressed');
-    cancelWiggleHold();
+    cancelHold();
     holdTimer = window.setTimeout(() => {
       holdTimer = 0;
-      wiggleTimer = 1;
       device.classList.add('is-wiggling');
       suppressTap = true;
+      app.classList.remove('is-pressed');
     }, 650);
   });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => home.addEventListener(type, event => {
-    if (type !== 'pointerleave' || event.target === home) cancelWiggleHold();
+  ['pointerup', 'pointercancel'].forEach(type => home.addEventListener(type, () => {
+    cancelHold();
     home.querySelectorAll('.jpod-app.is-pressed').forEach(app => app.classList.remove('is-pressed'));
   }));
+  home.addEventListener('pointerleave', () => {
+    cancelHold();
+    home.querySelectorAll('.jpod-app.is-pressed').forEach(app => app.classList.remove('is-pressed'));
+  });
   home.addEventListener('contextmenu', event => event.preventDefault());
 
-  // ---------- Launching ----------
-  // Capture phase so a swipe, a hold or wiggle mode stops the tap before the
-  // OpenSSH shortcut's own XP launcher sees it.
   home.addEventListener('click', event => {
+    const x = event.target.closest('.jpod-delete');
+    if (x && device.classList.contains('is-wiggling')) {
+      event.stopPropagation();
+      const id = x.closest('.jpod-app')?.dataset.id;
+      const spec = APPS[id];
+      if (!spec) return;
+      showAlert(`Delete “${spec.label}”?`, 'Deleting this app will also delete all of its data.', [
+        { label: 'Cancel' },
+        { label: 'Delete', destructive: true, run: () => { deleted.add(id); render(); } },
+      ]);
+      return;
+    }
     const app = event.target.closest('.jpod-app');
     if (!app) return;
     if (suppressTap || device.classList.contains('is-wiggling') || device.dataset.state !== 'home') {
-      event.stopPropagation();
-      event.preventDefault();
       suppressTap = false;
       return;
     }
-    if (app.dataset.app) {
-      openApp(app.dataset.app, app);
-    } else if (app.dataset.xpOpen) {
-      // Mail and Web open the real desktop windows behind the device.
-      const startItem = document.querySelector(`.xp-start-menu [data-open-window="${app.dataset.xpOpen}"]`);
-      if (startItem) startItem.click();
-      else document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: app.dataset.xpOpen } }));
-    } else if (app.dataset.action === 'music') {
-      document.getElementById('xp-music-toggle')?.click();
-      bounce(app);
-    } else if (!app.dataset.launch) {
-      // Not every icon opens something. It just blinks, like a dead app would.
-      bounce(app);
-    }
-  }, true);
+    launch(app.dataset.id, app);
+  });
 
+  // ---------- Launching ----------
+  function launch(id, iconEl) {
+    const spec = APPS[id];
+    if (!spec) return;
+    if (spec.folder) { openFolder(id, iconEl); return; }
+    if (spec.app) { closeFolder(); openApp(spec.app, iconEl); return; }
+    if (spec.xp) {
+      // These hand off to real windows on the desktop behind the iPod.
+      const startItem = document.querySelector(`.xp-start-menu [data-open-window="${spec.xp}"]`);
+      if (startItem) startItem.click();
+      else document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: spec.xp } }));
+      bounce(iconEl);
+      return;
+    }
+    if (spec.action === 'music') { document.getElementById('xp-music-toggle')?.click(); bounce(iconEl); return; }
+    // Not every icon opens something. It just blinks.
+    bounce(iconEl);
+  }
   function bounce(app) {
+    if (!app) return;
     app.classList.add('is-pressed');
     window.setTimeout(() => app.classList.remove('is-pressed'), 180);
   }
 
+  // ---------- Folders ----------
+  function openFolder(id, iconEl) {
+    const spec = APPS[id];
+    const homeRect = home.getBoundingClientRect();
+    const s = homeRect.width / 320 || 1;
+    const iconRect = (iconEl || home).getBoundingClientRect();
+    const top = Math.min(330, (iconRect.bottom - homeRect.top) / s + 4);
+    const tipX = (iconRect.left + iconRect.width / 2 - homeRect.left) / s;
+    const shade = document.createElement('div');
+    shade.className = 'jpod-folder-shade';
+    shade.addEventListener('click', closeFolder);
+    const panel = document.createElement('div');
+    panel.className = 'jpod-folder-panel';
+    panel.style.top = `${top}px`;
+    const tip = document.createElement('span');
+    tip.className = 'jpod-folder-tip';
+    tip.style.left = `${tipX - 9}px`;
+    const title = document.createElement('h4');
+    title.textContent = spec.label;
+    const grid = document.createElement('div');
+    grid.className = 'jpod-page';
+    spec.folder.forEach(child => grid.append(appButton(child)));
+    grid.addEventListener('click', event => {
+      const app = event.target.closest('.jpod-app');
+      if (app) { event.stopPropagation(); launch(app.dataset.id, app); }
+    });
+    panel.append(tip, title, grid);
+    folderEl.replaceChildren(shade, panel);
+    folderEl.hidden = false;
+  }
+  function closeFolder() {
+    folderEl.hidden = true;
+    folderEl.replaceChildren();
+  }
+
+  // ---------- Alerts ----------
+  function showAlert(title, message, buttons) {
+    const box = document.createElement('div');
+    box.className = 'jpod-alert';
+    box.setAttribute('role', 'alertdialog');
+    const strong = document.createElement('strong');
+    strong.textContent = title;
+    const row = document.createElement('div');
+    row.className = 'jpod-alert-buttons';
+    buttons.forEach(spec => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = spec.label;
+      if (spec.destructive) b.className = 'is-destructive';
+      b.addEventListener('click', () => { hideAlert(); spec.run?.(); });
+      row.append(b);
+    });
+    box.append(strong, message, row);
+    alertLayer.replaceChildren(box);
+    alertLayer.hidden = false;
+    row.firstElementChild?.focus();
+  }
+  function hideAlert() {
+    alertLayer.hidden = true;
+    alertLayer.replaceChildren();
+  }
+
+  // ---------- Apps open and close ----------
   function openApp(name, icon) {
     const build = apps[name];
     if (!build) return;
@@ -287,6 +624,7 @@
 
   function closeApp(immediate = false) {
     if (!currentApp) return;
+    const leaving = currentApp;
     try { appCleanup?.(); } catch { /* ignore */ }
     appCleanup = null;
     currentApp = null;
@@ -294,15 +632,27 @@
     if (immediate) {
       view.hidden = true;
       view.replaceChildren();
-      return;
+    } else {
+      view.classList.add('is-closing');
+      window.setTimeout(() => {
+        if (currentApp) return;
+        view.hidden = true;
+        view.classList.remove('is-closing');
+        view.replaceChildren();
+      }, 260);
     }
-    view.classList.add('is-closing');
-    window.setTimeout(() => {
-      if (currentApp) return;
-      view.hidden = true;
-      view.classList.remove('is-closing');
-      view.replaceChildren();
-    }, 260);
+    // Leaving WinterBoard with a different theme selected resprings into it.
+    if (leaving === 'winterboard' && pendingTheme && pendingTheme !== settings.theme && !floating.hidden && device.dataset.state !== 'asleep') {
+      const next = pendingTheme;
+      pendingTheme = null;
+      doRespring(() => {
+        settings.theme = next;
+        storage.set('theme', next);
+        render();
+      });
+    } else if (leaving === 'winterboard') {
+      pendingTheme = null;
+    }
   }
 
   // ---------- Small DOM helper ----------
@@ -556,13 +906,14 @@
           storage.set('brightness', brightness.value);
           applySettings();
         });
-        const wifiRow = switchRow('Wi-Fi', 'wifi');
+        const wifiRow = switchRow('Bluetooth', 'wifi');
         wrap.replaceChildren(nav('Settings'), el('div', { class: 'jpod-view-scroll' },
           el('div', { class: 'jpod-group' },
             switchRow('Airplane Mode', 'airplane', () => {
               if (settings.airplane && settings.wifi) { settings.wifi = false; storage.set('wifi', 'off'); wifiRow.querySelector('.jpod-switch').setAttribute('aria-checked', 'false'); }
             }),
-            wifiRow),
+            wifiRow,
+            el('button', { type: 'button', class: 'jpod-row', onclick: () => openApp('winterboard') }, 'WinterBoard', el('small', { text: settings.theme === 'theme' ? 'Theme on' : 'Off' }))),
           el('div', { class: 'jpod-group' },
             el('div', { class: 'jpod-row' }, el('span', { text: '☀︎' }), brightness, el('span', { text: '☀' })),
             el('button', { type: 'button', class: 'jpod-row', onclick: wallpapers }, 'Wallpaper', el('small', { text: settings.wallpaper[0].toUpperCase() + settings.wallpaper.slice(1) }))),
@@ -571,7 +922,7 @@
             el('button', { type: 'button', class: 'jpod-row', onclick: () => toast('Up to date', 'Updating would remove your jailbreak. Keeping 4.2.1.') }, 'Software Update'))));
       }
       function wallpapers() {
-        const choices = el('div', { class: 'jpod-wallpapers' }, ['aurora', 'pebbles', 'floppa'].map(name => el('button', {
+        const choices = el('div', { class: 'jpod-wallpapers' }, ['black', 'floppa', 'aurora'].map(name => el('button', {
           type: 'button', class: `wp-${name}${settings.wallpaper === name ? ' is-current' : ''}`, 'aria-label': `${name} wallpaper`,
           onclick: event => {
             settings.wallpaper = name;
@@ -583,12 +934,44 @@
         wrap.replaceChildren(nav('Wallpaper', { back: main, backLabel: 'Settings' }), el('div', { class: 'jpod-view-scroll' }, choices));
       }
       function about() {
-        const rows = [['Name', "Jordan's jPod"], ['Songs', '1,337'], ['Videos', '42'], ['Photos', '5'], ['Applications', '20'], ['Capacity', '32 GB'], ['Available', '1.3 GB'], ['Version', '4.2.1'], ['Jailbroken', 'Yes ✓']];
+        const rows = [['Name', 'Henry Jordan Hardee'], ['Songs', '1,337'], ['Videos', '42'], ['Photos', '5'], ['Applications', String(Object.keys(APPS).length - deleted.size)], ['Capacity', '32 GB'], ['Available', '1.3 GB'], ['Version', '4.2.1 (8C148)'], ['Jailbroken', 'Yes ✓']];
         wrap.replaceChildren(nav('About', { back: main, backLabel: 'Settings' }), el('div', { class: 'jpod-view-scroll' },
           el('div', { class: 'jpod-group jpod-about' }, rows.map(([k, v]) => el('div', { class: 'jpod-row' }, el('span', { text: k }), el('small', { text: v }))))));
       }
       main();
       root.append(wrap);
+    },
+
+    winterboard(root) {
+      if (pendingTheme === null) pendingTheme = settings.theme;
+      const row = el('button', { type: 'button', class: 'jpod-wb-row', role: 'menuitemcheckbox', 'aria-checked': String(pendingTheme === 'theme') },
+        el('img', { src: `${IPOD}theme-settings.png`, alt: '' }),
+        el('span', {}, 'Charcoal Gloss', el('small', { text: 'The 2010 theme: glossy icons, felt wallpaper' })),
+        el('span', { class: 'jpod-wb-check', text: '✓' }));
+      row.addEventListener('click', () => {
+        pendingTheme = pendingTheme === 'theme' ? 'stock' : 'theme';
+        row.setAttribute('aria-checked', String(pendingTheme === 'theme'));
+        note.textContent = pendingTheme === settings.theme ? 'Tap the theme to switch it on or off.' : 'Press Home (or Respring) to apply.';
+      });
+      const note = el('p', { class: 'jpod-wb-note', text: 'Tap the theme to switch it on or off.' });
+      root.append(el('div', { class: 'jpod-wb' },
+        nav('WinterBoard', { right: () => closeApp(), rightLabel: 'Respring' }),
+        el('div', { class: 'jpod-view-scroll' },
+          el('p', { class: 'jpod-group-title', text: 'Select Themes' }),
+          el('div', { class: 'jpod-group' }, row),
+          note)));
+    },
+
+    contacts(root) {
+      root.append(el('div', { class: 'jpod-contact' },
+        nav('Info'),
+        el('div', { class: 'jpod-view-scroll' },
+          el('div', { class: 'jpod-contact-head' }, el('img', { src: 'floppa.jpeg', alt: '' }), el('strong', { text: 'Henry Jordan Hardee' })),
+          el('div', { class: 'jpod-group' },
+            el('a', { class: 'jpod-row', href: 'https://jordanhardee.com/', target: '_blank', rel: 'noopener noreferrer' }, el('b', { text: 'home page' }), el('span', { text: 'jordanhardee.com' })),
+            el('a', { class: 'jpod-row', href: 'https://github.com/jordanhardee', target: '_blank', rel: 'noopener noreferrer' }, el('b', { text: 'GitHub' }), el('span', { text: 'github.com/jordanhardee' }))),
+          el('div', { class: 'jpod-group' },
+            el('button', { type: 'button', class: 'jpod-row', onclick: () => document.querySelector('.xp-start-menu [data-open-window="contact"]')?.click() }, 'Send Message')))));
     },
 
     ifile(root) {
@@ -629,7 +1012,7 @@
     terminal(root) {
       const out = el('pre', { class: 'jpod-term-output', 'aria-live': 'polite' });
       const input = el('input', { type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Terminal command' });
-      const promptLabel = el('label', { text: 'jPod:~ mobile$' });
+      const promptLabel = el('label', { text: 'iTouch:~ mobile$' });
       const form = el('form', {}, promptLabel, input);
       let cwd = '~';
       function print(text) { out.textContent += `${text}\n`; out.scrollTop = out.scrollHeight; }
@@ -640,13 +1023,13 @@
         pwd: () => (cwd === '~' ? '/var/mobile' : `/var/mobile/${cwd.slice(2)}`),
         cd: arg => { if (!arg || arg === '~') cwd = '~'; else if (['Documents', 'Library', 'Media'].includes(arg.replace(/\/$/, ''))) cwd = `~/${arg.replace(/\/$/, '')}`; else if (arg === '..') cwd = '~'; else return `cd: ${arg}: No such file or directory`; return ''; },
         whoami: () => 'mobile',
-        uname: arg => (arg === '-a' ? 'Darwin jPod 10.4.0 Darwin Kernel Version 10.4.0 (toy) armv7' : 'Darwin'),
+        uname: arg => (arg === '-a' ? 'Darwin iTouch 10.4.0 Darwin Kernel Version 10.4.0 (toy) armv6' : 'Darwin'),
         date: () => new Date().toString(),
         uptime: () => `up ${Math.floor(performance.now() / 60000)} mins, 1 user, load averages: 0.13 0.37 0.42`,
         echo: (_, rest) => rest,
         'apt-get': arg => (arg === 'update' ? 'Hit http://apt.saurik.com ios/675.00 Release\nReading package lists... Done (pretend)' : arg === 'upgrade' ? '0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.' : 'Usage: apt-get update | upgrade'),
-        respring: () => { window.setTimeout(doRespring, 250); return 'Restarting SpringBoard...'; },
-        killall: arg => { if (arg === 'SpringBoard') { window.setTimeout(doRespring, 250); return ''; } return `No matching processes were found`; },
+        respring: () => { window.setTimeout(() => doRespring(), 250); return 'Restarting SpringBoard...'; },
+        killall: arg => { if (arg === 'SpringBoard') { window.setTimeout(() => doRespring(), 250); return ''; } return `No matching processes were found`; },
         sudo: () => '-sh: sudo: command not found',
         clear: () => { out.textContent = ''; return null; },
         exit: () => { window.setTimeout(() => closeApp(), 120); return 'logout'; },
@@ -656,31 +1039,32 @@
         const line = input.value.trim().slice(0, 200);
         input.value = '';
         if (!line) return;
-        print(`jPod:${cwd} mobile$ ${line}`);
+        print(`iTouch:${cwd} mobile$ ${line}`);
         const [name, ...args] = line.split(/\s+/);
         const command = commands[name];
         const result = command ? command(args[0], args.join(' ')) : `-sh: ${name}: command not found`;
         if (result) print(result);
-        promptLabel.textContent = `jPod:${cwd} mobile$`;
+        promptLabel.textContent = `iTouch:${cwd} mobile$`;
       });
       root.append(el('div', { class: 'jpod-term' }, out, form));
       window.setTimeout(() => input.focus({ preventScroll: true }), 320);
     },
   };
 
-  function doRespring() {
+  function doRespring(beforeReturn) {
     closeApp(true);
+    closeFolder();
     stopWiggle();
-    if (!respring) return;
+    if (!respring) { beforeReturn?.(); return; }
     respring.hidden = false;
     window.setTimeout(() => {
+      beforeReturn?.();
       respring.hidden = true;
-      goToPage(0);
-      device.classList.add('is-arriving');
-      window.setTimeout(() => device.classList.remove('is-arriving'), 700);
+      goToPage(1);
+      arrive();
     }, 1600);
   }
 
+  render();
   setState('asleep');
-  fit();
 })();

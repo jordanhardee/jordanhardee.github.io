@@ -62,7 +62,7 @@ test('original playable penguin is present with offline click and keyboard movem
   assert.match(player, /id="cp-avatar"/);
   assert.match(player, /CLICK \/ TAP TO WADDLE/);
   assert.match(player, /body\.cp-full-tab \.cp-notice \{ display: block/);
-  assert.match(player, /club-penguin-avatar\.js\?v=20261104-puffle-follow/);
+  assert.match(player, /club-penguin-avatar\.js\?v=20261220-smooth-waddle/);
   assert.match(player, /type="module"/);
   const avatar = fromRoot('js/club-penguin-avatar.js').toString('utf8');
   assert.match(avatar, /club-penguin-motion\.mjs\?v=20261104-follow/);
@@ -96,13 +96,17 @@ test('puffle waits when idle and follows the penguin using genuine slowed frames
   assert.match(avatar, /drawPuffle\(dt\)/);
 });
 
-test('orange nostalgia penguin is a tappable Club Penguin launcher', () => {
-  assert.match(html, /class="club-penguin-dancers nostalgia-layer nostalgia-launcher" type="button" data-launch="club-penguin"/);
+test('Club Penguin is its own desktop shortcut (no penguin standing over the taskbar)', () => {
+  assert.match(html, /id="club-penguin-shortcut" data-launch="club-penguin"/);
+  assert.match(html, /club-penguin-shortcut[^>]*><img src="assets\/nostalgia\/club-penguin\/orange-penguin\.png"/);
+  assert.doesNotMatch(html, /club-penguin-dancers|standing-penguin/);
   const nostalgic = fromRoot('js/nostalgia-apps.js').toString('utf8');
-  const style = fromRoot('css/style.css').toString('utf8');
   assert.match(nostalgic, /\.nostalgia-launcher\[data-launch\]/);
-  assert.match(style, /\.club-penguin-dancers\.nostalgia-launcher \{/);
-  assert.match(style, /pointer-events: auto/);
+});
+
+test('the coin counter has so many 9s they run off the screen', () => {
+  assert.match(player, /<span id="cp-coins">(999,){20}999<\/span>/);
+  assert.match(player, /\.cp-counter \{[^}]*flex: none;[^}]*white-space: nowrap;/);
 });
 
 test('avatar moves toward clicks, respects the walkable floor, and faces eight directions', () => {

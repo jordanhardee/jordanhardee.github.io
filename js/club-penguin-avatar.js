@@ -27,6 +27,7 @@ if (viewport && avatar && sprite && puffle && puffleSprite) {
   let spriteKey = '';
   let puffleMoving = false;
   let previousTime = 0;
+  let pace = 0; // 0..1, eases toward 1 while walking so starts and stops aren't abrupt
 
   // Load the five genuine idle poses and walking cycles for instant direction changes.
   for (let index = 1; index <= 5; index++) {
@@ -38,10 +39,22 @@ if (viewport && avatar && sprite && puffle && puffleSprite) {
   const puffleWalkPreload = new Image();
   puffleWalkPreload.src = puffleWalk;
 
+  // Move on the compositor (transform) instead of left/top, so the waddle glides
+  // at the display's frame rate rather than stepping through layout.
+  let stageW = viewport.clientWidth || STAGE_WIDTH;
+  let stageH = viewport.clientHeight || STAGE_HEIGHT;
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(() => { stageW = viewport.clientWidth || stageW; stageH = viewport.clientHeight || stageH; }).observe(viewport);
+  }
+  function place(node, x, y, scaleVar, scale) {
+    node.style.left = '0';
+    node.style.top = '0';
+    node.style.setProperty(scaleVar, scale.toFixed(4));
+    node.style.transform = `translate3d(${(x / STAGE_WIDTH * stageW).toFixed(2)}px, ${(y / STAGE_HEIGHT * stageH).toFixed(2)}px, 0) translate(-50%, -100%) scale(var(${scaleVar}))`;
+  }
+
   function draw(walking) {
-    avatar.style.left = `${position.x / STAGE_WIDTH * 100}%`;
-    avatar.style.top = `${position.y / STAGE_HEIGHT * 100}%`;
-    avatar.style.setProperty('--penguin-scale', String(0.72 + (position.y - 260) / 185 * 0.34));
+    place(avatar, position.x, position.y, '--penguin-scale', 0.72 + (position.y - 260) / 185 * 0.34);
     avatar.style.zIndex = position.y < pufflePosition.y ? '3' : '5';
     avatar.classList.toggle('is-facing-right', flip);
     const key = `${walking ? 'walk' : 'idle'}-${direction}`;
@@ -58,9 +71,7 @@ if (viewport && avatar && sprite && puffle && puffleSprite) {
     const next = followWithGap(pufflePosition, position, 175 * dt, followDistance);
     const moving = next.moved;
     pufflePosition = { x: next.x, y: next.y };
-    puffle.style.left = `${pufflePosition.x / STAGE_WIDTH * 100}%`;
-    puffle.style.top = `${pufflePosition.y / STAGE_HEIGHT * 100}%`;
-    puffle.style.setProperty('--puffle-scale', String(0.88 + (pufflePosition.y - 260) / 185 * 0.18));
+    place(puffle, pufflePosition.x, pufflePosition.y, '--puffle-scale', 0.88 + (pufflePosition.y - 260) / 185 * 0.18);
     puffle.style.zIndex = position.y < pufflePosition.y ? '5' : '3';
     if (moving !== puffleMoving) {
       puffleMoving = moving;
@@ -117,17 +128,23 @@ if (viewport && avatar && sprite && puffle && puffleSprite) {
     const dy = Number(keys.has('arrowdown') || keys.has('s')) - Number(keys.has('arrowup') || keys.has('w'));
     let walking = false;
 
+    const wantsToMove = Boolean(dx || dy || destination);
+    pace += ((wantsToMove ? 1 : 0) - pace) * Math.min(1, dt * 9);
+    const stride = speed * dt * (0.35 + 0.65 * pace);
     if (dx || dy) {
       const norm = Math.hypot(dx, dy);
-      const next = clampToFloor(position.x + dx / norm * speed * dt,
-        position.y + dy / norm * speed * dt);
+      const next = clampToFloor(position.x + dx / norm * stride,
+        position.y + dy / norm * stride);
       walking = Math.hypot(next.x - position.x, next.y - position.y) > 0.01;
       position = next;
       ({ direction, flip } = facingForVector(dx, dy));
     } else if (destination) {
       const vector = { x: destination.x - position.x, y: destination.y - position.y };
       ({ direction, flip } = facingForVector(vector.x, vector.y));
-      const next = walkToward(position, destination, speed * dt);
+      const remaining = Math.hypot(vector.x, vector.y);
+      // Slow down over the last few steps rather than stopping dead.
+      const arriving = Math.min(1, 0.45 + remaining / 60);
+      const next = walkToward(position, destination, stride * arriving);
       walking = !next.arrived;
       position = { x: next.x, y: next.y };
       if (next.arrived) destination = null;

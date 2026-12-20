@@ -3,9 +3,9 @@
 (function () {
   'use strict';
 
-  const desktop = document.querySelector('.desktop-icon-museum');
-  if (!desktop) return;
-  const icons = [...desktop.querySelectorAll('.nostalgia-desktop-icon, .xp-desktop-shortcut')];
+  const desktops = [...document.querySelectorAll('.desktop-icon-museum, .desktop-app-icons')];
+  if (!desktops.length) return;
+  const icons = desktops.flatMap(desk => [...desk.querySelectorAll('.nostalgia-desktop-icon, .xp-desktop-shortcut, .xp-app-shortcut')]);
   const floppa = document.getElementById('floppa-exe-shortcut');
   const threshold = 5;
   let drag = null;
@@ -36,12 +36,12 @@
     window.setTimeout(done, 400);
   }
 
-  desktop.addEventListener('pointerdown', event => {
+  desktops.forEach(desktop => desktop.addEventListener('pointerdown', event => {
     const icon = event.target.closest('.xp-draggable-icon');
     if (!icon || (event.pointerType === 'mouse' && event.button !== 0)) return;
     select(icon);
     drag = { icon, id: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
-  });
+  }));
 
   window.addEventListener('pointermove', event => {
     if (!drag || event.pointerId !== drag.id) return;
@@ -90,5 +90,5 @@
     if (!event.target.closest?.('.xp-draggable-icon')) select(null);
   });
   // Native image dragging would show a ghost and steal the gesture.
-  desktop.addEventListener('dragstart', event => event.preventDefault());
+  desktops.forEach(desktop => desktop.addEventListener('dragstart', event => event.preventDefault()));
 })();

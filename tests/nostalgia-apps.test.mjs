@@ -17,7 +17,7 @@ test('retro terminal launchers have actual windows, inputs, and taskbar buttons'
     assert.ok(manager.includes(`'${id}': [`), `${id} lacks default dimensions`);
   }
   assert.match(html, /id="cmd-shortcut" data-launch="cmd-terminal"/);
-  assert.match(html, /id="openssh-shortcut" data-launch="kali-terminal"/);
+  assert.match(readFileSync(new URL('../js/jpod.js', import.meta.url), 'utf8'), /xp: 'kali-terminal'/);
   assert.match(css, /\.terminal-output\s*\{[^}]*overflow-y:\s*auto/);
   assert.match(css, /\.kali-terminal-body \.terminal-output\s*\{[^}]*flex:\s*0 1 auto/);
   assert.match(html, /root@kali:~ — Terminal/);

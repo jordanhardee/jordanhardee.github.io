@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Jordan's personal website.">
     <link rel="stylesheet" href="css/style.css?v=20261220-xp-session">
-    <link rel="stylesheet" href="css/jpod.css?v=20261220-jpod">
+    <link rel="stylesheet" href="css/jpod.css?v=20261220-ipod-touch">
     <script>
       // Libreboot boot screen (js/libreboot-boot.js): once per browser, on ?boot, or from Start > Restart.
       // Deciding here, before the body renders, keeps the desktop from flashing up first.
@@ -130,6 +130,7 @@
             <span class="xp-desktop-shortcut-image" aria-hidden="true"><img src="assets/nostalgia/xp/space-cadet-pinball.png" alt=""><span class="xp-desktop-shortcut-arrow">➚</span></span>
             <span class="xp-desktop-shortcut-label">Space Cadet Pinball</span>
           </button>
+          <button class="nostalgia-desktop-icon nostalgia-launcher club-penguin-shortcut" id="club-penguin-shortcut" data-launch="club-penguin" type="button" title="Play Club Penguin.exe"><img src="assets/nostalgia/club-penguin/orange-penguin.png" alt=""><span>Club Penguin</span></button>
           <button class="nostalgia-desktop-icon nostalgia-launcher xp-folder-shortcut" id="ios-folder-shortcut" data-launch="ios-device" type="button" title="iOS — open the folder"><img src="assets/jpod/folder.svg" alt=""><span>iOS</span></button>
         </div>
       </section>
@@ -143,9 +144,7 @@
         </div>
       </section>
     </aside>
-    <button class="club-penguin-dancers nostalgia-layer nostalgia-launcher" type="button" data-launch="club-penguin" aria-label="Open Club Penguin.exe" title="Play Club Penguin.exe">
-      <img class="club-penguin-standing" src="assets/nostalgia/club-penguin/standing-penguin.png" alt="" draggable="false">
-    </button>
+    <nav class="desktop-app-icons" id="desktop-app-icons" aria-label="Desktop shortcuts to every app"></nav>
     <div class="page-wrapper">
       <aside class="sidebar-left">
         <section class="hn-panel module-closed" data-window="hacker-news" aria-labelledby="hn-heading">
@@ -381,81 +380,37 @@
         </div>
         <div class="xp-app-footer"><span>Z &amp; / FLIPPERS · SPACE PLUNGER · F2 NEW GAME</span><a href="./pinball.html?v=20261220-pinball-errors" target="_blank" rel="noopener noreferrer">⛶ OPEN IN NEW TAB</a></div>
       </section>
-      <section class="xp-app-window jpod-panel module-closed" data-window="ios-device" aria-labelledby="ios-heading">
+      <section class="xp-app-window media-panel module-closed" data-window="media-player" aria-labelledby="media-heading">
         <div class="xp-app-header">
-          <h2 id="ios-heading"><img class="xp-folder-title-icon" src="assets/jpod/folder.svg" alt=""> iOS</h2>
-          <span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize iOS">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize iOS">□</button><button class="xp-close module-close-button" type="button" aria-label="Close iOS">×</button></span>
+          <h2 id="media-heading"><span class="xp-task-icon xp-media-icon" aria-hidden="true">▶</span> Hardee Media Player</h2>
+          <span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize Media Player" title="Minimize to taskbar">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize Media Player" title="Maximize Media Player">□</button><button class="xp-close module-close-button" type="button" aria-label="Close Media Player" title="Close Media Player">×</button></span>
         </div>
-        <div class="xp-app-body jpod-body" id="jpod-stage">
-          <div class="jpod" id="jpod" data-state="asleep">
-            <button class="jpod-sleep-button" id="jpod-sleep" type="button" aria-label="Sleep/Wake button" title="Sleep/Wake"></button>
-            <span class="jpod-volume jpod-volume-up" aria-hidden="true"></span>
-            <span class="jpod-volume jpod-volume-down" aria-hidden="true"></span>
-            <div class="jpod-face">
-              <span class="jpod-speaker" aria-hidden="true"></span>
-              <div class="jpod-screen" id="jpod-screen" data-wallpaper="aurora">
-                <div class="jpod-statusbar" aria-hidden="true">
-                  <span class="jpod-carrier"><span class="jpod-carrier-name">jPod</span><span class="jpod-wifi"><i></i><i></i><i></i></span><span class="jpod-airplane">✈</span></span>
-                  <span class="jpod-status-time" id="jpod-status-time">5:44 AM</span>
-                  <span class="jpod-battery"><i></i></span>
-                </div>
-                <div class="jpod-home" id="jpod-home" aria-label="Home screen">
-                  <div class="jpod-pages" id="jpod-pages">
-                    <div class="jpod-page" aria-label="Page 1 of 2">
-                      <button class="jpod-app" type="button" data-app="calculator"><span class="jpod-icon"><img src="assets/jpod/calculator.svg" alt="" draggable="false"></span><span class="jpod-label">Calculator</span></button>
-                      <button class="jpod-app" type="button" data-app="clock"><span class="jpod-icon"><img src="assets/jpod/clock.svg" alt="" draggable="false"></span><span class="jpod-label">Clock</span></button>
-                      <button class="jpod-app" type="button" data-app="notes"><span class="jpod-icon"><img src="assets/jpod/notes.svg" alt="" draggable="false"></span><span class="jpod-label">Notes</span></button>
-                      <button class="jpod-app" type="button" data-app="photos"><span class="jpod-icon"><img src="assets/jpod/photos.svg" alt="" draggable="false"></span><span class="jpod-label">Photos</span></button>
-                      <button class="jpod-app" type="button" data-app="calendar"><span class="jpod-icon jpod-calendar-icon" aria-hidden="true"><span class="jpod-calendar-day" id="jpod-calendar-day">Sunday</span><span class="jpod-calendar-date" id="jpod-calendar-date">20</span></span><span class="jpod-label">Calendar</span></button>
-                      <button class="jpod-app" type="button" data-app="settings"><span class="jpod-icon"><img src="assets/jpod/settings.svg" alt="" draggable="false"></span><span class="jpod-label">Settings</span></button>
-                      <button class="jpod-app" type="button" title="Not every icon opens"><span class="jpod-icon"><img src="assets/jpod/weather.svg" alt="" draggable="false"></span><span class="jpod-label">Weather</span></button>
-                      <button class="jpod-app" type="button" title="Not every icon opens"><span class="jpod-icon"><img src="assets/jpod/videos.svg" alt="" draggable="false"></span><span class="jpod-label">Videos</span></button>
-                    </div>
-                    <div class="jpod-page" aria-label="Page 2 of 2">
-                      <button class="jpod-app" type="button"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/winterboard.png" alt="" draggable="false"></span><span class="jpod-label">WinterBoard</span></button>
-                      <button class="jpod-app" type="button"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/rock.png" alt="" draggable="false"></span><span class="jpod-label">Rock</span></button>
-                      <button class="jpod-app" type="button"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/installer.png" alt="" draggable="false"></span><span class="jpod-label">Installer</span></button>
-                      <button class="jpod-app" type="button"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/icy.png" alt="" draggable="false"></span><span class="jpod-label">Icy</span></button>
-                      <button class="jpod-app" type="button"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/redsn0w-icon.png" alt="" draggable="false"></span><span class="jpod-label">redsn0w</span></button>
-                      <button class="jpod-app" type="button"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/checkra1n.png" alt="" draggable="false"></span><span class="jpod-label">checkra1n</span></button>
-                      <button class="jpod-app" type="button"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/installous.png" alt="" draggable="false"></span><span class="jpod-label">Installous</span></button>
-                      <button class="jpod-app" type="button" data-app="ifile"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/ifile.png" alt="" draggable="false"></span><span class="jpod-label">iFile</span></button>
-                      <button class="jpod-app" type="button" data-app="terminal"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/mobileterminal.png" alt="" draggable="false"></span><span class="jpod-label">MobileTerminal</span></button>
-                      <button class="jpod-app nostalgia-launcher" id="openssh-shortcut" data-launch="kali-terminal" type="button" title="Open simulated Kali terminal"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/openssh.png" alt="" draggable="false"></span><span class="jpod-label">OpenSSH</span></button>
-                      <button class="jpod-app" type="button"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/gpsphone.png" alt="" draggable="false"></span><span class="jpod-label">gpSPhone</span></button>
-                      <button class="jpod-app" type="button"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/snes4iphone.png" alt="" draggable="false"></span><span class="jpod-label">snes4iphone</span></button>
-                    </div>
-                  </div>
-                  <div class="jpod-page-dots" role="tablist" aria-label="Home screen pages">
-                    <button type="button" class="is-current" data-page="0" aria-label="Page 1"></button>
-                    <button type="button" data-page="1" aria-label="Page 2"></button>
-                  </div>
-                  <div class="jpod-dock">
-                      <button class="jpod-app" type="button" data-xp-open="contact"><span class="jpod-icon"><img src="assets/jpod/mail.svg" alt="" draggable="false"></span><span class="jpod-label">Mail</span></button>
-                      <button class="jpod-app" type="button" data-xp-open="internet-explorer"><span class="jpod-icon"><img src="assets/jpod/web.svg" alt="" draggable="false"></span><span class="jpod-label">Web</span></button>
-                      <button class="jpod-app" type="button" data-action="music"><span class="jpod-icon"><img src="assets/jpod/music.svg" alt="" draggable="false"></span><span class="jpod-label">Music</span></button>
-                      <button class="jpod-app" type="button"><span class="jpod-icon jpod-icon-photo"><img src="assets/nostalgia/ios/cydia.png" alt="" draggable="false"></span><span class="jpod-label">Cydia</span></button>
-                  </div>
-                </div>
-                <div class="jpod-app-view" id="jpod-app-view" hidden></div>
-                <div class="jpod-lock" id="jpod-lock">
-                  <div class="jpod-lock-clock"><strong id="jpod-lock-time">5:44</strong><span id="jpod-lock-date">Sunday, December 20</span></div>
-                  <div class="jpod-lock-bar">
-                    <div class="jpod-slider" id="jpod-slider">
-                      <span class="jpod-slider-text">slide to open</span>
-                      <button class="jpod-slider-knob" id="jpod-slider-knob" type="button" aria-label="Slide to open (or press Enter)"><span aria-hidden="true">➜</span></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="jpod-respring" id="jpod-respring" hidden><span class="jpod-spinner" aria-hidden="true"></span></div>
-                <div class="jpod-dim" id="jpod-dim" aria-hidden="true"></div>
-                <div class="jpod-off" aria-hidden="true"></div>
-              </div>
-              <button class="jpod-home-button" id="jpod-home-button" type="button" aria-label="Home button" title="Home"><span aria-hidden="true"></span></button>
+        <div class="xp-app-body media-body" id="media-player">
+          <div class="media-main">
+            <div class="media-stage">
+              <canvas class="media-canvas" id="media-canvas" aria-label="Music visualization"></canvas>
+              <div class="media-now" aria-live="polite"><strong id="media-title">Pick a track</strong><span id="media-artist">Hardee Media Player</span></div>
+              <div class="media-viz-name" id="media-viz-name">Spectrum Bars</div>
+            </div>
+            <aside class="media-playlist" aria-label="Playlist">
+              <div class="media-playlist-head">Now Playing List</div>
+              <ol class="media-tracks" id="media-tracks"></ol>
+            </aside>
+          </div>
+          <div class="media-controls">
+            <input class="media-seek" id="media-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+            <div class="media-buttons">
+              <button class="media-btn" id="media-prev" type="button" aria-label="Previous track" title="Previous">⏮</button>
+              <button class="media-btn media-play" id="media-play" type="button" aria-label="Play" title="Play">▶</button>
+              <button class="media-btn" id="media-stop" type="button" aria-label="Stop" title="Stop">■</button>
+              <button class="media-btn" id="media-next" type="button" aria-label="Next track" title="Next">⏭</button>
+              <span class="media-time" id="media-time">0:00 / 0:00</span>
+              <button class="media-viz-button" id="media-viz" type="button" title="Next visualization">✦ Visualization</button>
+              <label class="media-volume">🔊<input id="media-volume" type="range" min="0" max="100" value="80" aria-label="Volume"></label>
             </div>
           </div>
         </div>
-        <div class="xp-app-footer"><span>HOME BUTTON WAKES IT · SLIDE TO OPEN · HOLD AN ICON TO WIGGLE · SWIPE FOR PAGE 2</span></div>
+        <div class="xp-app-footer"><span>VISUALIZATIONS REACT TO THE MUSIC · CLICK THE PICTURE FOR THE NEXT ONE</span></div>
       </section>
       <section class="xp-app-window terminal-panel cmd-terminal-panel module-closed" data-window="cmd-terminal" aria-labelledby="cmd-heading">
         <div class="xp-app-header"><h2 id="cmd-heading"><span class="xp-app-icon xp-terminal-icon" aria-hidden="true">C:\</span> Command Prompt</h2>
@@ -810,15 +765,15 @@
         <div class="xp-menu-main">
           <div class="xp-menu-home" id="xp-menu-home">
             <div class="xp-menu-featured">
-              <button class="xp-menu-item" type="button" data-open-window="news"><span class="xp-app-icon xp-news-icon" aria-hidden="true">N</span><span class="xp-menu-label"><strong>News</strong><small>Current headlines</small></span></button>
-              <button class="xp-menu-item" type="button" data-open-window="contact"><span class="xp-app-icon xp-contact-icon" aria-hidden="true">@</span><span class="xp-menu-label"><strong>Contact</strong><small>Get in touch</small></span></button>
-              <button class="xp-menu-item" type="button" data-open-window="guestbook"><span class="xp-app-icon xp-guestbook-icon" aria-hidden="true">✎</span><span class="xp-menu-label"><strong>Guestbook.exe</strong><small>Leave a note</small></span></button>
+              <button class="xp-menu-item" type="button" data-open-window="internet-explorer"><img class="xp-menu-image-icon xp-ie-image" src="assets/nostalgia/xp/internet-explorer-6.png" alt=""><span class="xp-menu-label"><strong>Internet</strong><small>Internet Explorer</small></span></button>
+              <button class="xp-menu-item" type="button" data-open-window="contact"><span class="xp-app-icon xp-contact-icon" aria-hidden="true">@</span><span class="xp-menu-label"><strong>E-mail</strong><small>Contact Jordan</small></span></button>
             </div>
             <div class="xp-menu-shortcuts">
+              <button class="xp-menu-item" type="button" data-open-window="media-player"><span class="xp-app-icon xp-media-icon" aria-hidden="true">▶</span><span class="xp-menu-label"><strong>Media Player</strong></span></button>
+              <button class="xp-menu-item" type="button" data-open-window="guestbook"><span class="xp-app-icon xp-guestbook-icon" aria-hidden="true">✎</span><span class="xp-menu-label"><strong>Guestbook.exe</strong></span></button>
               <button class="xp-menu-item" type="button" data-open-window="hacker-news"><span class="xp-task-icon xp-hn-icon" aria-hidden="true">Y</span><span class="xp-menu-label"><strong>Hacker News</strong></span></button>
               <button class="xp-menu-item" type="button" data-open-window="cyberchef"><span class="xp-app-icon xp-chef-icon" aria-hidden="true">⚗</span><span class="xp-menu-label"><strong>CyberChef</strong></span></button>
               <button class="xp-menu-item" type="button" data-open-window="fractal-explorer"><span class="xp-app-icon xp-fractal-icon" aria-hidden="true">✺</span><span class="xp-menu-label"><strong>Fractal Explorer</strong></span></button>
-              <button class="xp-menu-item" type="button" data-open-window="release-cats"><span class="xp-app-icon xp-cats-icon" aria-hidden="true">🐈</span><span class="xp-menu-label"><strong>RELEASE THE CATS</strong></span></button>
               <button class="xp-menu-item" type="button" data-open-window="chess"><span class="xp-app-icon xp-chess-icon" aria-hidden="true">♞</span><span class="xp-menu-label"><strong>Chess</strong></span></button>
             </div>
           </div>
@@ -896,10 +851,18 @@
             <button class="xp-menu-item" type="button" data-open-window="credits"><span class="xp-app-icon xp-credits-icon" aria-hidden="true">♫</span><span class="xp-menu-label"><strong>Credits</strong></span></button>
           </div>
         </div>
+        <button class="xp-menu-item" type="button" data-open-window="media-player"><span class="xp-app-icon xp-media-icon" aria-hidden="true">▶</span><span class="xp-menu-label"><strong>Media Player</strong><small>Music with visualizations</small></span></button>
           </div>
           <button class="xp-all-programs" id="xp-all-programs-toggle" type="button" aria-expanded="false" aria-controls="xp-program-list"><span id="xp-all-programs-label">All Programs</span><span class="xp-all-programs-arrow" aria-hidden="true">▶</span></button>
         </div>
         <div class="xp-menu-side">
+          <div class="xp-menu-side-group">
+            <button class="xp-menu-item" type="button" data-open-window="about"><span class="xp-app-icon xp-about-icon" aria-hidden="true">?</span><span class="xp-menu-label"><strong>About Me</strong></span></button>
+            <button class="xp-menu-item" type="button" data-open-window="news"><span class="xp-app-icon xp-news-icon" aria-hidden="true">N</span><span class="xp-menu-label"><strong>News</strong></span></button>
+            <button class="xp-menu-item" type="button" data-open-window="nasa-apod"><span class="xp-task-icon xp-apod-icon" aria-hidden="true">✦</span><span class="xp-menu-label"><strong>NASA Pictures</strong></span></button>
+            <button class="xp-menu-item" type="button" data-open-window="stellarium"><span class="xp-app-icon xp-stellarium-icon" aria-hidden="true">✶</span><span class="xp-menu-label"><strong>Stellarium Web</strong></span></button>
+            <button class="xp-menu-item" type="button" data-open-window="daily-office"><span class="xp-task-icon xp-office-icon" aria-hidden="true">✝</span><span class="xp-menu-label"><strong>Daily Office</strong></span></button>
+          </div>
           <div class="xp-menu-side-group xp-menu-preferences">
             <button class="xp-menu-item xp-nostalgia-toggle" id="xp-nostalgia-toggle" type="button" role="switch" aria-checked="false">
               <span class="xp-app-icon xp-nostalgia-icon" aria-hidden="true">✦</span>
@@ -913,12 +876,7 @@
             </button>
           </div>
           <div class="xp-menu-side-group">
-            <button class="xp-menu-item" type="button" data-open-window="about"><span class="xp-app-icon xp-about-icon" aria-hidden="true">?</span><span class="xp-menu-label"><strong>About Me</strong></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="contact"><span class="xp-app-icon xp-contact-icon" aria-hidden="true">@</span><span class="xp-menu-label"><strong>Contact</strong></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="guestbook"><span class="xp-app-icon xp-guestbook-icon" aria-hidden="true">✎</span><span class="xp-menu-label"><strong>Guestbook.exe</strong></span></button>
             <a class="xp-menu-item xp-external-link" href="https://github.com/jordanhardee" target="_blank" rel="noopener noreferrer"><span class="xp-app-icon xp-github-icon" aria-hidden="true">⌘</span><span class="xp-menu-label"><strong>GitHub</strong></span></a>
-          </div>
-          <div class="xp-menu-side-group">
             <a class="xp-menu-item xp-external-link" href="https://biblio.jordanhardee.com/" target="_blank" rel="noopener noreferrer">
               <svg class="xp-menu-image-icon" viewBox="0 0 30 20" aria-hidden="true">
                 <rect width="30" height="20" fill="#009900"/>
@@ -927,16 +885,9 @@
               </svg>
               <span class="xp-menu-label"><strong>Biblio</strong></span>
             </a>
-            <button class="xp-menu-item" type="button" data-open-window="internet-explorer"><img class="xp-menu-image-icon xp-ie-image" src="assets/nostalgia/xp/internet-explorer-6.png" alt=""><span class="xp-menu-label"><strong>Internet Explorer</strong></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="nasa-apod"><span class="xp-task-icon xp-apod-icon" aria-hidden="true">✦</span><span class="xp-menu-label"><strong>NASA APOD</strong></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="daily-office"><span class="xp-task-icon xp-office-icon" aria-hidden="true">✝</span><span class="xp-menu-label"><strong>Daily Office</strong></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="stellarium"><span class="xp-app-icon xp-stellarium-icon" aria-hidden="true">✶</span><span class="xp-menu-label"><strong>Stellarium Web</strong></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="wikipedia-featured"><span class="xp-app-icon xp-wikipedia-icon" aria-hidden="true">W</span><span class="xp-menu-label"><strong>Wikipedia Article</strong></span></button>
           </div>
           <div class="xp-menu-side-group">
-            <button class="xp-menu-item" type="button" data-open-window="unit-converter"><span class="xp-app-icon xp-converter-icon" aria-hidden="true">⇄</span><span class="xp-menu-label"><strong>Unit Converter</strong></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="graph-calculator"><span class="xp-app-icon xp-graphcalc-icon" aria-hidden="true">∑</span><span class="xp-menu-label"><strong>Graphing Calculator</strong></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="credits"><span class="xp-app-icon xp-credits-icon" aria-hidden="true">♫</span><span class="xp-menu-label"><strong>Credits</strong></span></button>
+            <button class="xp-menu-item" type="button" data-open-window="wikipedia-featured"><span class="xp-app-icon xp-wikipedia-icon" aria-hidden="true">W</span><span class="xp-menu-label"><strong>Search Wikipedia</strong></span></button>
           </div>
         </div>
       </div>
@@ -981,6 +932,41 @@
             <button type="button" id="casino-gate-cancel">Cancel</button>
             <button type="button" id="casino-gate-enter" disabled>Enter game</button>
           </div>
+        </div>
+      </div>
+    </div>
+    <div class="jpod-floating" id="jpod-floating" hidden>
+      <div class="jpod" id="jpod" data-state="asleep" data-theme="stock" role="group" aria-label="iPod touch (drag the metal edge to move it)">
+        <button class="jpod-sleep-button" id="jpod-sleep" type="button" aria-label="Sleep/Wake button: turns it off and puts it away" title="Sleep/Wake (puts it away)"></button>
+        <span class="jpod-volume" aria-hidden="true"><i></i><i></i></span>
+        <div class="jpod-face">
+          <div class="jpod-screen" id="jpod-screen" data-wallpaper="black">
+            <div class="jpod-statusbar" aria-hidden="true">
+              <span class="jpod-carrier"><span class="jpod-airplane">✈</span>Property of Henry Jordan Hardee</span>
+              <span class="jpod-status-right"><svg class="jpod-bt" viewBox="0 0 10 16"><path d="M2 4.2 8 10 5 13V3l3 3-6 5.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span class="jpod-battery-pct" id="jpod-battery-pct">72%</span><span class="jpod-battery"><i id="jpod-battery-fill"></i></span></span>
+            </div>
+            <div class="jpod-home" id="jpod-home" aria-label="Home screen">
+              <div class="jpod-pages" id="jpod-pages"></div>
+              <div class="jpod-page-dots" id="jpod-page-dots" role="tablist" aria-label="Home screen pages"></div>
+              <div class="jpod-dock" id="jpod-dock"></div>
+              <div class="jpod-folder" id="jpod-folder" hidden></div>
+            </div>
+            <div class="jpod-app-view" id="jpod-app-view" hidden></div>
+            <div class="jpod-lock" id="jpod-lock">
+              <div class="jpod-lock-clock"><strong id="jpod-lock-time">6:01</strong><span id="jpod-lock-date">Sunday, December 20</span></div>
+              <div class="jpod-lock-bar">
+                <div class="jpod-slider" id="jpod-slider">
+                  <span class="jpod-slider-text">slide to open</span>
+                  <button class="jpod-slider-knob" id="jpod-slider-knob" type="button" aria-label="Slide to open (or press Enter)"><span aria-hidden="true">➜</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="jpod-alert-layer" id="jpod-alert-layer" hidden></div>
+            <div class="jpod-respring" id="jpod-respring" hidden><span class="jpod-spinner" aria-hidden="true"></span></div>
+            <div class="jpod-dim" id="jpod-dim" aria-hidden="true"></div>
+            <div class="jpod-off" aria-hidden="true"></div>
+          </div>
+          <button class="jpod-home-button" id="jpod-home-button" type="button" aria-label="Home button" title="Home"><span aria-hidden="true"></span></button>
         </div>
       </div>
     </div>
@@ -1032,7 +1018,7 @@
         <button class="xp-task-button module-task-hidden" type="button" data-window="club-penguin" aria-label="Restore Club Penguin" aria-pressed="false"><img class="xp-task-image-icon" src="assets/nostalgia/club-penguin/orange-penguin.png" alt=""><span class="xp-task-label">Club Penguin.exe</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="doom" aria-label="Restore DOOM" aria-pressed="false"><span class="xp-task-icon xp-doom-icon" aria-hidden="true">D</span><span class="xp-task-label">DOOM.exe</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="space-cadet-pinball" aria-label="Restore 3D Pinball" aria-pressed="false"><img class="xp-task-image-icon" src="assets/nostalgia/xp/space-cadet-pinball.png" alt=""><span class="xp-task-label">3D Pinball</span></button>
-        <button class="xp-task-button module-task-hidden" type="button" data-window="ios-device" aria-label="Restore iOS" aria-pressed="false"><img class="xp-task-image-icon" src="assets/jpod/folder.svg" alt=""><span class="xp-task-label">iOS</span></button>
+        <button class="xp-task-button module-task-hidden" type="button" data-window="media-player" aria-label="Restore Media Player" aria-pressed="false"><span class="xp-task-icon xp-media-icon" aria-hidden="true">▶</span><span class="xp-task-label">Media Player</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="cmd-terminal" aria-label="Restore Command Prompt" aria-pressed="false"><span class="xp-task-icon xp-terminal-icon" aria-hidden="true">C:\</span><span class="xp-task-label">CMD</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="kali-terminal" aria-label="Restore Kali terminal" aria-pressed="false"><span class="xp-task-icon xp-kali-icon" aria-hidden="true">#</span><span class="xp-task-label">Kali Terminal</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="contact" aria-label="Restore Contact" aria-pressed="false"><span class="xp-task-icon xp-contact-icon" aria-hidden="true">@</span><span class="xp-task-label">Contact</span></button>
@@ -1058,14 +1044,14 @@
       <div class="xp-tray"><button class="xp-tray-music" id="xp-music-toggle" type="button" aria-label="Play background music" aria-pressed="false" title="Play music">♪</button><span class="xp-tray-led" aria-hidden="true"></span><time id="xp-clock" aria-label="Current time"></time></div>
     </footer>
     <script src="js/matrix-rain.js?v=20261029-japanese-rain"></script>
-    <script src="js/aquarium-background.js?v=20261110-animated-glass-repair"></script>
+    <script src="js/aquarium-background.js?v=20261220-solid-plants"></script>
     <script src="js/threat-intel.js?v=20261029-security-news"></script>
     <script src="js/hacker-news.js?v=20261029-three-panels"></script>
     <script src="js/apod.js?v=20261029-apod-scroll"></script>
     <script src="js/daily-office.js?v=20261029-xp-lazy-offices"></script>
-    <script src="js/module-fullscreen.js?v=20261220-jpod"></script>
+    <script src="js/module-fullscreen.js?v=20261220-ipod-touch"></script>
     <script src="js/window-text-size.js?v=20261029-first-launch"></script>
-    <script src="js/window-manager.js?v=20261220-jpod"></script>
+    <script src="js/window-manager.js?v=20261220-ipod-touch"></script>
     <script src="js/internet-explorer.js?v=20261104-ie6-back"></script>
     <script src="js/cursor-phreak.js?v=20261104-fixed-toolbar-icon"></script>
     <script src="js/visitor-counter.js?v=20261104-visitor-counter"></script>
@@ -1091,10 +1077,13 @@
     <script src="js/release-cats.js?v=20261108-catfish"></script>
     <script src="js/floppa-friday.js?v=20261107-friday-toggle"></script>
     <script src="js/start-menu.js?v=20261220-xp-session"></script>
-    <script src="js/xp-session.js?v=20261220-xp-session"></script>
-    <script src="js/desktop-icons.js?v=20261220-snap-back"></script>
-    <script src="js/jpod.js?v=20261220-jpod"></script>
+    <script src="js/xp-session.js?v=20261220-ipod-touch"></script>
+    <script src="js/desktop-apps.js?v=20261220-app-icons"></script>
+    <script src="js/desktop-icons.js?v=20261220-app-icons"></script>
+    <script src="js/jpod.js?v=20261220-ipod-touch"></script>
     <script src="js/music.js?v=20261219-space-cadet-pinball"></script>
+    <script src="js/media-player.js?v=20261220-media"></script>
+    <script src="js/screensaver.js?v=20261220-screensaver"></script>
     <script src="js/kali-soundtrack.js?v=20261220-self-hosted-pinball"></script>
     <script src="js/aquarium-construction.js?v=20261110-animated-glass-repair"></script>
   </body>

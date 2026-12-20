@@ -59,7 +59,8 @@ function page() {
 }
 
 test('OpenSSH keeps Kali as a nostalgia-only Easter egg and offers an audio fallback', () => {
-  assert.match(html, /id="openssh-shortcut" data-launch="kali-terminal"/);
+  // OpenSSH lives on the iPod in the desktop's iOS folder and opens the Kali window.
+  assert.match(readFileSync(new URL('../js/jpod.js', import.meta.url), 'utf8'), /openssh: \{ label: 'OpenSSH', icon: jb\('openssh'\), xp: 'kali-terminal' \}/);
   assert.match(html, /id="kali-sound-toggle"/);
   assert.match(html, /js\/kali-soundtrack\.js\?v=20261220-self-hosted-pinball/);
   assert.doesNotMatch(html.slice(html.indexOf('id="xp-program-list"'), html.indexOf('id="xp-task-list"')), /data-open-window="kali-terminal"/);

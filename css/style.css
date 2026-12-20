@@ -24,9 +24,12 @@ body.nostalgia-mode .site-visit-counter { bottom:calc(var(--xp-taskbar-height) +
 div[id^="dots"] { pointer-events: none; }
 body {
   /*background-color: #e4edff;*/
+  /* The star tile repeats at its own size; stretched to cover, its few stars
+     blurred into the blue and mostly vanished. */
+  background-color: #00006a;
   background-image: url("bg.jpg");
-  background-repeat: no-repeat;
-  background-size: cover;
+  background-repeat: repeat;
+  background-size: 256px 256px;
   background-attachment: fixed;
   margin: 0;
   padding: 0;
@@ -332,18 +335,6 @@ body {
 .nostalgia-mac-section h2 { background: #353b4bb5; }
 .nostalgia-mac-section .nostalgia-desktop-icon img { width: 57px; height: 53px; }
 
-.club-penguin-dancers {
-  position: fixed;
-  right: 15px;
-  bottom: calc(var(--xp-taskbar-height) + 6px);
-  z-index: 19;
-  display: flex;
-  align-items: end;
-  gap: 3px;
-  pointer-events: none;
-  filter: drop-shadow(2px 3px 2px #000a);
-}
-.club-penguin-dancers img { width: 66px; height: auto; }
 @media (max-width: 1000px) {
   .desktop-icon-museum { width: 274px; }
   .nostalgia-icon-grid { grid-template-columns: repeat(3, 89px); }
@@ -358,11 +349,6 @@ body {
   .ios-retro-apps { gap: 12px 1px; }
   .ios-retro-app img { width: min(37px, 9vw); height: min(37px, 9vw); border-radius: 7px; }
   .ios-retro-app span { font-size: 7px; }
-  .club-penguin-dancers { right: 4px; bottom: calc(var(--xp-taskbar-height) + 5px); }
-  .club-penguin-dancers img { width: 46px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .club-penguin-dancers img { animation: none; }
 }
 
 .page-wrapper {
@@ -2094,7 +2080,6 @@ body.floppa-friday-active { overflow:hidden; }
 /* Nostalgia Mode is opt-in. Nothing in this desktop layer is shown initially. */
 .nostalgia-layer { display: none !important; }
 body.nostalgia-mode .nostalgia-layer { display: block !important; }
-body.nostalgia-mode .club-penguin-dancers { display: flex !important; }
 
 /* iOS-era artwork arranged like SpringBoard, not inside a pretend device. */
 .ios-retro-icons {
@@ -2151,18 +2136,6 @@ body.nostalgia-mode .club-penguin-dancers { display: flex !important; }
 }
 .nostalgia-icon-grid .xp-desktop-shortcut-label { max-width: 100%; font: 11px/1.13 Tahoma, Verdana, sans-serif; }
 
-/* One standing Club Penguin penguin (the idle sprite from the Coffee Shop), not Puffles. */
-.club-penguin-dancers { gap: 0; }
-.club-penguin-dancers img { width: 66px; height: auto; }
-.club-penguin-dancers.nostalgia-launcher {
-  appearance: none;
-  -webkit-appearance: none;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  pointer-events: auto;
-}
 .ios-retro-app.nostalgia-launcher,
 .nostalgia-desktop-icon.nostalgia-launcher {
   appearance: none;
@@ -2181,8 +2154,6 @@ body.nostalgia-mode .club-penguin-dancers { display: flex !important; }
   outline-offset: 2px;
   border-radius: 5px;
 }
-/* The penguin just stands there, the way they did when nobody was clicking. */
-.club-penguin-standing { display: block; animation: none; transform: none; }
 
 /* Keep the site name legible; pin it to the very top in nostalgia mode. */
 /* Keep Jordan's original Mario font and animated rainbow letters intact. */
@@ -2237,8 +2208,6 @@ body.nostalgia-mode .desktop-site-title {
   .ios-retro-icons .ios-retro-apps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 1px; }
   .ios-retro-app img { width: min(43px, 11vw); height: min(43px, 11vw); border-radius: 8px; }
   .ios-retro-app span { font-size: 8px; }
-  .club-penguin-dancers { right: 4px; bottom: calc(var(--xp-taskbar-height) + 5px); }
-  .club-penguin-dancers img { width: 48px; }
   body.nostalgia-mode .desktop-site-title { padding-top: 4px; font-size: clamp(18px, 5vw, 26px); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3198,3 +3167,283 @@ html.libreboot-booting body { overflow:hidden; visibility:hidden; }
   .xp-menu-side-group { padding-bottom: 6px; }
   .xp-menu-side-group + .xp-menu-side-group { padding-top: 6px; }
 }
+
+/* ===================================================================
+   The Start menu, shaped like Windows XP's: user pane, white pinned +
+   frequent column, pale-blue bold column, All Programs as a cascading
+   flyout, and Log Off / Turn Off Computer. Desktop sizes only; phones
+   keep the full-screen version above.
+   =================================================================== */
+.xp-media-icon { background: linear-gradient(135deg, #7fc6ff, #1758c8); color: #fff; font-size: 13px; }
+@media (min-width: 651px) {
+  .xp-start-menu {
+    width: 400px;
+    height: auto;
+    max-height: calc(100dvh - var(--xp-taskbar-height) - 4px);
+    overflow: visible;
+    border: 1px solid #0b4fb7;
+    border-radius: 8px 8px 0 0;
+    background: #fff;
+    box-shadow: 3px -3px 10px #0007;
+  }
+  .xp-start-menu .xp-menu-user {
+    min-height: 0;
+    height: 62px;
+    padding: 6px 10px;
+    gap: 8px;
+    border-radius: 7px 7px 0 0;
+    border-bottom: 0;
+    background: linear-gradient(#1868ce 0%, #0e60cb 12%, #0e60cb 20%, #1164cf 32%, #1667cf 33%, #1b6cd3 47%, #1e70d9 54%, #2476dc 60%, #2a7be0 65%, #2d7ee4 77%, #2981e6 79%, #2178e2 90%, #1c71da 94%, #1863cc 100%);
+    box-shadow: inset 0 1px #3d8ee9;
+    position: relative;
+  }
+  .xp-start-menu .xp-menu-user::after {
+    /* The orange glow line under the user pane. */
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent 0%, #f8a44a 20%, #fcc27c 50%, #f8a44a 80%, transparent 100%);
+  }
+  .xp-start-menu .xp-menu-avatar { width: 46px; height: 46px; border: 2px solid #d6e5f5; border-radius: 3px; box-shadow: 0 1px 3px #0a2f78; }
+  .xp-start-menu .xp-menu-user-name { font-size: 18px; }
+  .xp-menu-columns { grid-template-columns: 196px 1fr; border-top: 2px solid transparent; }
+  .xp-menu-main { border-right: 1px solid #95bdee; position: relative; }
+  .xp-menu-home, .xp-menu-main .xp-menu-items { padding: 6px 2px 0; overflow: visible; }
+  .xp-menu-main .xp-menu-item, .xp-menu-side .xp-menu-item {
+    gap: 6px;
+    min-height: 0;
+    padding: 2px 6px;
+    border-radius: 0;
+    color: #000;
+    font-size: 11px;
+  }
+  .xp-menu-main .xp-menu-item strong { font-size: 11px; font-weight: normal; }
+  .xp-menu-main .xp-menu-item small { font-size: 11px; color: #8d8d8d; }
+  .xp-menu-featured { padding-bottom: 4px; border-bottom: 0; position: relative; }
+  .xp-menu-featured::after, .xp-menu-shortcuts::after {
+    content: '';
+    display: block;
+    height: 1px;
+    margin: 4px 6px 0;
+    background: linear-gradient(90deg, transparent, #d6d3ce 15%, #d6d3ce 85%, transparent);
+  }
+  .xp-menu-featured .xp-menu-item { min-height: 38px; }
+  .xp-menu-featured .xp-menu-item strong { font-weight: bold; }
+  .xp-menu-item > :is(.xp-task-icon, .xp-app-icon, .xp-menu-image-icon) { flex-basis: 24px; width: 24px; height: 24px; font-size: 14px; }
+  .xp-menu-featured .xp-menu-item > :is(.xp-app-icon, .xp-menu-image-icon) { flex-basis: 32px; width: 32px; height: 32px; font-size: 19px; }
+  .xp-menu-shortcuts { padding-top: 4px; }
+  .xp-menu-shortcuts .xp-menu-item { min-height: 34px; }
+  .xp-menu-shortcuts .xp-menu-item > :is(.xp-task-icon, .xp-app-icon) { flex-basis: 30px; width: 30px; height: 30px; font-size: 17px; }
+  .xp-menu-main .xp-menu-item:is(:hover, :focus-visible), .xp-menu-side .xp-menu-item:is(:hover, :focus-visible) { background: #316ac5; color: #fff; }
+  .xp-menu-main .xp-menu-item:is(:hover, :focus-visible) small { color: #fff; }
+  .xp-all-programs {
+    justify-content: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    min-height: 0;
+    height: 30px;
+    margin: 4px 2px 6px;
+    border: 0;
+    background: transparent;
+    color: #000;
+    font: bold 11px var(--xp-ui-font);
+  }
+  .xp-all-programs::before { content: ''; position: absolute; left: 8px; right: 8px; margin-top: -36px; height: 1px; background: linear-gradient(90deg, transparent, #d6d3ce 15%, #d6d3ce 85%, transparent); }
+  .xp-all-programs:is(:hover, :focus-visible), .xp-all-programs[aria-expanded="true"] { background: #316ac5; color: #fff; outline: none; }
+  .xp-all-programs-arrow {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #73d65c, #2b9c1c);
+    color: #fff;
+    font-size: 10px;
+    text-shadow: none;
+    box-shadow: inset 0 1px #ffffff80, 0 1px 1px #0005;
+  }
+  .xp-all-programs[aria-expanded="true"] .xp-all-programs-arrow { transform: none; }
+  .xp-menu-side { padding: 6px 2px; background: #d3e5fa; box-shadow: inset 1px 0 #ffffff99; }
+  .xp-menu-side-group { padding: 0 0 4px; }
+  .xp-menu-side-group + .xp-menu-side-group { padding-top: 4px; border-top: 0; position: relative; }
+  .xp-menu-side-group + .xp-menu-side-group::before { content: ''; position: absolute; top: 0; left: 6px; right: 6px; height: 1px; background: linear-gradient(90deg, transparent, #9ebbe4 15%, #9ebbe4 85%, transparent); }
+  .xp-menu-side .xp-menu-item { min-height: 26px; }
+  .xp-menu-side .xp-menu-item strong { font-size: 11px; font-weight: bold; color: #00136b; }
+  .xp-menu-side .xp-menu-item:is(:hover, :focus-visible) strong { color: #fff; }
+  .xp-menu-side :is(.xp-nostalgia-toggle, .xp-floppa-toggle) { min-height: 34px; }
+  .xp-menu-side :is(.xp-nostalgia-toggle, .xp-floppa-toggle) small { font-size: 10px; color: #4c6593; }
+  .xp-menu-side :is(.xp-nostalgia-toggle, .xp-floppa-toggle):is(:hover, :focus-visible) small { color: #e6efff; }
+  .xp-start-menu .xp-menu-bottom { min-height: 0; height: 38px; padding: 0 6px; border-radius: 0; }
+
+  /* All Programs: a cascading menu to the right, like XP's. */
+  .xp-menu-main .xp-menu-items#xp-program-list {
+    position: absolute;
+    left: calc(100% - 8px);
+    bottom: 4px;
+    z-index: 3;
+    width: 220px;
+    max-height: none;
+    padding: 2px 0;
+    overflow: visible;
+    border: 1px solid #7d9fd8;
+    background: #fff;
+    box-shadow: 3px 3px 6px #0006;
+  }
+  #xp-program-list .xp-menu-folder { position: relative; border: 0 !important; }
+  #xp-program-list .xp-menu-item { min-height: 24px; padding: 1px 8px 1px 6px; }
+  #xp-program-list .xp-menu-item small { display: none; }
+  #xp-program-list .xp-menu-item strong { font-weight: normal; }
+  #xp-program-list .xp-menu-item > :is(.xp-task-icon, .xp-app-icon, .xp-menu-image-icon, .xp-folder-icon) { flex-basis: 18px; width: 18px; height: 18px; font-size: 11px; }
+  #xp-program-list .xp-folder-toggle[aria-expanded="true"] { background: #316ac5; color: #fff; }
+  #xp-program-list .xp-folder-caret { color: inherit; font-size: 9px; transform: none !important; }
+  #xp-program-list .xp-folder-contents {
+    position: absolute;
+    left: calc(100% - 2px);
+    top: -3px;
+    z-index: 4;
+    width: 240px;
+    padding: 2px 0;
+    border: 1px solid #7d9fd8;
+    border-left-width: 1px;
+    background: #fff;
+    box-shadow: 3px 3px 6px #0006;
+  }
+  #xp-program-list .xp-folder-contents .xp-menu-item { min-height: 24px; padding-left: 6px; }
+}
+@media (min-width: 651px) {
+  #xp-program-list .xp-folder-icon { flex-basis: 18px; width: 18px; height: 14px; margin-top: 3px; }
+  #xp-program-list .xp-folder-icon::before { top: -4px; width: 8px; height: 4px; }
+}
+
+/* ---------- A desktop shortcut for every app (always visible) ---------- */
+.desktop-app-icons {
+  position: fixed;
+  top: 54px;
+  right: 4px;
+  z-index: 18;
+  height: calc(100dvh - var(--xp-taskbar-height) - 62px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 74px);
+  grid-auto-columns: 80px;
+  direction: rtl; /* columns fill in from the right-hand edge */
+  pointer-events: none;
+  color: #fff;
+  font-family: var(--xp-ui-font);
+  text-shadow: 1px 1px 2px #05112e, 1px 2px 3px #000;
+  user-select: none;
+}
+.xp-app-shortcut {
+  direction: ltr;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 80px;
+  min-height: 70px;
+  padding: 2px 2px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.xp-app-shortcut .xp-app-shortcut-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border-radius: 7px;
+  font-size: 23px;
+  line-height: 1;
+  box-shadow: 1px 2px 3px #0009;
+}
+.xp-app-shortcut img.xp-app-shortcut-icon { object-fit: contain; border-radius: 0; box-shadow: none; filter: drop-shadow(1px 2px 1px #0011249c); }
+.xp-app-shortcut svg.xp-app-shortcut-icon { width: 40px; height: 27px; margin: 6px 0 7px; border-radius: 2px; }
+.xp-app-shortcut-label {
+  display: -webkit-box;
+  max-width: 78px;
+  padding: 1px 2px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: 11px/1.13 var(--xp-ui-font);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+.xp-app-shortcut.is-selected .xp-app-shortcut-icon { filter: brightness(.75) sepia(1) hue-rotate(178deg) saturate(3); }
+.xp-app-shortcut.is-selected .xp-app-shortcut-label { background: #316ac5; text-shadow: none; outline: 1px dotted #c9dcff; outline-offset: -1px; }
+.xp-app-shortcut:focus-visible { outline: 1px dotted #fff; outline-offset: -1px; }
+body.nostalgia-mode .desktop-app-icons [data-app="space-cadet-pinball"] { display: none; }
+@media (max-width: 650px) {
+  .desktop-app-icons { top: 52px; right: 2px; grid-template-rows: repeat(auto-fill, 54px); grid-auto-columns: 66px; }
+  .xp-app-shortcut { width: 66px; min-height: 52px; gap: 1px; }
+  .xp-app-shortcut .xp-app-shortcut-icon { width: 30px; height: 30px; font-size: 17px; border-radius: 5px; }
+  .xp-app-shortcut svg.xp-app-shortcut-icon { width: 30px; height: 20px; margin: 5px 0; }
+  .xp-app-shortcut-label { max-width: 64px; font-size: 9px; }
+}
+
+.club-penguin-shortcut img { width: 51px; height: 40px; object-fit: contain; }
+
+/* ---------- Hardee Media Player (original XP-era style skin) ---------- */
+.xp-app-window .media-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(#1d2f5e, #0d1836);
+  color: #dfe9ff;
+  font: 11px var(--xp-ui-font);
+}
+.media-main { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 200px; min-height: 0; }
+.media-stage { position: relative; min-width: 0; min-height: 0; margin: 6px 0 6px 6px; border: 1px solid #5c7fc8; border-radius: 6px 6px 0 0; overflow: hidden; background: #000; box-shadow: inset 0 0 0 1px #000; }
+.media-canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+.media-now { position: absolute; left: 10px; top: 8px; display: flex; flex-direction: column; text-shadow: 0 1px 2px #000; pointer-events: none; }
+.media-now strong { font: 15px/1.2 var(--xp-franklin); color: #fff; }
+.media-now span { color: #a9c2ee; }
+.media-viz-name { position: absolute; right: 10px; bottom: 8px; padding: 2px 7px; border-radius: 9px; background: #0009; color: #cfe0ff; pointer-events: none; }
+.media-viz-name.is-flash { animation: media-flash 1.2s ease; }
+@keyframes media-flash { from { background: #3a78ffcc; color: #fff; } }
+.media-playlist { display: flex; flex-direction: column; min-height: 0; margin: 6px; border: 1px solid #5c7fc8; border-radius: 6px 6px 0 0; background: linear-gradient(#e9f0fb, #cbd9f1); color: #0c2154; overflow: hidden; }
+.media-playlist-head { padding: 5px 8px; background: linear-gradient(#5d8be0, #2f5fc0); color: #fff; font-weight: bold; text-shadow: 0 1px #10307a; }
+.media-tracks { flex: 1; margin: 0; padding: 4px 0; overflow-y: auto; list-style: none; counter-reset: track; }
+.media-tracks li { counter-increment: track; }
+.media-tracks button { display: grid; grid-template-columns: 18px 1fr; column-gap: 4px; width: 100%; padding: 4px 6px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.media-tracks button::before { content: counter(track) '.'; grid-row: span 2; color: #5a6f99; }
+.media-tracks button span { font-weight: bold; }
+.media-tracks button small { color: #4c628f; }
+.media-tracks button:hover { background: #ffffff8c; }
+.media-tracks li.is-current button { background: #316ac5; color: #fff; }
+.media-tracks li.is-current button::before, .media-tracks li.is-current button small { color: #dce8ff; }
+.media-controls { flex: none; padding: 6px 10px 8px; border-top: 1px solid #6d8fd8; background: linear-gradient(#5b7fcd, #2f4f9c 45%, #223d80 46%, #2d4c96); box-shadow: inset 0 1px #9db8f0; }
+.media-seek { width: 100%; margin: 0 0 6px; accent-color: #8fd3ff; }
+.media-buttons { display: flex; align-items: center; gap: 6px; }
+.media-btn { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid #0d214f; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #f6f9ff, #b9c9e8 60%, #8ea6d4); color: #1c346d; font: 12px/1 var(--xp-ui-font); box-shadow: 0 1px 2px #0007, inset 0 1px #fff; cursor: pointer; }
+.media-btn:hover { filter: brightness(1.08); }
+.media-play { width: 40px; height: 40px; font-size: 15px; background: radial-gradient(circle at 50% 30%, #c8ffd0, #4fd16a 55%, #1f8f36); color: #06350f; }
+.media-body.is-playing .media-play { background: radial-gradient(circle at 50% 30%, #fff5c8, #ffc84f 55%, #d18a13); color: #4a2b00; }
+.media-time { min-width: 86px; margin-left: 4px; padding: 3px 6px; border-radius: 3px; background: #071130; color: #8fffa6; font: 11px/1 'Courier New', monospace; text-align: center; box-shadow: inset 0 1px 2px #000; }
+.media-viz-button { margin-left: auto; padding: 4px 9px; border: 1px solid #0d214f; border-radius: 10px; background: linear-gradient(#f4f7ff, #b7c7e6); color: #0c2154; font: bold 11px var(--xp-ui-font); cursor: pointer; }
+.media-volume { display: flex; align-items: center; gap: 3px; color: #fff; }
+.media-volume input { width: 80px; accent-color: #8fd3ff; }
+@media (max-width: 760px) {
+  .media-main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .media-playlist { max-height: 110px; margin-top: 0; }
+  .media-stage { margin: 6px 6px 6px; }
+  .media-volume input { width: 56px; }
+  .media-viz-button { padding: 4px 6px; }
+}
+
+/* ---------- Screensavers ---------- */
+.xp-screensaver { position: fixed; inset: 0; z-index: 2147483000; background: #000; cursor: none; animation: xp-saver-in .6s ease; }
+.xp-screensaver canvas { display: block; width: 100%; height: 100%; }
+.xp-screensaver.is-leaving { opacity: 0; transition: opacity .25s ease; }
+@keyframes xp-saver-in { from { opacity: 0; } }

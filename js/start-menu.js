@@ -70,13 +70,26 @@
     document.body.appendChild(script);
   }
 
+  // On desktop, All Programs cascades out to the right like XP's; on phones it
+  // swaps the left pane so the list has room.
+  const flyoutQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(min-width: 651px)') : null;
+  const flyout = () => Boolean(flyoutQuery?.matches);
   function showAllPrograms(open) {
     if (!allProgramsToggle || !programList || !menuHome) return;
     programList.hidden = !open;
-    menuHome.hidden = open;
+    menuHome.hidden = open && !flyout();
     allProgramsToggle.setAttribute('aria-expanded', String(open));
-    if (allProgramsLabel) allProgramsLabel.textContent = open ? 'Back' : 'All Programs';
+    if (allProgramsLabel) allProgramsLabel.textContent = open && !flyout() ? 'Back' : 'All Programs';
     if (open) programList.scrollTop = 0;
+    if (!open) closeFolders();
+  }
+  function closeFolders() {
+    menu.querySelectorAll?.('[data-folder-toggle]').forEach(folder => {
+      folder.setAttribute('aria-expanded', 'false');
+      const contents = document.getElementById(folder.getAttribute('aria-controls'));
+      if (contents) contents.hidden = true;
+    });
   }
 
   function showMenu(open) {
@@ -86,6 +99,12 @@
   }
   allProgramsToggle?.addEventListener('click', () => {
     showAllPrograms(allProgramsToggle.getAttribute('aria-expanded') !== 'true');
+  });
+  // XP opens All Programs (and its folders) on hover, and closes it when the
+  // pointer moves back onto the pinned and frequent items.
+  allProgramsToggle?.addEventListener('mouseenter', () => { if (flyout()) showAllPrograms(true); });
+  menuHome?.addEventListener?.('mouseover', () => {
+    if (flyout() && allProgramsToggle?.getAttribute('aria-expanded') === 'true') showAllPrograms(false);
   });
   menuDismiss?.addEventListener('click', () => showMenu(false));
 
@@ -127,7 +146,16 @@
   });
   const folderButtons = Array.from(menu.querySelectorAll('[data-folder-toggle]'));
   folderButtons.forEach(button => {
+    button.addEventListener('mouseenter', () => {
+      if (!flyout() || button.getAttribute('aria-expanded') === 'true') return;
+      folderButtons.forEach(folder => {
+        folder.setAttribute('aria-expanded', String(folder === button));
+        const contents = document.getElementById(folder.getAttribute('aria-controls'));
+        if (contents) contents.hidden = folder !== button;
+      });
+    });
     button.addEventListener('click', () => {
+      if (flyout() && button.getAttribute('aria-expanded') === 'true') return;
       const opening = button.getAttribute('aria-expanded') !== 'true';
       // Only one folder is expanded at once so the Start menu stays compact
       // on phones and doesn't make the visitor hunt through a long list.

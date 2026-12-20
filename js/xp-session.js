@@ -83,6 +83,7 @@
   function closeAllWindows() {
     document.querySelectorAll('[data-window].xp-app-window:not(.module-closed), [data-window].hn-panel:not(.module-closed), [data-window].intel-panel:not(.module-closed), [data-window].apod-panel:not(.module-closed), [data-window].office-panel:not(.module-closed)')
       .forEach(module => document.dispatchEvent(new CustomEvent('xp:close-window', { detail: { window: module.dataset.window } })));
+    document.dispatchEvent(new CustomEvent('xp:close-window', { detail: { window: 'ios-device' } }));
   }
 
   document.getElementById('xp-menu-turnoff')?.addEventListener('click', () => show(turnoffDialog));

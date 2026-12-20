@@ -12,13 +12,12 @@ test('all vintage app icons, Floppa, and the Club Penguin penguins use local PNG
   const requested = [...markup.matchAll(/src="(assets\/nostalgia\/[^"]+)"/g)]
     .map(match => match[1].split('?')[0])
     .filter(path => !path.endsWith('/mywebsearch-toolbar.png') && !path.endsWith('/internet-explorer-6.png')); // New IE app artwork isn't part of the original desktop icon set.
-  // The Club Penguin app reuses the original orange-penguin image in its
-  // title bar and taskbar; the desktop penguin is a crop of the Coffee
-  // Shop's genuine idle sprite. The Space Cadet Pinball icon likewise
-  // appears on the desktop, in its title bar, in Start > Games, and on the
-  // taskbar. The jailbreak icons now sit on the jPod inside the iOS folder.
-  assert.equal(requested.length, 38);
-  assert.equal(new Set(requested).size, 34);
+  // The Club Penguin shortcut reuses the orange-penguin image (also its
+  // title bar and taskbar icon). The Space Cadet Pinball icon appears on the
+  // desktop, in its title bar, in Start > Games, and on the taskbar. The
+  // jailbreak icons now sit on the iPod, which draws them from js/jpod.js.
+  assert.equal(requested.length, 25);
+  assert.equal(new Set(requested).size, 20);
   for (const relativePath of requested) {
     assert.ok(existsSync(join(root, relativePath)), `${relativePath} is missing`);
     const bytes = readFileSync(join(root, relativePath));
@@ -33,24 +32,23 @@ test('Floppa remains the first XP desktop shortcut, followed by the archive', ()
   const limewire = markup.indexOf('src="assets/nostalgia/xp/limewire.png"');
   assert.ok(xpGrid > 0 && floppa > xpGrid && floppa < limewire);
   assert.ok(markup.includes('club-penguin/orange-penguin.png'));
-  assert.ok(markup.includes('club-penguin/standing-penguin.png'));
+  assert.ok(!markup.includes('club-penguin/standing-penguin.png'));
   assert.ok(!markup.includes('puffle-clean.png'));
   assert.ok(!markup.includes('<h2>Windows XP</h2>'));
   assert.ok(!markup.includes('<h2>Mac OS X</h2>'));
 });
 
-test('iOS icons live on the jPod inside the desktop iOS folder', () => {
+test('iOS icons live on the iPod inside the desktop iOS folder', () => {
+  const jpod = readFileSync(join(root, 'js/jpod.js'), 'utf8');
   const folder = markup.indexOf('id="ios-folder-shortcut"');
-  const grid = markup.indexOf('class="nostalgia-icon-grid"');
-  assert.ok(folder > grid, 'iOS folder sits among the XP desktop shortcuts');
+  assert.ok(folder > markup.indexOf('class="nostalgia-icon-grid"'), 'iOS folder sits among the XP desktop shortcuts');
   assert.match(markup, /id="ios-folder-shortcut" data-launch="ios-device"/);
-  assert.match(markup, /class="xp-app-window jpod-panel module-closed" data-window="ios-device"/);
+  assert.match(markup, /class="jpod-floating" id="jpod-floating" hidden/);
   assert.ok(!markup.includes('class="ios-retro-icons'), 'the free-floating SpringBoard grid is gone');
-  const device = markup.slice(markup.indexOf('data-window="ios-device"'), markup.indexOf('data-window="cmd-terminal"'));
-  for (const icon of ['cydia', 'winterboard', 'rock', 'installer', 'icy', 'redsn0w-icon', 'checkra1n', 'installous', 'ifile', 'mobileterminal', 'openssh', 'gpsphone', 'snes4iphone']) {
-    assert.ok(device.includes(`assets/nostalgia/ios/${icon}.png`), `${icon} is on the jPod`);
+  for (const icon of ['cydia', 'winterboard', 'rock', 'installer', 'icy', 'redsn0w-icon', 'checkra1n', 'installous', 'ifile', 'mobileterminal', 'openssh', 'snes4iphone']) {
+    assert.ok(jpod.includes(`'${icon}'`) || jpod.includes(`jb('${icon}')`) || jpod.includes(`${icon}.png`), `${icon} is on the iPod`);
+    assert.ok(existsSync(join(root, `assets/nostalgia/ios/${icon}.png`)), `${icon}.png missing`);
   }
-  assert.match(device, /id="openssh-shortcut" data-launch="kali-terminal"/);
 });
 
 test('nostalgia icons default to hidden and have a persistent Start menu switch', () => {

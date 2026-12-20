@@ -12,36 +12,53 @@ const style = read('css/style.css');
 const manager = read('js/window-manager.js');
 const fullscreen = read('js/module-fullscreen.js');
 
-test('the iOS folder opens a resizable XP window holding the jPod', () => {
+test('the iOS folder opens a free-standing iPod touch, not an XP window', () => {
   assert.match(html, /<link rel="stylesheet" href="css\/jpod\.css\?v=/);
   assert.match(html, /<script src="js\/jpod\.js\?v=/);
-  assert.match(html, /data-window="ios-device" aria-label="Restore iOS"/);
-  assert.match(manager, /'ios-device': \[440, 830\]/);
-  assert.match(fullscreen, /nostalgiaOnlyApps = new Set\(\[[^\]]*'ios-device'/);
-  for (const id of ['jpod', 'jpod-screen', 'jpod-lock', 'jpod-slider-knob', 'jpod-home-button', 'jpod-sleep', 'jpod-pages', 'jpod-app-view']) {
+  assert.doesNotMatch(html, /data-window="ios-device"/);
+  assert.doesNotMatch(manager, /'ios-device'/);
+  assert.match(html, /<div class="jpod-floating" id="jpod-floating" hidden>/);
+  for (const id of ['jpod', 'jpod-screen', 'jpod-lock', 'jpod-slider-knob', 'jpod-home-button', 'jpod-sleep', 'jpod-pages', 'jpod-dock', 'jpod-page-dots', 'jpod-folder', 'jpod-app-view']) {
     assert.match(html, new RegExp(`id="${id}"`), `${id} missing`);
   }
+  // No earpiece ridge or camera: those were iPhone things.
+  assert.doesNotMatch(jpodCss, /\.jpod-speaker/);
+  assert.match(html, /Property of Henry Jordan Hardee/);
+  // Sleep/Wake turns it off and puts it away.
+  assert.match(jpod, /sleepButton\?\.addEventListener\('click', putAway\)/);
+  assert.match(jpod, /floating\.hidden = true;/);
 });
 
-test('the device and stock app icons are original artwork bundled locally', () => {
-  for (const name of ['folder', 'calculator', 'clock', 'notes', 'photos', 'settings', 'weather', 'videos', 'mail', 'web', 'music']) {
-    const path = new URL(`assets/jpod/${name}.svg`, root);
-    assert.ok(existsSync(path), `${name}.svg missing`);
-    assert.match(readFileSync(path, 'utf8'), /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+test('home-screen icons come from the 2010 screenshots, stock and themed', () => {
+  for (const name of ['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes', 'music', 'videos', 'safari', 'appstore']) {
+    assert.ok(existsSync(new URL(`assets/jpod/ipod/stock-${name}.png`, root)), `stock ${name}`);
   }
-  assert.doesNotMatch(html.slice(html.indexOf('data-window="ios-device"'), html.indexOf('data-window="cmd-terminal"')), /apple|iPod/i);
+  for (const name of ['safari', 'calendar', 'mail', 'contacts', 'clock', 'calculator', 'notes', 'settings', 'appstore', 'cydia', 'rock', 'icy', 'music', 'videos', 'photos', 'itunes']) {
+    assert.ok(existsSync(new URL(`assets/jpod/ipod/theme-${name}.png`, root)), `theme ${name}`);
+  }
+  for (const name of ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'ibeer', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun']) {
+    assert.ok(existsSync(new URL(`assets/jpod/ipod/game-${name}.png`, root)), `game ${name}`);
+    assert.match(jpod, new RegExp(`game\\('${name}'\\)`));
+  }
 });
 
-test('working apps, dead icons, and desktop hand-offs are all wired', () => {
-  for (const app of ['calculator', 'clock', 'notes', 'photos', 'calendar', 'settings', 'ifile', 'terminal']) {
-    assert.match(html, new RegExp(`data-app="${app}"`));
+test('working apps, dead icons, folders, and desktop hand-offs are all wired', () => {
+  for (const app of ['calculator', 'clock', 'notes', 'photos', 'calendar', 'settings', 'ifile', 'terminal', 'winterboard', 'contacts']) {
+    assert.match(jpod, new RegExp(`app: '${app}'`), `${app} not on the home screen`);
     assert.match(jpod, new RegExp(`\\b${app}\\(root\\)`), `${app} has no builder`);
   }
-  assert.match(html, /data-xp-open="contact"/);
-  assert.match(html, /data-xp-open="internet-explorer"/);
-  assert.match(html, /data-action="music"/);
-  assert.match(html, /title="Not every icon opens"/);
+  assert.match(jpod, /mail: \{ label: 'Mail', icon: both\('mail'\), xp: 'contact' \}/);
+  assert.match(jpod, /safari: \{ label: 'Safari', icon: both\('safari'\), xp: 'internet-explorer' \}/);
+  assert.match(jpod, /'21pro': \{ label: '21 Pro', icon: game\('21pro'\), xp: 'blackjack'/);
+  assert.match(jpod, /utilities: \{ label: 'Utilities',.*folder: \['clock', 'calculator'\] \}/);
   assert.match(jpod, /Not every icon opens something/);
+});
+
+test('WinterBoard switches the theme, through a respring', () => {
+  assert.match(jpod, /theme: storage\.get\('theme', 'stock'\) === 'theme' \? 'theme' : 'stock'/);
+  assert.match(jpod, /leaving === 'winterboard' && pendingTheme && pendingTheme !== settings\.theme/);
+  assert.match(jpod, /settings\.theme = next;/);
+  assert.match(jpodCss, /\.jpod\[data-theme="theme"\]/);
 });
 
 test('the jPod stays offline and treats typed input as text', () => {
@@ -50,11 +67,13 @@ test('the jPod stays offline and treats typed input as text', () => {
   assert.match(jpod, /out\.textContent \+=/);
 });
 
-test('lock screen, wiggle, respring and hidden overlays behave like 2010', () => {
+test('lock screen, wiggle, delete, spotlight and respring behave like 2010', () => {
   assert.match(jpod, /offset >= maxSlide\(\) - 4\) unlock\(\)/);
   assert.match(jpod, /device\.classList\.add\('is-wiggling'\)/);
-  assert.match(jpod, /function doRespring\(\)/);
-  assert.match(jpodCss, /\.jpod-app-view\[hidden\], \.jpod-respring\[hidden\] \{ display: none; \}/);
+  assert.match(jpod, /Deleting this app will also delete all of its data\./);
+  assert.match(jpod, /goToPage\(page === 1 \? 0 : 1\)/);
+  assert.match(jpod, /function doRespring\(beforeReturn\)/);
+  assert.match(jpodCss, /\.jpod-app-view\[hidden\] \{ display: none; \}/);
   assert.match(jpodCss, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
@@ -78,8 +97,31 @@ test('Windows XP typefaces: Tahoma UI, Trebuchet title bars, Franklin Gothic use
   assert.ok(existsSync(new URL('assets/fonts/libre-franklin/OFL.txt', root)));
 });
 
-test('the desktop penguin just stands there', () => {
-  assert.match(html, /class="club-penguin-standing" src="assets\/nostalgia\/club-penguin\/standing-penguin\.png"/);
-  assert.doesNotMatch(style, /orange-penguin-dance/);
-  assert.match(style, /\.club-penguin-standing \{ display: block; animation: none; transform: none; \}/);
+test('stars tile across the sky and the plants are solid in front of the kanji', () => {
+  assert.match(style, /background-image: url\("bg\.jpg"\);\n  background-repeat: repeat;\n  background-size: 256px 256px;/);
+  const aquarium = read('js/aquarium-background.js');
+  assert.match(aquarium, /plants\.src = 'assets\/aquascape-solid\.webp'/);
+  assert.ok(existsSync(new URL('assets/aquascape-solid.webp', root)));
+  assert.ok(html.indexOf('class="site-matrix-background"') < html.indexOf('class="site-aquarium-background"'), 'kanji paint behind the tank');
+});
+
+test('every All Programs app has a desktop shortcut', () => {
+  const apps = read('js/desktop-apps.js');
+  assert.match(html, /<nav class="desktop-app-icons" id="desktop-app-icons"/);
+  assert.match(apps, /querySelectorAll\('\[data-open-window\], #xp-hack-planet'\)/);
+  assert.match(apps, /item\.click\(\)/);
+  assert.match(icons, /\.desktop-icon-museum, \.desktop-app-icons/);
+});
+
+test('the media player and screensavers are wired in', () => {
+  const media = read('js/media-player.js');
+  const saver = read('js/screensaver.js');
+  assert.match(html, /data-window="media-player"/);
+  assert.match(html, /data-open-window="media-player"/);
+  assert.match(media, /createAnalyser\(\)/);
+  assert.match(media, /function groove\(/);
+  assert.match(saver, /const IDLE_MS = 5 \* 60 \* 1000;/);
+  assert.match(saver, /\['pointerdown', 'keydown', 'wheel', 'touchstart'\]/);
+  assert.doesNotMatch(saver, /'mousemove'|'pointermove'/);
+  for (const kind of ['plumbing', 'warp', 'lines', 'bounce']) assert.match(saver, new RegExp(`\\b${kind}\\(ctx`));
 });

@@ -46,14 +46,24 @@ All images on the desktop are sourced from identifiable historical app art, arch
 | iMovie | [2011 iMovie icon by c55inator](https://www.softicons.com/application-icons/imovie-icon-by-c55inator/imovie-icon): contemporary clapperboard-and-camera rendition, CC BY-NC-ND 3.0; not extracted from an Apple app bundle. |
 | Photo Booth | [Mountain Lion app-icon extraction catalog](https://github.com/ryokun6/ryos/blob/main/public/resources/macos-icon-catalogs/mountain-lion/catalog.md): actual Photo Booth app icon extracted from Mac OS X 10.8. |
 
-## Club Penguin (bottom right)
+## Club Penguin (desktop shortcut)
 
-- `club-penguin/standing-penguin.png` is a transparent-margin crop of `assets/clubpenguin/avatar/idle-1.webp`, the front-facing idle frame already used by the Coffee Shop exhibit. It stands still on the desktop; nothing is redrawn. No Puffles are displayed.
-- `club-penguin/orange-penguin.png` (previously the bouncing desktop dancer) remains only as the Club Penguin.exe title-bar and taskbar icon: [orange Club Penguin penguin illustration](https://w1.pngwing.com/pngs/304/95/png-transparent-penguin-club-penguin-club-penguin-island-animation-roblox-game-beak-bird.png), extracted from a checkerboard background.
+- `club-penguin/orange-penguin.png` is the Club Penguin.exe desktop shortcut, title-bar and taskbar icon: [orange Club Penguin penguin illustration](https://w1.pngwing.com/pngs/304/95/png-transparent-penguin-club-penguin-club-penguin-island-animation-roblox-game-beak-bird.png), extracted from a checkerboard background. No penguin stands on the desktop any more.
 
-## jPod (the desktop "iOS" folder)
+## iPod touch (the desktop "iOS" folder)
 
-- The handheld, its wallpapers, the XP folder icon and the page-1/dock app icons in `assets/jpod/` are original SVG/CSS drawings made for this site. They are a 2010-style homage, not copies of any manufacturer's device art, logos or icons.
+- `assets/jpod/ipod/stock-*.png`, `theme-*.png` and `game-*.png` are 57 × 57 icons cropped from the site owner's own 2010 screenshots of his iPod touch (stock home screen, games page, and his WinterBoard theme). The calendar icons had their printed date wiped so the live date can be drawn on top, and Bank Run had its wiggle-mode delete badge removed. Nothing else was redrawn.
+- The device body, wallpapers and `assets/jpod/folder.svg` are drawn for this site in CSS/SVG. No logos or wordmarks appear on it.
+- The earlier original SVG app icons in `assets/jpod/*.svg` are no longer used on the home screen.
+
+## Hardee Media Player and screensavers
+
+- The media player skin, its visualizations ("Spectrum Bars", "Scope Ribbon", "Plasma Tunnel", "Starburst", "Water Rings") and "Aquarium Groove" (a tune synthesized live in the browser) are original. It also plays the two tracks the site already streams from archive.org and the local Holy Moly clip.
+- The screensavers ("plumbing", "warp", "lines", "bounce") are original takes on classic 1998–2004 screensaver effects; no Windows logos.
+
+## Aquarium
+
+- `assets/aquascape-solid.webp` is `assets/aquascape.webp` with its alpha curve tightened, so the plants are solid in front of the stars and falling kanji while their edges stay soft.
 
 ## Fonts
 

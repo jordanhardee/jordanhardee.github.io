@@ -8,7 +8,8 @@
   const plants = new Image();
   const sprites = new Image();
   const catfishSprites = new Image();
-  plants.src = 'assets/aquascape.webp';
+  // Solid plants: the stars and the falling kanji sit behind them, not through them.
+  plants.src = 'assets/aquascape-solid.webp';
   sprites.src = 'assets/fish-atlas-clean.webp';
   catfishSprites.src = 'assets/catfish-atlas.webp';
 
@@ -194,7 +195,7 @@
       // bottom rather than stretching the plants up the entire screen.
       const imageWidth = width * 1.12;
       const imageHeight = imageWidth * plants.naturalHeight / plants.naturalWidth;
-      context.globalAlpha = .7 + Math.min(1, drain.level) * .13;
+      context.globalAlpha = 1;
       context.drawImage(plants, (width - imageWidth) / 2, height - imageHeight,
         imageWidth, imageHeight);
       context.globalAlpha = 1;

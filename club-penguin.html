@@ -13,18 +13,21 @@
     .cp-shell { height: 100vh; height: 100dvh; min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 7px; padding: 8px; overflow: hidden; }
     .cp-toolbar { width: min(100%, 1200px); min-height: 37px; display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 5px 10px; border: 2px solid #4eb4ff; border-radius: 11px; background: linear-gradient(#1889db, #0767b6); box-shadow: 0 2px 0 #064479, inset 0 1px #87d5ff; }
     .cp-title { font-weight: 900; color: #fff; font-size: clamp(12px, 2.2vw, 19px); letter-spacing: -.04em; text-shadow: 1px 2px #074777; white-space: nowrap; }
-    .cp-counter { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 9px; border: 1px solid #11649b; background: #fff; color: #11588d; font-size: clamp(10px, 1.5vw, 13px); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    /* The 9s run right off the edge of the screen, like they did back in the day. */
+    .cp-toolbar { overflow: visible; justify-content: flex-start; }
+    .cp-title { flex: none; }
+    .cp-counter { display: flex; flex: none; align-items: center; gap: 6px; margin-left: auto; padding: 4px 8px; border-radius: 9px 0 0 9px; border: 1px solid #11649b; border-right: 0; background: #fff; color: #11588d; font-size: clamp(10px, 1.5vw, 13px); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .cp-coin { width: 21px; height: 21px; display: grid; place-items: center; border-radius: 50%; border: 2px solid #d18e03; background: radial-gradient(circle at 25% 25%, #fff0a7, #ffc427 60%, #efa50e); color: #9b6500; box-shadow: inset 0 0 0 2px #ffe078; font-weight: 900; }
     .cp-game-viewport { position: relative; width: min(100%, calc((100dvh - 96px) * 1.58333333)); max-width: 1200px; min-height: 0; aspect-ratio: 760 / 480; overflow: hidden; flex: 0 1 auto; background: #a8d9fc; border: 3px solid #4dbbff; border-radius: 9px; box-shadow: 0 0 0 2px #064f8e, 0 8px 20px #001b3980; isolation: isolate; }
     #coffee-player, #coffee-player ruffle-player { display: block; width: 100%; height: 100%; }
     #coffee-player { position: absolute; inset: 0; }
     #coffee-player ruffle-player { position: absolute; inset: 0; }
-    .cp-puffle { position: absolute; z-index: 3; width: 9%; left: 52%; top: 88%; transform: translate(-50%, -100%) scale(var(--puffle-scale, 1)); transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 3px 1px #17426c65); will-change: left, top, transform; }
+    .cp-puffle { position: absolute; z-index: 3; width: 9%; left: 52%; top: 88%; transform: translate(-50%, -100%) scale(var(--puffle-scale, 1)); transform-origin: 50% 100%; pointer-events: none; filter: drop-shadow(0 3px 1px #17426c65); will-change: transform; }
     .cp-puffle img { display: block; width: 100%; height: auto; animation: cp-puffle-idle 3.8s ease-in-out infinite; }
     .cp-puffle.is-walking img { animation: none; }
     @keyframes cp-puffle-idle { 0%, 72%, 100% { transform: translateY(0); } 77% { transform: translateY(-2px); } 82% { transform: translateY(0); } }
     .cp-game-viewport { touch-action: none; cursor: pointer; }
-    .cp-avatar { position: absolute; z-index: 4; left: 41%; top: 82%; width: 18%; aspect-ratio: 360 / 376; transform: translate(-50%, -100%) scale(var(--penguin-scale, 1)); transform-origin: 50% 100%; pointer-events: none; will-change: left, top, transform; }
+    .cp-avatar { position: absolute; z-index: 4; left: 41%; top: 82%; width: 18%; aspect-ratio: 360 / 376; transform: translate(-50%, -100%) scale(var(--penguin-scale, 1)); transform-origin: 50% 100%; pointer-events: none; will-change: transform; }
     .cp-avatar img { display: block; width: 100%; height: 100%; object-fit: contain; }
     .cp-avatar.is-facing-right img { transform: scaleX(-1); }
     .cp-avatar-name { position: absolute; top: 99%; left: 50%; transform: translateX(-50%); white-space: nowrap; font: bold clamp(8px, 1.45vw, 13px) Tahoma, sans-serif; color: #fff; text-shadow: -1px -1px #203b60, 1px -1px #203b60, -1px 1px #203b60, 1px 1px #203b60, 0 2px 2px #0008; }
@@ -51,7 +54,7 @@
   <main class="cp-shell">
     <header class="cp-toolbar">
       <span class="cp-title">CLUB PENGUIN · COFFEE SHOP</span>
-      <span class="cp-counter" aria-label="99,999,999,999 coins (display only)"><span class="cp-coin" aria-hidden="true">C</span> <span id="cp-coins">99,999,999,999</span> COINS</span>
+      <span class="cp-counter" aria-label="More coins than fit on the screen (display only)"><span class="cp-coin" aria-hidden="true">C</span> <span id="cp-coins">999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999,999</span> COINS</span>
     </header>
     <section class="cp-game-viewport" aria-label="Original Club Penguin Coffee Shop Flash room">
       <div id="coffee-player"></div>
@@ -69,6 +72,6 @@
       <button id="cp-fullscreen" type="button" aria-label="Toggle browser fullscreen">⛶ FULLSCREEN</button>
     </footer>
   </main>
-  <script type="module" src="./js/club-penguin-avatar.js?v=20261104-puffle-follow"></script>
+  <script type="module" src="./js/club-penguin-avatar.js?v=20261220-smooth-waddle"></script>
 </body>
 </html>
