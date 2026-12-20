@@ -105,7 +105,7 @@
     setNostalgiaMode(enabled);
     if (!enabled) {
       // These Easter eggs are only available while nostalgia mode is active.
-      ['cmd-terminal', 'club-penguin', 'kali-terminal'].forEach(window => {
+      ['cmd-terminal', 'club-penguin', 'kali-terminal', 'ios-device'].forEach(window => {
         document.dispatchEvent(new CustomEvent('xp:close-window', { detail: { window } }));
       });
     }

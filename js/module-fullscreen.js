@@ -4,7 +4,7 @@
 (function () {
   const modules = [...document.querySelectorAll('[data-window].intel-panel, [data-window].hn-panel, [data-window].apod-panel, [data-window].office-panel, [data-window].xp-app-window')];
   const taskButtons = new Map([...document.querySelectorAll('.xp-task-button')].map(button => [button.dataset.window, button]));
-  const nostalgiaOnlyApps = new Set(['cmd-terminal', 'club-penguin', 'kali-terminal']);
+  const nostalgiaOnlyApps = new Set(['cmd-terminal', 'club-penguin', 'kali-terminal', 'ios-device']);
   const casinoApps = new Set(['blackjack', 'brainrot-slots']);
   const casinoGate = document.getElementById('casino-gate');
   const casinoGameName = document.getElementById('casino-gate-game');
@@ -28,6 +28,7 @@
       'club-penguin': 'Club Penguin',
       doom: 'DOOM',
       'space-cadet-pinball': '3D Pinball',
+      'ios-device': 'iOS',
       'cmd-terminal': 'Command Prompt',
       'kali-terminal': 'Kali terminal',
       'contact': 'Contact',

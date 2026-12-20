@@ -2,7 +2,7 @@
 
 All images on the desktop are sourced from identifiable historical app art, archived icons, or explicitly noted crops/renditions. No image-generation model was used. Resizing and transparent-background extraction were done locally without redrawing artwork. Brands and character art remain the property of their respective owners; the images are shown as historical design references, not endorsements or working software.
 
-## Jailbreak-era iOS SpringBoard (top right)
+## Jailbreak-era iOS icons (page 2 and the dock of the jPod in the desktop "iOS" folder)
 
 | Label | Source and fidelity note |
 | --- | --- |
@@ -48,4 +48,14 @@ All images on the desktop are sourced from identifiable historical app art, arch
 
 ## Club Penguin (bottom right)
 
-- [Orange Club Penguin penguin illustration in a dancing pose](https://w1.pngwing.com/pngs/304/95/png-transparent-penguin-club-penguin-club-penguin-island-animation-roblox-game-beak-bird.png). The penguin was extracted from a source illustration with a checkerboard background, and its pose animates with a CSS bounce and flip. **This is not the exact original Club Penguin in-game dance animation or sprite sheet.** No Puffles are displayed.
+- `club-penguin/standing-penguin.png` is a transparent-margin crop of `assets/clubpenguin/avatar/idle-1.webp`, the front-facing idle frame already used by the Coffee Shop exhibit. It stands still on the desktop; nothing is redrawn. No Puffles are displayed.
+- `club-penguin/orange-penguin.png` (previously the bouncing desktop dancer) remains only as the Club Penguin.exe title-bar and taskbar icon: [orange Club Penguin penguin illustration](https://w1.pngwing.com/pngs/304/95/png-transparent-penguin-club-penguin-club-penguin-island-animation-roblox-game-beak-bird.png), extracted from a checkerboard background.
+
+## jPod (the desktop "iOS" folder)
+
+- The handheld, its wallpapers, the XP folder icon and the page-1/dock app icons in `assets/jpod/` are original SVG/CSS drawings made for this site. They are a 2010-style homage, not copies of any manufacturer's device art, logos or icons.
+
+## Fonts
+
+- XP chrome asks for the real Windows XP typefaces by name (Tahoma, Trebuchet MS, Franklin Gothic Medium); no Microsoft font files are redistributed.
+- `assets/fonts/libre-franklin/` bundles Libre Franklin 500 (latin, regular and italic) from [@fontsource/libre-franklin](https://www.npmjs.com/package/@fontsource/libre-franklin) under the SIL Open Font License (`OFL.txt`), used only as a fallback where Franklin Gothic Medium isn't installed.

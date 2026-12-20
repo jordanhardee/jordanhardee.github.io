@@ -1,0 +1,94 @@
+// XP desktop icons: click to select, drag them around, and on release they glide
+// back to where they started (as if "Auto Arrange" were switched on).
+(function () {
+  'use strict';
+
+  const desktop = document.querySelector('.desktop-icon-museum');
+  if (!desktop) return;
+  const icons = [...desktop.querySelectorAll('.nostalgia-desktop-icon, .xp-desktop-shortcut')];
+  const floppa = document.getElementById('floppa-exe-shortcut');
+  const threshold = 5;
+  let drag = null;
+  let swallowClickUntil = 0;
+
+  icons.forEach(icon => {
+    icon.classList.add('xp-draggable-icon');
+    icon.querySelectorAll('img').forEach(img => { img.draggable = false; });
+  });
+
+  function select(icon) {
+    icons.forEach(item => {
+      // Floppa.exe manages its own selected state (and aria-pressed).
+      if (item !== floppa) item.classList.toggle('is-selected', item === icon);
+    });
+  }
+
+  function settle(icon) {
+    icon.classList.remove('is-dragging');
+    icon.classList.add('is-returning');
+    icon.style.transform = '';
+    const done = () => {
+      icon.classList.remove('is-returning');
+      icon.style.zIndex = '';
+      icon.removeEventListener('transitionend', done);
+    };
+    icon.addEventListener('transitionend', done);
+    window.setTimeout(done, 400);
+  }
+
+  desktop.addEventListener('pointerdown', event => {
+    const icon = event.target.closest('.xp-draggable-icon');
+    if (!icon || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    select(icon);
+    drag = { icon, id: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
+  });
+
+  window.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!drag.moving) {
+      if (Math.hypot(dx, dy) < threshold) return;
+      drag.moving = true;
+      drag.icon.classList.remove('is-returning');
+      drag.icon.classList.add('is-dragging');
+      drag.icon.style.zIndex = '60';
+      try { drag.icon.setPointerCapture(event.pointerId); } catch { /* window still hears the moves */ }
+    }
+    event.preventDefault();
+    drag.icon.style.transform = `translate(${dx}px, ${dy}px)`;
+  }, { passive: false });
+
+  function finish(event) {
+    if (!drag || event.pointerId !== drag.id) return;
+    const { icon, moving } = drag;
+    drag = null;
+    try { if (icon.hasPointerCapture(event.pointerId)) icon.releasePointerCapture(event.pointerId); } catch { /* released */ }
+    if (!moving) return;
+    // A drag isn't a click: don't launch the app it was dropped from.
+    swallowClickUntil = performance.now() + 350;
+    settle(icon);
+  }
+  window.addEventListener('pointerup', finish);
+  window.addEventListener('pointercancel', finish);
+
+  window.addEventListener('click', event => {
+    if (performance.now() > swallowClickUntil) return;
+    if (!event.target.closest?.('.xp-draggable-icon')) return;
+    swallowClickUntil = 0;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+  }, true);
+  window.addEventListener('dblclick', event => {
+    if (performance.now() > swallowClickUntil || !event.target.closest?.('.xp-draggable-icon')) return;
+    event.stopImmediatePropagation();
+    event.preventDefault();
+  }, true);
+
+  // Clicking empty desktop clears the selection.
+  document.addEventListener('pointerdown', event => {
+    if (!event.target.closest?.('.xp-draggable-icon')) select(null);
+  });
+  // Native image dragging would show a ghost and steal the gesture.
+  desktop.addEventListener('dragstart', event => event.preventDefault());
+})();

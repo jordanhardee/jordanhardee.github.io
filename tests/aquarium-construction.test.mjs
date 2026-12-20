@@ -9,7 +9,7 @@ const css = readFileSync(new URL('../css/style.css', import.meta.url), 'utf8');
 test('the construction sign and nail damage belong to the aquarium background', () => {
   const aquariumStart = html.indexOf('<div class="site-aquarium-background"');
   const sign = html.indexOf('class="aquarium-construction-sign"');
-  const aquariumEnd = html.indexOf('<div class="ios-retro-icons nostalgia-layer"');
+  const aquariumEnd = html.indexOf('<aside class="desktop-icon-museum');
   assert.ok(aquariumStart >= 0 && sign > aquariumStart && sign < aquariumEnd);
   assert.match(html, /class="aquarium-construction-cracks"/);
   assert.match(html, /class="aquarium-construction-leak"/);
@@ -22,7 +22,7 @@ test('only the square tap target is interactive and the decoration respects redu
   assert.match(css, /@media\s*\(max-width:\s*600px\)\s*\{\s*\.aquarium-construction/s);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*\.aquarium-water-current\s*\{\s*animation:\s*none/s);
   assert.match(css, /\.aquarium-glass-tap\s*\{[^}]*aspect-ratio:\s*1[^}]*pointer-events:\s*auto/s);
-  const control = html.slice(html.indexOf('<div class="aquarium-construction-controls"'), html.indexOf('<div class="ios-retro-icons'));
+  const control = html.slice(html.indexOf('<div class="aquarium-construction-controls"'), html.indexOf('<aside class="desktop-icon-museum'));
   assert.match(control, /<button[^>]*type="button"[^>]*aria-label="Tap the cracked aquarium glass"/);
   assert.doesNotMatch(control, /aria-hidden="true"/);
 });

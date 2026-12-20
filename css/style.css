@@ -343,7 +343,7 @@ body {
   pointer-events: none;
   filter: drop-shadow(2px 3px 2px #000a);
 }
-.club-penguin-dancers img { width: 73px; height: auto; transform-origin: 50% 85%; }
+.club-penguin-dancers img { width: 66px; height: auto; }
 @media (max-width: 1000px) {
   .desktop-icon-museum { width: 274px; }
   .nostalgia-icon-grid { grid-template-columns: repeat(3, 89px); }
@@ -359,7 +359,7 @@ body {
   .ios-retro-app img { width: min(37px, 9vw); height: min(37px, 9vw); border-radius: 7px; }
   .ios-retro-app span { font-size: 7px; }
   .club-penguin-dancers { right: 4px; bottom: calc(var(--xp-taskbar-height) + 5px); }
-  .club-penguin-dancers img { width: 52px; }
+  .club-penguin-dancers img { width: 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .club-penguin-dancers img { animation: none; }
@@ -1178,7 +1178,7 @@ blockquote {
   text-shadow: 1px 1px #003783;
 }
 .xp-menu-avatar { display: block; flex: none; box-sizing: border-box; width: 50px; height: 50px; margin: 0; object-fit: cover; object-position: center; border: 2px solid #fff; border-radius: 5px; background: #314d89; box-shadow: 1px 2px 5px #003783; }
-.xp-menu-user-name { display: inline-block; white-space: nowrap; color: #fff; font: 18px/1.3 "Mario", Tahoma, sans-serif; text-shadow: 1px 1px 2px #092c70; }
+.xp-menu-user-name { display: inline-block; white-space: nowrap; color: #fff; font: 19px/1.2 "Franklin Gothic Medium", "Franklin Gothic", "XP Franklin Fallback", "Trebuchet MS", sans-serif; text-shadow: 1px 1px 2px #092c70; }
 .xp-menu-items { padding: 7px 6px; background: #fff; }
 .xp-menu-item { display:flex; align-items:center; gap: 10px; box-sizing:border-box; width: 100%; min-width:0; padding: 9px 11px; color: #1f2a3b; background: transparent; border: 0; border-radius: 3px; text-align: left; cursor: pointer; font-family: Tahoma, sans-serif; }
 .xp-menu-item:hover, .xp-menu-item:focus-visible { color: #fff; background: #2767c6; outline: none; }
@@ -2151,9 +2151,9 @@ body.nostalgia-mode .club-penguin-dancers { display: flex !important; }
 }
 .nostalgia-icon-grid .xp-desktop-shortcut-label { max-width: 100%; font: 11px/1.13 Tahoma, Verdana, sans-serif; }
 
-/* One dancing orange Club Penguin penguin, not Puffles. */
+/* One standing Club Penguin penguin (the idle sprite from the Coffee Shop), not Puffles. */
 .club-penguin-dancers { gap: 0; }
-.club-penguin-dancers img { width: 102px; transform-origin: 50% 86%; }
+.club-penguin-dancers img { width: 66px; height: auto; }
 .club-penguin-dancers.nostalgia-launcher {
   appearance: none;
   -webkit-appearance: none;
@@ -2181,11 +2181,8 @@ body.nostalgia-mode .club-penguin-dancers { display: flex !important; }
   outline-offset: 2px;
   border-radius: 5px;
 }
-.club-penguin-orange { animation: orange-penguin-dance .65s ease-in-out infinite alternate; }
-@keyframes orange-penguin-dance {
-  from { transform: translateY(0) rotate(-10deg); }
-  to { transform: translateY(-13px) rotate(9deg); }
-}
+/* The penguin just stands there, the way they did when nobody was clicking. */
+.club-penguin-standing { display: block; animation: none; transform: none; }
 
 /* Keep the site name legible; pin it to the very top in nostalgia mode. */
 /* Keep Jordan's original Mario font and animated rainbow letters intact. */
@@ -2241,11 +2238,10 @@ body.nostalgia-mode .desktop-site-title {
   .ios-retro-app img { width: min(43px, 11vw); height: min(43px, 11vw); border-radius: 8px; }
   .ios-retro-app span { font-size: 8px; }
   .club-penguin-dancers { right: 4px; bottom: calc(var(--xp-taskbar-height) + 5px); }
-  .club-penguin-dancers img { width: 72px; }
+  .club-penguin-dancers img { width: 48px; }
   body.nostalgia-mode .desktop-site-title { padding-top: 4px; font-size: clamp(18px, 5vw, 26px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .club-penguin-orange { animation: none; }
   .xp-nostalgia-track, .xp-nostalgia-track span { transition: none; }
 }
 
@@ -2358,59 +2354,57 @@ body.nostalgia-mode .desktop-site-title {
 .xp-all-programs-arrow { color: #21a73a; font-size: 24px; text-shadow: 1px 1px #075e19; }
 .xp-all-programs[aria-expanded="true"] .xp-all-programs-arrow { transform: rotate(180deg); }
 .xp-start-menu .xp-menu-bottom {
+  /* XP: just Log Off and Turn Off Computer, right-aligned on a blue bar. */
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-  gap: 10px;
+  gap: 4px;
   flex: 0 0 auto;
-  min-height: 63px;
+  min-height: 42px;
   box-sizing: border-box;
-  padding: 7px 13px;
-  border-top: 2px solid #81b6fa;
-  background: linear-gradient(#428eea, #1f6ed1 45%, #1055b9);
+  padding: 4px 8px;
+  border-top: 1px solid #2e6fd4;
+  background: linear-gradient(#3f8cf3 0%, #2f73de 8%, #1f5cc9 50%, #1a53bd 92%, #1446a4 100%);
+  box-shadow: inset 0 1px #6aa6f7;
   color: #fff;
 }
-.xp-menu-preferences {
+.xp-menu-power {
   display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  max-width: 285px;
-}
-.xp-start-menu .xp-menu-bottom :is(.xp-nostalgia-toggle, .xp-floppa-toggle) {
-  display: flex;
-  gap: 9px;
-  width: 100%;
-  min-height: 44px;
-  margin: 0;
-  padding: 4px 7px;
-  border: 0;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 2px 7px 2px 3px;
+  border: 1px solid transparent;
+  border-radius: 3px;
   background: transparent;
   color: #fff;
-  text-shadow: 1px 1px #14498e;
-}
-.xp-start-menu .xp-menu-bottom .xp-floppa-toggle[hidden] { display: none; }
-.xp-menu-bottom :is(.xp-nostalgia-toggle, .xp-floppa-toggle) small { color: #e2edff; }
-.xp-menu-bottom :is(.xp-nostalgia-toggle, .xp-floppa-toggle):is(:hover, :focus-visible) { background: #ffffff24; }
-.xp-menu-bottom :is(.xp-nostalgia-toggle, .xp-floppa-toggle):is(:hover, :focus-visible) small { color: #fff; }
-.xp-menu-dismiss {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border: 1px solid #9abce6;
-  border-radius: 4px;
-  background: linear-gradient(#3879cd, #1c509d);
-  box-shadow: inset 0 1px #b5d2f5, 0 1px 3px #154888;
-  color: #fff;
-  font: 12px Tahoma, Verdana, sans-serif;
+  font: 11px/1 var(--xp-ui-font);
+  text-shadow: none;
   cursor: pointer;
 }
-.xp-menu-dismiss span { color: #ffe1a4; font-size: 18px; }
-.xp-menu-dismiss:hover,
-.xp-menu-dismiss:focus-visible { background: #154b95; outline: 2px solid #fef0ab; }
+.xp-menu-power:hover, .xp-menu-power:focus-visible { background: #ffffff24; border-color: #ffffff38; outline: none; }
+.xp-power-glyph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  border: 1px solid #ffffffb3;
+  border-radius: 4px;
+  box-shadow: 0 1px 1px #0005, inset 0 1px #fff7;
+}
+.xp-power-glyph svg { width: 17px; height: 17px; filter: drop-shadow(0 1px 0 #0004); }
+.xp-logoff-glyph { background: linear-gradient(#ffd067, #f39b12 55%, #d47206); }
+.xp-turnoff-glyph { background: linear-gradient(#ff8a5c, #e5451b 55%, #b32a0c); }
+/* Preference switches now sit at the top of the pale-blue column. */
+.xp-menu-side .xp-menu-preferences { padding-top: 0; }
+.xp-menu-side :is(.xp-nostalgia-toggle, .xp-floppa-toggle) { gap: 8px; min-height: 52px; margin: 0; border-bottom: 0; }
+.xp-menu-side .xp-floppa-toggle[hidden] { display: none; }
+.xp-menu-side :is(.xp-nostalgia-toggle, .xp-floppa-toggle) .xp-nostalgia-track { flex-basis: 38px; height: 21px; }
+.xp-menu-side :is(.xp-nostalgia-toggle, .xp-floppa-toggle) .xp-nostalgia-track span { width: 15px; height: 15px; }
+.xp-menu-side :is(.xp-nostalgia-toggle, .xp-floppa-toggle)[aria-checked="true"] .xp-nostalgia-track span { transform: translateX(17px); }
+.xp-menu-side :is(.xp-nostalgia-toggle, .xp-floppa-toggle):is(:hover, :focus-visible) .xp-nostalgia-track { box-shadow: inset 0 2px 2px #1b2c4466, 0 0 0 1px #fff; }
 @media (max-width: 650px) {
   .xp-start-menu { width: calc(100vw - 4px); height: calc(100dvh - var(--xp-taskbar-height) - 3px); left: 0; }
   .xp-start-menu .xp-menu-user { min-height: 61px; padding: 8px 10px; }
@@ -2430,15 +2424,8 @@ body.nostalgia-mode .desktop-site-title {
   .xp-menu-side .xp-menu-item > :is(.xp-task-icon, .xp-app-icon) { flex-basis: 23px; width: 23px; height: 23px; }
   .xp-all-programs { flex-basis: 45px; min-height: 45px; font-size: 13px; gap: 8px; }
   .xp-all-programs-arrow { font-size: 19px; }
-  .xp-start-menu .xp-menu-bottom { min-height: 58px; padding: 5px 6px; gap: 2px; }
-  .xp-start-menu .xp-menu-bottom :is(.xp-nostalgia-toggle, .xp-floppa-toggle) { padding: 3px 5px; gap: 5px; }
-  .xp-menu-bottom :is(.xp-nostalgia-toggle, .xp-floppa-toggle) strong { font-size: 11px; }
-  .xp-menu-bottom :is(.xp-nostalgia-toggle, .xp-floppa-toggle) small { font-size: 9px; }
-  .xp-menu-bottom .xp-nostalgia-track { flex-basis: 35px; height: 21px; }
-  .xp-menu-bottom .xp-nostalgia-track span { width: 15px; height: 15px; }
-  .xp-menu-bottom :is(.xp-nostalgia-toggle, .xp-floppa-toggle)[aria-checked="true"] .xp-nostalgia-track span { transform: translateX(14px); }
-  .xp-menu-dismiss { padding: 6px 7px; gap: 3px; font-size: 10px; }
-  .xp-menu-dismiss span { font-size: 15px; }
+  .xp-start-menu .xp-menu-bottom { min-height: 40px; padding: 3px 4px; }
+  .xp-menu-power { padding-right: 5px; }
 }
 
 /* Two functional but deliberately sandboxed retro terminal toys. */
@@ -2899,3 +2886,315 @@ html.libreboot-booting body { overflow:hidden; visibility:hidden; }
 /* Phones: Skip gets its own strip under the framebuffer, clear of GRUB's countdown. */
 @media (max-width: 700px) { .libreboot-screen { height:calc(100% - 48px); } .libreboot-skip { right:auto; left:50%; bottom:max(9px, env(safe-area-inset-bottom)); transform:translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { #libreboot-boot { transition:none; } .libreboot-skip { animation:none; opacity:.85; } }
+
+/* ===================================================================
+   Windows XP typefaces, as Luna used them:
+   Tahoma for the UI, Trebuchet MS Bold for window title bars, and
+   Franklin Gothic Medium for the Start-menu user name, the "start"
+   button and big headings. Libre Franklin (OFL, bundled) stands in
+   where Franklin Gothic isn't installed (most Macs and phones).
+   =================================================================== */
+@font-face {
+  font-family: "XP Franklin Fallback";
+  src: url('../assets/fonts/libre-franklin/libre-franklin-latin-500-normal.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "XP Franklin Fallback";
+  src: url('../assets/fonts/libre-franklin/libre-franklin-latin-500-italic.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: italic;
+  font-display: swap;
+}
+:root {
+  --xp-ui-font: Tahoma, "Segoe UI", Verdana, Geneva, sans-serif;
+  --xp-title-font: "Trebuchet MS", "Lucida Grande", Tahoma, sans-serif;
+  --xp-franklin: "Franklin Gothic Medium", "Franklin Gothic", "ITC Franklin Gothic", "XP Franklin Fallback", "Trebuchet MS", sans-serif;
+}
+.xp-taskbar, .xp-start-menu, .xp-app-window, .xp-task-button, .xp-tray,
+.desktop-icon-museum, .xp-menu-item, .xp-all-programs, .xp-session-dialog, .xp-session-screen { font-family: var(--xp-ui-font); }
+.xp-menu-item strong, .xp-menu-item small, .xp-all-programs { font-family: var(--xp-ui-font); }
+.xp-all-programs { font-weight: bold; font-size: 13px; }
+/* Window captions: Trebuchet MS Bold with the Luna drop shadow. */
+.xp-app-header h2,
+.intel-header h2, .hn-header h2, .aquarium-header h2, .apod-header h2, .office-header h2 {
+  font-family: var(--xp-title-font);
+  font-weight: bold;
+  font-size: 13px;
+  letter-spacing: 0;
+  text-shadow: 1px 1px #0a1c6b;
+}
+/* Start-menu user name: Franklin Gothic Medium, white, 14 pt. */
+.xp-menu-user-name,
+.xp-start-menu .xp-menu-user-name {
+  font: 19px/1.2 var(--xp-franklin);
+  font-weight: normal;
+  letter-spacing: 0;
+  text-shadow: 1px 1px 1px #0b2a72, 0 0 3px #08308a;
+}
+/* The green Start button's lowercase italic "start". */
+.xp-start #xp-start-label {
+  font: italic 19px/1 var(--xp-franklin);
+  font-weight: normal;
+  letter-spacing: .2px;
+  text-shadow: 1px 1px 2px #1a4e1c;
+}
+.xp-tray time, #xp-clock { font: 11px/1 var(--xp-ui-font); }
+.xp-task-label { font: 11px/1.2 var(--xp-ui-font); }
+@media (max-width: 650px) {
+  .xp-menu-user-name, .xp-start-menu .xp-menu-user-name { font-size: 16px; }
+}
+
+/* ---------- iOS folder on the desktop ---------- */
+.xp-folder-shortcut img { width: 51px; height: 45px; object-fit: contain; }
+
+/* ---------- Select, drag, and snap back ---------- */
+.desktop-icon-museum .xp-draggable-icon {
+  position: relative;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.desktop-icon-museum .xp-draggable-icon img { -webkit-user-drag: none; }
+.xp-draggable-icon.is-dragging { opacity: .7; transition: none; cursor: default; }
+.xp-draggable-icon.is-returning { transition: transform .3s cubic-bezier(.25,.8,.35,1); }
+.nostalgia-desktop-icon.is-selected img {
+  filter: drop-shadow(1px 2px 1px #0011249c) brightness(.78) sepia(1) hue-rotate(178deg) saturate(3.2);
+}
+.nostalgia-desktop-icon.is-selected span {
+  background: #316ac5;
+  color: #fff;
+  text-shadow: none;
+  outline: 1px dotted #c9dcff;
+  outline-offset: -1px;
+}
+.nostalgia-desktop-icon span { padding: 1px 2px; box-sizing: border-box; }
+
+/* ---------- Log Off / Turn off computer ---------- */
+.xp-session-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: #0000;
+  -webkit-backdrop-filter: grayscale(0) brightness(1);
+  backdrop-filter: grayscale(0) brightness(1);
+  transition: backdrop-filter 2.4s ease, -webkit-backdrop-filter 2.4s ease, background-color 2.4s ease;
+}
+.xp-session-fade.is-gray {
+  background: #10101014;
+  -webkit-backdrop-filter: grayscale(1) brightness(.9);
+  backdrop-filter: grayscale(1) brightness(.9);
+}
+@supports not ((backdrop-filter: grayscale(1)) or (-webkit-backdrop-filter: grayscale(1))) {
+  .xp-session-fade.is-gray { background: #6a6a6aa6; }
+}
+.xp-session-fade[hidden], .xp-session-dialog[hidden], .xp-session-screen[hidden] { display: none; }
+.xp-session-dialog {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  z-index: 10070;
+  width: min(314px, calc(100vw - 20px));
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border: 1px solid #001d6e;
+  border-radius: 4px;
+  box-shadow: 0 10px 30px #000a;
+  color: #fff;
+  animation: xp-session-in .18s ease-out;
+}
+@keyframes xp-session-in { from { opacity: 0; transform: translate(-50%, -48%); } }
+.xp-session-head {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 14px;
+  background: linear-gradient(#0f3ca8, #00268c 60%, #002079);
+  border-bottom: 1px solid #6f8fe3;
+}
+.xp-session-head h2 { margin: 0; color: #fff; font: 20px/1 var(--xp-franklin); font-weight: normal; text-shadow: 1px 1px #000a40; }
+.xp-session-choices {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: flex-start;
+  padding: 26px 10px 22px;
+  background: linear-gradient(180deg, #6c8fe6 0%, #5576d8 45%, #4a6acf 100%);
+  box-shadow: inset 0 1px #9fb6f2;
+}
+.xp-session-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: 84px;
+  padding: 4px 2px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: #fff;
+  font: 11px/1.2 var(--xp-ui-font);
+  text-shadow: 0 1px 1px #0c2a7e;
+  cursor: pointer;
+}
+.xp-session-choice:hover .xp-session-orb, .xp-session-choice:focus-visible .xp-session-orb { filter: brightness(1.15); box-shadow: 0 0 0 2px #ffffffb3, 0 2px 3px #0007, inset 0 1px #fff8; }
+.xp-session-choice:focus-visible { outline: none; }
+.xp-session-choice:focus-visible .xp-session-choice-label { outline: 1px dotted #fff; outline-offset: 1px; }
+.xp-session-orb {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  border: 1px solid #ffffffc0;
+  border-radius: 5px;
+  box-shadow: 0 2px 3px #0007, inset 0 1px #fff8;
+}
+.xp-session-orb svg { width: 22px; height: 22px; filter: drop-shadow(0 1px 0 #0005); }
+.xp-orb-standby { background: linear-gradient(#ffd56a, #f2a311 55%, #cf7f04); }
+.xp-orb-off { background: linear-gradient(#ff8b5f, #e2441a 55%, #ae280b); }
+.xp-orb-restart { background: linear-gradient(#8fe36c, #3ea32a 55%, #237a17); }
+.xp-orb-switch { background: linear-gradient(#7bc6ff, #2e86e0 55%, #165db4); }
+.xp-orb-logoff { background: linear-gradient(#ffd067, #f39b12 55%, #d47206); }
+.xp-session-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  background: linear-gradient(#00268c, #002079);
+  border-top: 1px solid #2f55bd;
+}
+.xp-session-cancel {
+  min-width: 66px;
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  background: linear-gradient(#ffffff, #f0f0ea 60%, #e3e2da);
+  box-shadow: inset 0 -1px #d6d0c5;
+  color: #000;
+  font: 11px var(--xp-ui-font);
+  cursor: pointer;
+}
+.xp-session-cancel:hover { box-shadow: inset 0 0 0 2px #fbc656; }
+.xp-session-cancel:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+
+/* Full-screen states: saving, welcome, stand by, and off. */
+.xp-session-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  color: #fff;
+  background:
+    linear-gradient(#00309c 0, #00309c 78px, #e88a2e 78px, #e88a2e 80px, transparent 80px),
+    linear-gradient(0deg, #00309c 0, #00309c 78px, #6f93e7 78px, #6f93e7 80px, transparent 80px),
+    radial-gradient(ellipse 60% 50% at 18% 40%, #9bb8f4 0%, transparent 70%),
+    #5a7edc;
+  animation: xp-screen-in .5s ease;
+}
+@keyframes xp-screen-in { from { opacity: 0; } }
+.xp-session-screen > div { display: none; }
+.xp-session-screen[data-mode="saving"] .xp-session-saving,
+.xp-session-screen[data-mode="welcome"] .xp-session-welcome,
+.xp-session-screen[data-mode="off"] .xp-session-off { display: flex; }
+.xp-session-saving { position: absolute; inset: 0; align-items: center; justify-content: center; }
+.xp-session-saving-text { font: 24px/1 var(--xp-franklin); text-shadow: 1px 1px 2px #1b3a8a; }
+.xp-session-welcome { position: absolute; inset: 80px 0; align-items: center; justify-content: center; gap: clamp(20px, 6vw, 80px); }
+.xp-welcome-left { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; padding-right: clamp(20px, 6vw, 80px); border-right: 1px solid #ffffff73; text-align: right; }
+.xp-welcome-left strong { font: 40px/1 var(--xp-franklin); font-weight: normal; text-shadow: 1px 2px 3px #1b3a8a; }
+.xp-welcome-left span { font: 15px var(--xp-ui-font); color: #e7efff; }
+.xp-welcome-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 18px 8px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+.xp-welcome-user img { width: 64px; height: 64px; object-fit: cover; border: 3px solid #f2c24c; border-radius: 6px; box-shadow: 0 2px 6px #0006; }
+.xp-welcome-user strong { display: block; font: 21px/1.2 var(--xp-franklin); font-weight: normal; }
+.xp-welcome-user small { font: 12px var(--xp-ui-font); color: #dce7ff; }
+.xp-welcome-user:hover, .xp-welcome-user:focus-visible { background: linear-gradient(90deg, #2050c4, #4f7ce0 80%, transparent); outline: none; }
+.xp-welcome-power {
+  position: absolute;
+  left: 22px;
+  bottom: -58px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  font: 14px var(--xp-ui-font);
+  cursor: pointer;
+}
+.xp-welcome-power:hover, .xp-welcome-power:focus-visible { background: #ffffff1f; outline: none; }
+.xp-session-screen[data-mode="standby"], .xp-session-screen[data-mode="off"] { background: #000; animation: xp-screen-in .9s ease; }
+.xp-session-screen[data-mode="standby"] { cursor: none; }
+.xp-session-screen[data-mode="leaving"] { opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+.xp-session-off { position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.xp-session-power-on {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 2px solid #3a3a3a;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #2b2b2b, #0c0c0c);
+  color: #49e36a;
+  box-shadow: 0 0 18px #2bd24f40;
+  cursor: pointer;
+  animation: xp-power-glow 2.4s ease-in-out infinite;
+}
+.xp-session-power-on svg { width: 30px; height: 30px; }
+.xp-session-power-on:focus-visible { outline: 2px solid #49e36a; outline-offset: 4px; }
+@keyframes xp-power-glow { 50% { box-shadow: 0 0 28px #2bd24f80; } }
+.xp-session-off-hint { color: #6d6d6d; font: 12px var(--xp-ui-font); }
+@media (max-width: 650px) {
+  .xp-session-welcome { flex-direction: column; gap: 22px; }
+  .xp-welcome-left { align-items: center; padding: 0 0 18px; border-right: 0; border-bottom: 1px solid #ffffff73; text-align: center; }
+  .xp-welcome-left strong { font-size: 30px; }
+  .xp-welcome-power { bottom: -60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-session-fade { transition-duration: .01s; }
+  .xp-session-dialog, .xp-session-screen { animation: none; }
+  .xp-session-power-on { animation: none; }
+  .xp-draggable-icon.is-returning { transition-duration: .01s; }
+}
+
+/* A tidier, more XP-proportioned Start menu on desktop screens: every icon
+   gets the same box so labels line up, and rows are closer to Luna's size. */
+.xp-menu-item > :is(.xp-task-icon, .xp-app-icon, .xp-menu-image-icon) { flex: 0 0 24px; width: 24px; height: 24px; }
+.xp-menu-item > svg.xp-menu-image-icon { padding: 3px 0; box-sizing: border-box; }
+.xp-menu-side .xp-menu-item strong { color: #00136b; }
+.xp-menu-side .xp-menu-item:is(:hover, :focus-visible) strong { color: #fff; }
+@media (min-width: 651px) {
+  .xp-start-menu { width: min(560px, calc(100vw - 8px)); height: min(650px, calc(100dvh - var(--xp-taskbar-height) - 5px)); }
+  .xp-start-menu .xp-menu-user { min-height: 64px; padding: 8px 12px; gap: 10px; }
+  .xp-start-menu .xp-menu-avatar { width: 46px; height: 46px; border-radius: 4px; }
+  .xp-menu-featured .xp-menu-item { min-height: 50px; }
+  .xp-menu-featured .xp-menu-item > .xp-app-icon { flex-basis: 32px; width: 32px; height: 32px; font-size: 20px; }
+  .xp-menu-featured .xp-menu-item strong { font-size: 12px; }
+  .xp-menu-shortcuts .xp-menu-item { min-height: 36px; }
+  .xp-menu-main .xp-menu-item, .xp-menu-side .xp-menu-item { gap: 8px; padding: 5px 8px; }
+  .xp-menu-side .xp-menu-item { min-height: 34px; }
+  .xp-menu-main .xp-menu-item strong, .xp-menu-side .xp-menu-item strong { font-size: 12px; }
+  .xp-menu-main .xp-menu-item small, .xp-menu-side .xp-menu-item small { font-size: 11px; }
+  .xp-folder-contents .xp-menu-item { min-height: 42px; }
+  .xp-all-programs { flex-basis: 42px; min-height: 42px; }
+  .xp-menu-side { padding: 8px 8px; }
+  .xp-menu-side-group { padding-bottom: 6px; }
+  .xp-menu-side-group + .xp-menu-side-group { padding-top: 6px; }
+}

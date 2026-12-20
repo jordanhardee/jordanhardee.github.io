@@ -1,0 +1,570 @@
+/* jPod: an original 2010-era touch handheld that lives in the desktop's iOS folder.
+   The device, wallpapers and stock-app icons are drawn for this site (assets/jpod/);
+   page 2 reuses the archived jailbreak-era icons from assets/nostalgia/ios/. */
+
+.xp-app-window.jpod-panel { background: #ece9d8; }
+.xp-folder-title-icon { width: 18px; height: 16px; object-fit: contain; }
+.jpod-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 38%, #fdfdfb 0%, #e5e7ea 55%, #c8ccd2 100%);
+  border-top: 1px solid #fff;
+}
+
+/* ---------- The device itself (368 × 676 at scale 1) ---------- */
+.jpod {
+  --jpod-scale: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 368px;
+  height: 676px;
+  transform: translate(-50%, -50%) scale(var(--jpod-scale));
+  transform-origin: 50% 50%;
+  border-radius: 56px;
+  background: linear-gradient(135deg, #f7f8fa 0%, #b9bec6 22%, #f1f3f5 46%, #8e949d 74%, #d9dde2 100%);
+  box-shadow: 0 22px 34px -14px #0008, 0 6px 12px #0003, inset 0 0 0 1px #6c727a;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
+}
+.jpod-face {
+  position: absolute;
+  inset: 5px;
+  border-radius: 51px;
+  background:
+    radial-gradient(ellipse at 30% 0%, #3a4150 0%, transparent 55%),
+    linear-gradient(160deg, #1b1f27 0%, #07080b 60%, #12151b 100%);
+  box-shadow: inset 0 1px 1px #ffffff40, inset 0 -1px 2px #0009;
+  overflow: hidden;
+}
+.jpod-face::after {
+  /* A long sheen across the glass. */
+  content: '';
+  position: absolute;
+  inset: -30% -60% auto auto;
+  width: 120%;
+  height: 70%;
+  background: linear-gradient(115deg, transparent 40%, #ffffff12 48%, transparent 58%);
+  pointer-events: none;
+}
+.jpod-speaker {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  width: 54px;
+  height: 7px;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, #2a2f38 0 2px, #0b0d10 2px 4px);
+  box-shadow: inset 0 1px 2px #000, 0 1px 0 #ffffff1a;
+}
+.jpod-sleep-button {
+  position: absolute;
+  top: -3px;
+  right: 70px;
+  width: 44px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(#e9ecef, #9ea4ab);
+  box-shadow: inset 0 1px #fff, 0 -1px 1px #0003;
+  cursor: pointer;
+}
+.jpod-volume {
+  position: absolute;
+  left: -3px;
+  width: 6px;
+  height: 30px;
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(90deg, #9ea4ab, #e3e6e9);
+}
+.jpod-volume-up { top: 118px; }
+.jpod-volume-down { top: 158px; }
+.jpod-home-button {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  width: 62px;
+  height: 62px;
+  transform: translateX(-50%);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 62%, #2a2f38 0%, #14171c 58%, #050607 100%);
+  box-shadow: inset 0 2px 3px #000, 0 1px 0 #ffffff26, 0 0 0 1px #000;
+  cursor: pointer;
+}
+.jpod-home-button span {
+  /* A small pill, so the button reads as "home" without copying anyone's glyph. */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 6px;
+  border: 1.5px solid #8b929c;
+}
+.jpod-home-button:active { background: radial-gradient(circle at 50% 62%, #1a1d22, #050607 80%); }
+.jpod-home-button:focus-visible, .jpod-sleep-button:focus-visible { outline: 2px solid #ffd54a; outline-offset: 3px; }
+
+/* ---------- Screen ---------- */
+.jpod-screen {
+  position: absolute;
+  top: 92px;
+  left: 19px;
+  width: 320px;
+  height: 480px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 0 0 2px #000, 0 0 0 3px #2b3038;
+  color: #fff;
+  isolation: isolate;
+}
+.jpod-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+}
+.jpod-screen[data-wallpaper="aurora"]::before {
+  background:
+    radial-gradient(ellipse 120% 60% at 20% 20%, #3df5b6aa 0%, transparent 55%),
+    radial-gradient(ellipse 90% 70% at 85% 35%, #9a55ffaa 0%, transparent 60%),
+    radial-gradient(ellipse 120% 80% at 50% 110%, #0d6b8f 0%, transparent 70%),
+    linear-gradient(#040a1e, #0a1c3c 60%, #082a3a);
+}
+.jpod-screen[data-wallpaper="pebbles"]::before {
+  background:
+    radial-gradient(circle at 20% 30%, #ffffff2e 0 9px, transparent 10px),
+    radial-gradient(circle at 70% 60%, #ffffff24 0 14px, transparent 15px),
+    radial-gradient(circle at 40% 80%, #ffffff1f 0 7px, transparent 8px),
+    radial-gradient(circle at 85% 15%, #ffffff29 0 11px, transparent 12px),
+    linear-gradient(160deg, #1fa6a0, #0b4f6e 70%, #072e45);
+  background-size: 120px 120px, 150px 150px, 90px 90px, 110px 110px, cover;
+}
+.jpod-screen[data-wallpaper="floppa"]::before { background: #000 url('../floppa.jpeg') center / cover no-repeat; }
+
+.jpod-statusbar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 6;
+  height: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 5px;
+  background: linear-gradient(#000c, #000a);
+  font: bold 12px/20px Helvetica, Arial, sans-serif;
+  text-shadow: 0 -1px #000;
+}
+.jpod-carrier { display: flex; align-items: center; gap: 4px; }
+.jpod-carrier-name { font-weight: normal; }
+.jpod-wifi { position: relative; display: inline-block; width: 15px; height: 11px; }
+.jpod-wifi i { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); border: 2px solid #fff; border-color: #fff transparent transparent; border-radius: 50%; }
+.jpod-wifi i:nth-child(1) { width: 4px; height: 4px; border: 0; background: #fff; bottom: 0; }
+.jpod-wifi i:nth-child(2) { width: 9px; height: 9px; bottom: -3px; }
+.jpod-wifi i:nth-child(3) { width: 15px; height: 15px; bottom: -6px; }
+.jpod-airplane { display: none; font-size: 13px; }
+.jpod-screen.is-airplane .jpod-wifi, .jpod-screen.is-airplane .jpod-carrier-name { display: none; }
+.jpod-screen.is-airplane .jpod-airplane { display: inline; }
+.jpod-screen.is-wifi-off .jpod-wifi { opacity: .25; }
+.jpod-status-time { text-align: center; }
+.jpod-battery { justify-self: end; position: relative; width: 24px; height: 11px; border: 1px solid #fff; border-radius: 2px; box-sizing: border-box; }
+.jpod-battery::after { content: ''; position: absolute; right: -4px; top: 3px; width: 2px; height: 4px; background: #fff; border-radius: 0 1px 1px 0; }
+.jpod-battery i { position: absolute; inset: 1px 5px 1px 1px; background: #fff; }
+
+/* ---------- Home screen ---------- */
+.jpod-home {
+  position: absolute;
+  inset: 20px 0 0 0;
+  z-index: 1;
+  transition: transform .32s cubic-bezier(.2,.7,.3,1), opacity .32s ease;
+}
+.jpod[data-state="app"] .jpod-home { transform: scale(1.6); opacity: 0; pointer-events: none; }
+.jpod[data-state="locked"] .jpod-home, .jpod[data-state="asleep"] .jpod-home { transform: scale(1.12); opacity: 0; }
+.jpod-pages {
+  position: absolute;
+  inset: 0 0 112px 0;
+  display: flex;
+  width: 200%;
+  transition: transform .35s cubic-bezier(.2,.7,.3,1);
+  touch-action: none;
+}
+.jpod-pages.is-tracking { transition: none; }
+.jpod-page {
+  box-sizing: border-box;
+  flex: 0 0 50%;
+  display: grid;
+  grid-template-columns: repeat(4, 76px);
+  grid-auto-rows: 88px;
+  justify-content: center;
+  align-content: start;
+  column-gap: 0;
+  padding-top: 10px;
+}
+.jpod-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 76px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.jpod-icon {
+  position: relative;
+  display: block;
+  width: 57px;
+  height: 57px;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #222;
+  box-shadow: 0 2px 3px #0009;
+}
+.jpod-icon img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.jpod-icon-photo img { image-rendering: auto; }
+.jpod-icon::after {
+  /* 2010 gloss: a bright arc across the top half of every icon. */
+  content: '';
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  top: -60%;
+  height: 112%;
+  border-radius: 0 0 50% 50% / 0 0 26% 26%;
+  background: linear-gradient(#ffffff8c, #ffffff1f);
+  pointer-events: none;
+}
+.jpod-icon-photo::after { opacity: .35; }
+.jpod-label {
+  max-width: 74px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: bold 11px/13px Helvetica, Arial, sans-serif;
+  text-shadow: 0 1px 2px #000, 0 0 2px #000;
+}
+.jpod-app:active .jpod-icon, .jpod-app.is-pressed .jpod-icon { filter: brightness(.55); }
+.jpod-app:focus-visible { outline: none; }
+.jpod-app:focus-visible .jpod-icon { box-shadow: 0 0 0 3px #ffd54a, 0 2px 3px #0009; }
+
+/* Calendar icon shows today's weekday and date. */
+.jpod-calendar-icon { background: linear-gradient(#ffffff, #e8e4da); color: #1c1c1c; text-align: center; }
+.jpod-calendar-day {
+  display: block;
+  height: 16px;
+  background: linear-gradient(#5cc85a, #23862b);
+  color: #fff;
+  font: bold 10px/16px Helvetica, Arial, sans-serif;
+  text-shadow: 0 -1px #0004;
+}
+.jpod-calendar-date { display: block; font: bold 32px/40px Helvetica, Arial, sans-serif; letter-spacing: -1px; }
+.jpod-calendar-icon::after { opacity: .5; }
+
+.jpod-page-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 96px;
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+}
+.jpod-page-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: #ffffff59; cursor: pointer; }
+.jpod-page-dots button.is-current { background: #fff; }
+.jpod-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 90px;
+  display: grid;
+  grid-template-columns: repeat(4, 76px);
+  justify-content: center;
+  align-items: start;
+  padding-top: 9px;
+  box-sizing: border-box;
+  background:
+    linear-gradient(#ffffff59 0, #ffffff59 1px, transparent 1px),
+    linear-gradient(#ffffff2e, #ffffff12 45%, #0000002e 46%, #00000059);
+  box-shadow: inset 0 1px 0 #ffffff40;
+  backdrop-filter: blur(1px);
+}
+
+/* Hold any icon: everything wiggles until Home is pressed. */
+.jpod.is-wiggling .jpod-app .jpod-icon { animation: jpod-wiggle .24s ease-in-out infinite alternate; }
+.jpod.is-wiggling .jpod-app:nth-child(2n) .jpod-icon { animation-delay: -.12s; animation-direction: alternate-reverse; }
+.jpod.is-wiggling .jpod-app:nth-child(3n) .jpod-icon { animation-duration: .28s; }
+@keyframes jpod-wiggle { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+
+/* Respring: SpringBoard reloads and the icons fly back in. */
+.jpod-respring { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: #000; }
+.jpod-spinner { width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(#fff 0 8%, transparent 8% 12.5%, #ffffffd0 12.5% 20.5%, transparent 20.5% 25%, #ffffffa8 25% 33%, transparent 33% 37.5%, #ffffff80 37.5% 45.5%, transparent 45.5% 50%, #ffffff60 50% 58%, transparent 58% 62.5%, #ffffff48 62.5% 70.5%, transparent 70.5% 75%, #ffffff34 75% 83%, transparent 83% 87.5%, #ffffff24 87.5% 95.5%, transparent 95.5%); -webkit-mask: radial-gradient(circle, transparent 7px, #000 8px); mask: radial-gradient(circle, transparent 7px, #000 8px); animation: jpod-spin .9s steps(8) infinite; }
+@keyframes jpod-spin { to { transform: rotate(360deg); } }
+.jpod.is-arriving .jpod-app { animation: jpod-arrive .5s cubic-bezier(.2,.8,.3,1.2) both; }
+.jpod.is-arriving .jpod-app:nth-child(4n+1) { animation-delay: .02s; }
+.jpod.is-arriving .jpod-app:nth-child(4n+2) { animation-delay: .06s; }
+.jpod.is-arriving .jpod-app:nth-child(4n+3) { animation-delay: .1s; }
+@keyframes jpod-arrive { from { transform: scale(2.2) translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Brightness and sleep. */
+.jpod-dim { position: absolute; inset: 0; z-index: 30; background: #000; opacity: var(--jpod-dim, 0); pointer-events: none; }
+.jpod-off { position: absolute; inset: 0; z-index: 40; background: #000; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.jpod[data-state="asleep"] .jpod-off { opacity: 1; pointer-events: auto; cursor: pointer; }
+
+/* ---------- Lock screen ---------- */
+.jpod-lock {
+  position: absolute;
+  inset: 20px 0 0 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.jpod:not([data-state="locked"]):not([data-state="asleep"]) .jpod-lock { opacity: 0; pointer-events: none; transform: scale(.96); }
+.jpod-lock-clock, .jpod-lock-bar {
+  background: linear-gradient(#0000008c, #000000b8);
+  box-shadow: inset 0 1px 0 #ffffff2e, inset 0 -1px 0 #ffffff1a;
+}
+.jpod-lock-clock { display: flex; flex-direction: column; align-items: center; padding: 8px 0 12px; }
+.jpod-lock-clock strong { font: 200 64px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; letter-spacing: -1px; text-shadow: 0 -1px #000; }
+.jpod-lock-clock span { margin-top: 4px; font: bold 15px/1.2 Helvetica, Arial, sans-serif; }
+.jpod-lock-bar { display: grid; place-items: center; height: 96px; }
+.jpod-slider {
+  position: relative;
+  width: 276px;
+  height: 50px;
+  border-radius: 13px;
+  background: linear-gradient(#0a0b0d, #2a2d33);
+  box-shadow: inset 0 2px 4px #000, 0 1px 0 #ffffff2e;
+  overflow: hidden;
+}
+.jpod-slider-text {
+  position: absolute;
+  inset: 0 0 0 70px;
+  display: grid;
+  place-items: center;
+  font: 21px/1 Helvetica, Arial, sans-serif;
+  color: #6c6c6c;
+  background: linear-gradient(100deg, #5f5f5f 0%, #5f5f5f 40%, #ffffff 50%, #5f5f5f 60%, #5f5f5f 100%) 200% 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: jpod-shimmer 2.6s linear infinite;
+  transition: opacity .15s;
+}
+@keyframes jpod-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.jpod-slider-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 68px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(#ffffff, #d4d8dd 48%, #b7bcc3 52%, #e7e9ec);
+  box-shadow: 0 1px 2px #000;
+  color: #7a8089;
+  font: bold 24px/44px Helvetica, Arial, sans-serif;
+  cursor: grab;
+  touch-action: none;
+}
+.jpod-slider-knob.is-returning { transition: transform .25s cubic-bezier(.2,.8,.3,1); }
+.jpod-slider-knob:focus-visible { outline: 2px solid #ffd54a; outline-offset: 1px; }
+
+/* ---------- App views ---------- */
+.jpod-app-view {
+  position: absolute;
+  inset: 20px 0 0 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  color: #111;
+  transform-origin: var(--jpod-origin-x, 50%) var(--jpod-origin-y, 50%);
+  animation: jpod-open .3s cubic-bezier(.2,.7,.3,1);
+}
+.jpod-app-view.is-closing { animation: jpod-close .26s ease-in forwards; }
+@keyframes jpod-open { from { transform: scale(.12); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes jpod-close { to { transform: scale(.12); opacity: 0; } }
+.jpod-nav {
+  position: relative;
+  flex: none;
+  height: 44px;
+  display: grid;
+  grid-template-columns: 80px 1fr 80px;
+  align-items: center;
+  background: linear-gradient(#a9c0cf, #7c99ad 50%, #6c8ba1 51%, #5d7d93);
+  border-bottom: 1px solid #2f4a5e;
+  color: #fff;
+  font: bold 19px/1 Helvetica, Arial, sans-serif;
+  text-shadow: 0 -1px #2f4a5e;
+}
+.jpod-nav h3 { grid-column: 2; margin: 0; overflow: hidden; text-align: center; white-space: nowrap; text-overflow: ellipsis; font: inherit; }
+.jpod-nav-button {
+  justify-self: start;
+  margin-left: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid #3c5a70;
+  border-radius: 5px;
+  background: linear-gradient(#8faec2, #5e7f95 50%, #4f7188 51%, #5c7d93);
+  box-shadow: inset 0 1px #ffffff40, 0 1px #ffffff33;
+  color: #fff;
+  font: bold 12px/1 Helvetica, Arial, sans-serif;
+  text-shadow: 0 -1px #2f4a5e;
+  cursor: pointer;
+}
+.jpod-nav-button.is-right { grid-column: 3; justify-self: end; margin: 0 6px 0 0; }
+.jpod-nav-button.is-back { position: relative; padding-left: 14px; border-radius: 4px 5px 5px 4px; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); }
+.jpod-view-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* Calculator */
+.jpod-calc { flex: 1; display: flex; flex-direction: column; background: linear-gradient(#2b2238, #120c1c); padding: 10px 10px 12px; gap: 10px; }
+.jpod-calc-display { box-sizing: border-box; height: 76px; padding: 0 12px; border-radius: 6px; background: linear-gradient(#efe9c8, #d8d0a6); box-shadow: inset 0 2px 4px #0006; color: #2a241c; font: 46px/76px "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: right; overflow: hidden; white-space: nowrap; }
+.jpod-calc-keys { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 7px; }
+.jpod-calc-keys button { border: 1px solid #0b0612; border-radius: 7px; background: linear-gradient(#d9d1e8, #a79bbe 50%, #988bb2 51%, #b4a9c8); box-shadow: inset 0 1px #fff8; color: #241634; font: bold 22px/1 Helvetica, Arial, sans-serif; cursor: pointer; }
+.jpod-calc-keys button:active { filter: brightness(.8); }
+.jpod-calc-keys .is-op { background: linear-gradient(#5d4f74, #3b2d52 50%, #31244a 51%, #44365e); color: #fff; }
+.jpod-calc-keys .is-op.is-armed { box-shadow: inset 0 0 0 2px #ffb02e; }
+.jpod-calc-keys .is-equals { background: linear-gradient(#ffd17a, #ffad24 50%, #f29a0b 51%, #ffb43a); color: #4a2a03; }
+.jpod-calc-keys .is-zero { grid-column: span 2; }
+
+/* Clock */
+.jpod-clock { flex: 1; display: flex; flex-direction: column; background: radial-gradient(circle at 50% 30%, #3b3f47, #0d0e10 70%); color: #fff; }
+.jpod-clock-pane { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.jpod-clock-pane.is-current { display: flex; }
+.jpod-dial { position: relative; width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle at 45% 35%, #fffdf2, #e7dcc0); box-shadow: 0 0 0 6px #c9502a, 0 8px 18px #000a; }
+.jpod-dial i { position: absolute; left: 50%; top: 50%; transform-origin: 50% 100%; border-radius: 3px; }
+.jpod-dial .tick { width: 2px; height: 10px; margin: -100px 0 0 -1px; background: #6e1f07; transform-origin: 50% 100px; }
+.jpod-dial .hand-h { width: 6px; height: 56px; margin: -56px 0 0 -3px; background: #2c1a10; }
+.jpod-dial .hand-m { width: 4px; height: 82px; margin: -82px 0 0 -2px; background: #2c1a10; }
+.jpod-dial .hand-s { width: 2px; height: 92px; margin: -92px 0 0 -1px; background: #e23d16; }
+.jpod-dial .pin { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #e23d16; }
+.jpod-clock-digital { font: 200 40px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.jpod-clock-zone { color: #b9bec6; font: 13px Helvetica, Arial, sans-serif; }
+.jpod-stopwatch-time { font: 200 52px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+.jpod-stopwatch-buttons { display: flex; gap: 14px; }
+.jpod-stopwatch-buttons button { width: 116px; height: 44px; border: 1px solid #000; border-radius: 8px; background: linear-gradient(#f4f5f6, #b9bdc3); color: #222; font: bold 16px Helvetica, Arial, sans-serif; cursor: pointer; }
+.jpod-stopwatch-buttons .is-go { background: linear-gradient(#7fe07b, #2a9a2f); color: #fff; text-shadow: 0 -1px #0005; }
+.jpod-stopwatch-buttons .is-stop { background: linear-gradient(#ff8c7a, #c4261b); color: #fff; text-shadow: 0 -1px #0005; }
+.jpod-laps { width: 250px; max-height: 96px; margin: 0; padding: 0; overflow-y: auto; list-style: none; font: 14px Helvetica, Arial, sans-serif; }
+.jpod-laps li { display: flex; justify-content: space-between; padding: 4px 6px; border-bottom: 1px solid #ffffff1f; }
+.jpod-tabbar { flex: none; height: 49px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: linear-gradient(#3a3a3a, #141414 50%, #000 51%, #0d0d0d); border-top: 1px solid #555; }
+.jpod-tabbar button { border: 0; margin: 3px; border-radius: 4px; background: transparent; color: #8d8d8d; font: bold 11px Helvetica, Arial, sans-serif; cursor: pointer; }
+.jpod-tabbar button span { display: block; font-size: 20px; line-height: 24px; }
+.jpod-tabbar button.is-current { background: #ffffff26; color: #fff; }
+
+/* Notes */
+.jpod-notes { flex: 1; display: flex; flex-direction: column; background: #f8f3df; }
+.jpod-notes .jpod-nav { background: linear-gradient(#c79a62, #9a6c38 50%, #8c5e2c 51%, #9e7040); border-bottom-color: #5a3a17; text-shadow: 0 -1px #5a3a17; }
+.jpod-notes .jpod-nav-button { border-color: #5a3a17; background: linear-gradient(#c49a68, #8f6331 50%, #84582a 51%, #946838); text-shadow: 0 -1px #5a3a17; }
+.jpod-notes-meta { flex: none; padding: 6px 12px 0; color: #9a8a66; font: 12px Helvetica, Arial, sans-serif; text-align: center; }
+.jpod-notes textarea {
+  flex: 1;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 6px 14px 6px 38px;
+  border: 0;
+  resize: none;
+  outline: none;
+  background:
+    linear-gradient(90deg, transparent 29px, #e8a0a0 29px, #e8a0a0 30px, transparent 30px),
+    repeating-linear-gradient(transparent 0 25px, #c9d8e8 25px 26px);
+  background-attachment: local;
+  color: #2a2a3a;
+  font: 19px/26px "Marker Felt", "Noteworthy", "Comic Sans MS", "Chalkboard SE", cursive;
+}
+
+/* Photos */
+.jpod-photos { flex: 1; display: flex; flex-direction: column; background: #000; }
+.jpod-photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; }
+.jpod-photo-grid button { aspect-ratio: 1; padding: 0; border: 0; background: #222 center / cover no-repeat; cursor: pointer; }
+.jpod-photo-count { margin: 14px 0; color: #aaa; font: 15px Helvetica, Arial, sans-serif; text-align: center; }
+.jpod-photo-full { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: #000; cursor: pointer; animation: jpod-open .25s ease; }
+.jpod-photo-full img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.jpod-photo-full span { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px; background: linear-gradient(transparent, #000c); color: #ddd; font: 12px Helvetica, Arial, sans-serif; text-align: center; }
+
+/* Calendar */
+.jpod-cal { flex: 1; display: flex; flex-direction: column; background: #f5f6f8; }
+.jpod-cal-head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; height: 40px; background: linear-gradient(#f9fafb, #d9dde3); border-bottom: 1px solid #a2a9b3; color: #2c3440; font: bold 19px Helvetica, Arial, sans-serif; text-align: center; }
+.jpod-cal-head button { height: 40px; border: 0; background: none; color: #4b5563; font: bold 22px Helvetica, Arial, sans-serif; cursor: pointer; }
+.jpod-cal-week, .jpod-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); }
+.jpod-cal-week span { padding: 3px 0; background: linear-gradient(#e4e7eb, #d2d6dc); color: #4b5563; font: bold 10px Helvetica, Arial, sans-serif; text-align: center; }
+.jpod-cal-grid button { height: 44px; border: 0; border-right: 1px solid #c9ced6; border-bottom: 1px solid #c9ced6; background: linear-gradient(#fdfdfd, #eceef1); color: #2c3440; font: bold 17px Helvetica, Arial, sans-serif; cursor: pointer; }
+.jpod-cal-grid button.is-other { color: #9aa1ab; }
+.jpod-cal-grid button.is-today { background: linear-gradient(#6fbf5e, #2f8a2c); color: #fff; text-shadow: 0 -1px #0004; }
+.jpod-cal-grid button.is-picked { box-shadow: inset 0 0 0 2px #2f6fb2; }
+.jpod-cal-events { flex: 1; padding: 14px; color: #5b6270; font: 14px Helvetica, Arial, sans-serif; text-align: center; }
+.jpod-cal-events strong { display: block; margin-bottom: 6px; color: #2c3440; font-size: 15px; }
+
+/* Settings (grouped table on pinstripes) */
+.jpod-settings { flex: 1; display: flex; flex-direction: column; background: repeating-linear-gradient(90deg, #c5ccd4 0 5px, #cbd2d9 5px 7px); }
+.jpod-group { margin: 12px 10px; border: 1px solid #a8adb4; border-radius: 9px; background: #fff; overflow: hidden; }
+.jpod-group-title { margin: 14px 20px -6px; color: #4c566a; font: bold 15px Helvetica, Arial, sans-serif; text-shadow: 0 1px #fff; }
+.jpod-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 10px; border: 0; border-top: 1px solid #d9d9d9; background: #fff; color: #000; font: bold 16px Helvetica, Arial, sans-serif; text-align: left; }
+.jpod-row:first-child { border-top: 0; }
+button.jpod-row { cursor: pointer; }
+button.jpod-row::after { content: '›'; color: #8a8f96; font-size: 24px; }
+.jpod-row small { margin-left: auto; color: #385487; font: 15px Helvetica, Arial, sans-serif; }
+.jpod-row input[type="range"] { flex: 1; accent-color: #3f7fc4; }
+.jpod-switch { position: relative; flex: none; width: 94px; height: 27px; padding: 0; border: 1px solid #8a9099; border-radius: 6px; overflow: hidden; background: linear-gradient(#f6f6f6, #e2e2e2); color: #7a7a7a; font: bold 16px/27px Helvetica, Arial, sans-serif; cursor: pointer; }
+.jpod-switch::before { content: 'OFF'; position: absolute; top: 0; right: 12px; line-height: 25px; }
+.jpod-switch::after { content: ''; position: absolute; top: 0; left: 0; width: 38px; height: 25px; border-radius: 5px; background: linear-gradient(#fff, #d6d9dd); box-shadow: 0 0 0 1px #9aa0a8; transition: left .18s ease; }
+.jpod-switch[aria-checked="true"] { background: linear-gradient(#3f86d6, #2263b4); color: #fff; }
+.jpod-switch[aria-checked="true"]::before { content: 'ON'; right: auto; left: 13px; text-shadow: 0 -1px #0005; }
+.jpod-switch[aria-checked="true"]::after { left: 54px; }
+.jpod-wallpapers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px; }
+.jpod-wallpapers button { aspect-ratio: 2 / 3; padding: 0; border: 3px solid #fff; border-radius: 4px; box-shadow: 0 1px 3px #0007; cursor: pointer; background-size: cover; background-position: center; }
+.jpod-wallpapers button.is-current { border-color: #3f86d6; }
+.jpod-wallpapers .wp-aurora { background: radial-gradient(ellipse at 20% 20%, #3df5b6 0%, transparent 60%), radial-gradient(ellipse at 85% 35%, #9a55ff 0%, transparent 60%), linear-gradient(#040a1e, #082a3a); }
+.jpod-wallpapers .wp-pebbles { background: radial-gradient(circle at 30% 30%, #ffffff40 0 8px, transparent 9px), radial-gradient(circle at 70% 70%, #ffffff33 0 12px, transparent 13px), linear-gradient(160deg, #1fa6a0, #072e45); }
+.jpod-wallpapers .wp-floppa { background-image: url('../floppa.jpeg'); }
+.jpod-about dd { margin: 0; color: #385487; font-weight: normal; }
+
+/* iFile */
+.jpod-ifile { flex: 1; display: flex; flex-direction: column; background: #fff; }
+.jpod-ifile .jpod-nav h3 { font-size: 15px; }
+.jpod-file { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 46px; padding: 4px 10px; border: 0; border-bottom: 1px solid #e0e0e0; background: #fff; color: #111; font: bold 15px Helvetica, Arial, sans-serif; text-align: left; cursor: pointer; }
+.jpod-file:nth-child(even) { background: #f3f6fa; }
+.jpod-file-icon { flex: none; width: 30px; text-align: center; font-size: 22px; }
+.jpod-file small { display: block; color: #777; font: 11px Helvetica, Arial, sans-serif; }
+.jpod-file-arrow { margin-left: auto; color: #999; font-size: 22px; }
+.jpod-toast { position: absolute; left: 50%; top: 45%; z-index: 9; width: 240px; padding: 14px; transform: translate(-50%, -50%); border: 2px solid #ffffffb0; border-radius: 10px; background: linear-gradient(#24356ee8, #0d1a45f0); box-shadow: 0 6px 18px #000a; color: #fff; font: 14px/1.35 Helvetica, Arial, sans-serif; text-align: center; animation: jpod-pop .2s ease; }
+.jpod-toast strong { display: block; margin-bottom: 4px; font-size: 16px; }
+.jpod-toast button { width: 100%; margin-top: 10px; height: 34px; border: 1px solid #0c1638; border-radius: 6px; background: linear-gradient(#8ca2d6, #4a65aa 50%, #3a5699 51%, #4c67ad); color: #fff; font: bold 15px Helvetica, Arial, sans-serif; cursor: pointer; }
+@keyframes jpod-pop { from { transform: translate(-50%, -50%) scale(.7); opacity: 0; } }
+
+/* MobileTerminal */
+.jpod-term { flex: 1; display: flex; flex-direction: column; background: #000; color: #4cff6c; font: 12px/1.35 Menlo, Monaco, "Courier New", monospace; }
+.jpod-term-output { flex: 1; margin: 0; padding: 6px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; }
+.jpod-term form { display: flex; gap: 4px; padding: 4px 6px 8px; border-top: 1px solid #1d4d26; }
+.jpod-term label { flex: none; }
+.jpod-term input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; color: #b6ffbf; font: inherit; caret-color: #4cff6c; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jpod-home, .jpod-pages, .jpod-lock, .jpod-off { transition: none; }
+  .jpod-app-view, .jpod-app-view.is-closing, .jpod-photo-full { animation-duration: .01s; }
+  .jpod.is-wiggling .jpod-app .jpod-icon, .jpod.is-arriving .jpod-app, .jpod-slider-text { animation: none; }
+  .jpod-slider-text { -webkit-text-fill-color: #b8b8b8; }
+}
+@media (max-width: 1050px) {
+  .xp-app-window.jpod-panel .jpod-body { min-height: 420px; }
+}
+.jpod-app-view[hidden], .jpod-respring[hidden] { display: none; }

@@ -48,12 +48,13 @@ test('the boot plays once per browser, on ?boot, and never for crawlers or reduc
   assert.equal(started.classes.has('libreboot-booting'), true);
 });
 
-test('the page hides the desktop until the boot finishes, and Start offers Restart', () => {
+test('the page hides the desktop until the boot finishes, and Turn Off Computer offers Restart', () => {
   assert.ok(site.indexOf('libreboot-booting') < site.indexOf('<body>'), 'decided in <head>');
   assert.match(site, /<body>\n {4}<script src="js\/libreboot-boot\.js\?v=[^"]+" async><\/script>/);
   assert.match(css, /html\.libreboot-booting body \{ overflow:hidden; visibility:hidden; \}/);
   assert.match(css, /#libreboot-boot \{[^}]*position:fixed; inset:0;[^}]*visibility:visible;/);
-  assert.match(site, /id="xp-menu-restart" type="button"[^>]*><span aria-hidden="true">↻<\/span> Restart<\/button>\n\s*<button class="xp-menu-dismiss" id="xp-menu-dismiss"/);
+  assert.match(site, /id="xp-menu-turnoff" type="button"[^>]*>.*Turn Off Computer<\/span><\/button>/);
+  assert.match(site, /id="xp-session-restart" type="button">.*Restart<\/span><\/button>/);
   assert.match(css, /@media \(max-width: 700px\) \{ \.libreboot-screen \{ height:calc\(100% - 48px\); \}/);
 });
 
