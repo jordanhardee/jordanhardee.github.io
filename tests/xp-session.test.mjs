@@ -59,14 +59,16 @@ function harness() {
     addEventListener: (type, fn) => docListeners.set(type, fn),
     dispatchEvent() {},
   };
+  const sounds = [];
   const window = {
+    xpSound: name => sounds.push(name),
     location: { href: 'https://jordanhardee.com/?x=1', assign: url => { assigned = url; } },
     setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
     clearTimeout() {},
   };
   vm.runInNewContext(script, { document, window, URL, CustomEvent: class { constructor(type, init) { this.type = type; this.detail = init?.detail; } } });
   const flush = () => { while (timers.length) timers.shift().fn(); };
-  return { nodes, cancel, flush, docListeners, assigned: () => assigned };
+  return { nodes, cancel, flush, docListeners, sounds, assigned: () => assigned };
 }
 
 test('Turn Off Computer opens the dialog, closes Start, and Cancel restores colour', () => {
@@ -126,4 +128,17 @@ test('Stand By goes black and any key wakes it', () => {
   docListeners.get('keydown')({ key: 'a', preventDefault() {}, stopPropagation() {} });
   flush();
   assert.equal(nodes['xp-session-screen'].hidden, true);
+});
+
+test('only confirmed session actions play their corresponding XP sound', () => {
+  const { nodes, sounds, flush } = harness();
+  nodes['xp-menu-logoff'].fire('click');
+  assert.deepEqual(sounds, []);
+  nodes['xp-session-logoff'].fire('click');
+  flush();
+  nodes['xp-welcome-user'].fire('click');
+  flush();
+  nodes['xp-menu-turnoff'].fire('click');
+  nodes['xp-session-turnoff'].fire('click');
+  assert.deepEqual(sounds, ['Logoff', 'Logon', 'Shutdown']);
 });

@@ -96,13 +96,15 @@
   });
   document.getElementById('xp-session-turnoff')?.addEventListener('click', () => {
     hideDialog();
+    window.xpSound?.('Shutdown');
     setScreen('saving', 'Saving your settings...');
     later(() => setScreen('off'), 1900);
   });
   document.getElementById('xp-session-restart')?.addEventListener('click', () => {
     hideDialog();
+    window.xpSound?.('Shutdown');
     setScreen('saving', 'Saving your settings...');
-    later(bootThroughFirmware, 1500);
+    later(bootThroughFirmware, 3350);
   });
   document.getElementById('xp-session-switch')?.addEventListener('click', () => {
     hideDialog();
@@ -111,12 +113,14 @@
   });
   document.getElementById('xp-session-logoff')?.addEventListener('click', () => {
     hideDialog();
+    window.xpSound?.('Logoff');
     setScreen('saving', 'Logging off...');
     closeAllWindows();
     later(() => setScreen('saving', 'Saving your settings...'), 1000);
     later(() => { setScreen('welcome'); document.getElementById('xp-welcome-user')?.focus(); }, 2100);
   });
   document.getElementById('xp-welcome-user')?.addEventListener('click', () => {
+    window.xpSound?.('Logon');
     setScreen('saving', 'Loading your personal settings...');
     later(backToDesktop, 1100);
   });

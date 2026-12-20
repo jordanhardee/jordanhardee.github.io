@@ -125,3 +125,47 @@ test('the media player and screensavers are wired in', () => {
   assert.doesNotMatch(saver, /'mousemove'|'pointermove'/);
   for (const kind of ['plumbing', 'warp', 'lines', 'bounce']) assert.match(saver, new RegExp(`\\b${kind}\\(ctx`));
 });
+
+test('SBSettings, Music and power use the iPod controls and local system sounds', () => {
+  assert.match(html, /class="jpod-statusbar"[^>]*aria-controls="sbsettings"/);
+  assert.match(jpod, /music: .*xp: 'media-player'/);
+  assert.match(jpod, /function unlock\(\)[^}]*playSound\('unlock'\)/);
+  assert.match(jpod, /sleepButton.*playSound\('lock'\)/);
+  for (const sound of ['jpod/lock', 'jpod/unlock', 'windows-xp/Logon', 'windows-xp/Logoff', 'windows-xp/Startup', 'windows-xp/Shutdown']) {
+    const wav = readFileSync(new URL('assets/' + sound + '.wav', root));
+    assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
+    assert.ok(wav.length > 10000);
+  }
+});
+
+test('desktop artwork is cloned from consistent Start menu images', () => {
+  const map = new Map();
+  for (const [, app, src] of html.matchAll(/data-open-window="([^"]+)"><img [^>]*src="([^"]+)"/g)) {
+    if (map.has(app)) assert.equal(map.get(app), src);
+    assert.ok(existsSync(new URL(src.split('?')[0], root)));
+    map.set(app, src);
+  }
+  assert.ok(map.size >= 25);
+  assert.equal(map.get('media-player'), 'assets/windows-xp/player.png');
+  assert.match(read('js/desktop-apps.js'), /art.cloneNode\(true\)/);
+});
+
+test('both themes include the two extra screenshot pages without duplicate apps', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const catalog = jpod.slice(jpod.indexOf('  const IPOD ='), jpod.indexOf('  const deleted ='));
+  const { APPS, LAYOUTS } = runInNewContext(catalog + '\n({ APPS, LAYOUTS })');
+  for (const { pages, dock } of Object.values(LAYOUTS)) {
+    const ids = [...pages.flat(), ...dock];
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(pages.length, 5);
+    assert.equal(pages[3].length, 14);
+    assert.equal(pages[4].length, 13);
+    for (const id of pages.slice(3).flat()) {
+      const { icon } = APPS[id];
+      assert.equal(icon.stock, icon.theme);
+      const png = readFileSync(new URL(icon.stock, root));
+      assert.equal(png.readUInt32BE(16), 57);
+      assert.equal(png.readUInt32BE(20), 57);
+    }
+  }
+});

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="steel" cx="30%" cy="16%" r="90%"><stop stop-color="#ffffff"/><stop offset=".56" stop-color="#cad6ea"/><stop offset="1" stop-color="#657592"/></radialGradient>
+<radialGradient id="red" cx="30%" cy="16%" r="90%"><stop stop-color="#ffb496"/><stop offset=".56" stop-color="#ef4231"/><stop offset="1" stop-color="#8a0812"/></radialGradient>
+</defs>
+<path d="M24 2Q35 9 44 8Q44 36 24 46Q4 36 4 8Q15 9 24 2Z" fill="url(#steel)" stroke="#25385b" stroke-width="1"/>
+<path d="M24 6L40 11Q39 33 24 41Z M24 6L8 11Q8 19 11 24H37Q34 34 24 41Z" fill="url(#red)" stroke="#932221" stroke-width="1"/>
+</svg>

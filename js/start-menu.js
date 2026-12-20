@@ -46,6 +46,7 @@
   }
 
   function playFart() {
+    if (document.getElementById('xp-fart-toggle')?.getAttribute('aria-checked') === 'true') return;
     if (!fartAudio || kaliSoundActive) return;
     try {
       fartAudio.pause();
@@ -116,8 +117,8 @@
       ? 'On · vintage icons visible'
       : 'Off · show vintage icons';
   }
-  let nostalgiaEnabled = false;
-  try { nostalgiaEnabled = localStorage.getItem(nostalgiaPreference) === 'on'; } catch { /* private mode */ }
+  let nostalgiaEnabled = true;
+  try { nostalgiaEnabled = localStorage.getItem(nostalgiaPreference) !== 'off'; } catch { /* private mode */ }
   setNostalgiaMode(nostalgiaEnabled);
   nostalgiaToggle?.addEventListener('click', () => {
     const enabled = !document.body?.classList?.contains('nostalgia-mode');

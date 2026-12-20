@@ -29,6 +29,8 @@
   };
   const settings = {
     airplane: storage.get('airplane', 'off') === 'on',
+    sounds: storage.get('sounds', 'on') === 'on',
+    bluetooth: storage.get('bluetooth', storage.get('wifi', 'on')) === 'on',
     wifi: storage.get('wifi', 'on') === 'on',
     brightness: Number(storage.get('brightness', '1')) || 1,
     wallpaper: storage.get('wallpaper', 'black'),
@@ -54,7 +56,7 @@
     utilities: { label: 'Utilities', icon: { stock: `${IPOD}stock-utilities.png`, theme: `${IPOD}stock-utilities.png` }, folder: ['clock', 'calculator'] },
     settings: { label: 'Settings', icon: both('settings'), app: 'settings' },
     itunes: { label: 'iTunes', icon: both('itunes') },
-    music: { label: 'Music', icon: both('music'), action: 'music' },
+    music: { label: 'Music', icon: both('music'), xp: 'media-player' },
     videos: { label: 'Videos', icon: both('videos') },
     safari: { label: 'Safari', icon: both('safari'), xp: 'internet-explorer' },
     appstore: { label: 'App Store', icon: both('appstore'), badge: { theme: 4 } },
@@ -86,9 +88,41 @@
     imunchies: { label: 'iMunchies', icon: game('imunchies'), deletable: true },
     insults: { label: 'Insults', icon: game('insults'), deletable: true },
     bankrun: { label: 'Bank Run', icon: game('bankrun'), deletable: true },
+    iteleport: { label: 'iTeleport', icon: game('iteleport'), deletable: true },
+    parkour: { label: 'Parkour Pro', icon: game('parkour'), deletable: true },
+    pockettanks: { label: 'Pocket Tanks', icon: game('pockettanks'), deletable: true },
+    freemouse: { label: 'Free Mouse', icon: game('freemouse'), deletable: true },
+    onn: { label: 'ONN', icon: game('onn'), deletable: true },
+    buzzer: { label: 'Buzzer', icon: game('buzzer'), deletable: true },
+    labyrinth: { label: 'Labyrinth', icon: game('labyrinth'), deletable: true },
+    redegeneration: { label: 'Resident Evil DE', icon: game('redegeneration'), deletable: true },
+    re4: { label: 'ResidentEvil4', icon: game('re4'), deletable: true },
+    iemoji: { label: 'iEmoji', icon: game('iemoji'), deletable: true },
+    pocketgod: { label: 'Pocket God', icon: game('pocketgod'), deletable: true },
+    papijump: { label: 'PapiJump', icon: game('papijump'), deletable: true },
+    crazytanks: { label: 'CrazyTanks', icon: game('crazytanks'), deletable: true },
+    funnypro: { label: 'Funny Pro', icon: game('funnypro'), deletable: true },
+    netflix: { label: 'Netflix', icon: game('netflix'), deletable: true },
+    pgcomics: { label: 'PG Comics', icon: game('pgcomics'), deletable: true },
+    ghostradar: { label: 'GhostRadar C', icon: game('ghostradar'), deletable: true },
+    uno: { label: 'UNO', icon: game('uno'), deletable: true },
+    spavatar: { label: 'SP Avatar', icon: game('spavatar'), deletable: true },
+    icover: { label: 'iCover', icon: game('icover'), deletable: true },
+    crazymouth: { label: 'Crazy Mouth', icon: game('crazymouth'), deletable: true },
+    liquid: { label: 'Liquid', icon: game('liquid'), deletable: true },
+    mim: { label: 'MIM', icon: game('mim'), deletable: true },
+    visiontest: { label: 'Vision Test', icon: game('visiontest'), deletable: true },
+    moviequizzle: { label: 'Movie Quizzle', icon: game('moviequizzle'), deletable: true },
+    horoscopes: { label: 'Horoscopes', icon: game('horoscopes'), deletable: true },
+    holybible: { label: 'Holy Bible', icon: game('holybible'), deletable: true },
   };
   const JAILBREAK_PAGE = ['winterboard', 'installer', 'redsn0w', 'installous', 'ifile', 'terminal', 'openssh', 'snes4iphone', 'checkra1n'];
   const GAMES_PAGE = ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'ibeer', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun'];
+  // Rock and Installous are already on the earlier pages.
+  const EXTRA_PAGES = [
+    ['iteleport', 'parkour', 'pockettanks', 'freemouse', 'onn', 'buzzer', 'labyrinth', 'redegeneration', 're4', 'iemoji', 'pocketgod', 'papijump', 'crazytanks', 'funnypro'],
+    ['netflix', 'pgcomics', 'ghostradar', 'uno', 'spavatar', 'icover', 'crazymouth', 'liquid', 'mim', 'visiontest', 'moviequizzle', 'horoscopes', 'holybible'],
+  ];
   // Stock layout is his first screenshot; the WinterBoard layout is the third.
   const LAYOUTS = {
     stock: {
@@ -96,6 +130,7 @@
         ['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes'],
         ['cydia', 'rock', 'icy', ...JAILBREAK_PAGE],
         GAMES_PAGE,
+        ...EXTRA_PAGES,
       ],
       dock: ['music', 'videos', 'safari', 'appstore'],
     },
@@ -104,6 +139,7 @@
         ['safari', 'calendar', 'mail', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'clock', 'calculator', 'notes', 'settings', 'appstore', 'cydia', 'rock', 'icy'],
         JAILBREAK_PAGE,
         GAMES_PAGE,
+        ...EXTRA_PAGES,
       ],
       dock: ['music', 'videos', 'photos', 'itunes'],
     },
@@ -128,7 +164,7 @@
     button.type = 'button';
     button.className = 'jpod-app';
     button.dataset.id = id;
-    if (!spec.app && !spec.xp && !spec.folder && !spec.action) button.title = 'Not every icon opens';
+    if (!spec.app && !spec.xp && !spec.folder) button.title = 'Not every icon opens';
     const icon = document.createElement('span');
     icon.className = 'jpod-icon';
     const img = document.createElement('img');
@@ -306,17 +342,21 @@
     if (event.button > 0 || event.target.closest('.jpod-screen, button')) return;
     event.preventDefault();
     const rect = floating.getBoundingClientRect();
-    move = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
+    move = { id: event.pointerId, topTap: event.clientY < screen.getBoundingClientRect().top,
+      x: event.clientX, y: event.clientY, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
     device.classList.add('is-moving');
     try { device.setPointerCapture(event.pointerId); } catch { /* window listeners also work */ }
   });
   device.addEventListener('pointermove', event => {
     if (!move || event.pointerId !== move.id) return;
+    if (Math.hypot(event.clientX - move.x, event.clientY - move.y) > 5) move.topTap = false;
+    if (move.topTap) return;
     pos = { x: event.clientX - move.dx, y: event.clientY - move.dy };
     place();
   });
   function endMove(event) {
     if (!move || event.pointerId !== move.id) return;
+    if (move.topTap && event.type === 'pointerup') statusBar.click();
     move = null;
     device.classList.remove('is-moving');
     const rect = floating.getBoundingClientRect();
@@ -351,15 +391,73 @@
     battery.addEventListener?.('levelchange', () => showBattery(battery.level));
   }).catch(() => {});
 
+  // Original SpringBoard lock.caf and unlock.caf, converted to PCM WAV.
+  // https://ios6.tamasina.com/Sounds_Unconverted/UISounds/
+  const sounds = { lock: new Audio('assets/jpod/lock.wav'), unlock: new Audio('assets/jpod/unlock.wav') };
+  function playSound(name) {
+    if (!settings.sounds) return;
+    const clip = sounds[name];
+    clip.currentTime = 0;
+    clip.play().catch(() => {});
+  }
+
+  const statusBar = device.querySelector('.jpod-statusbar');
+  const panel = $('sbsettings');
+  function showPanel(open) {
+    panel.hidden = !open;
+    statusBar.setAttribute('aria-expanded', String(open));
+  }
+  statusBar.addEventListener('click', () => showPanel(panel.hidden));
+  panel.addEventListener('click', event => {
+    if (event.target === panel || event.target.closest('header button')) showPanel(false);
+  });
+  device.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden) {
+      showPanel(false);
+      statusBar.focus();
+      event.stopPropagation();
+    }
+  }, true);
+  $('sb-power').addEventListener('click', () => sleepButton.click());
+  $('sb-respring').addEventListener('click', () => {
+    showPanel(false);
+    doRespring();
+  });
+  function toggleSetting(key) {
+    settings[key] = !settings[key];
+    if (settings.airplane && key === 'airplane') settings.bluetooth = settings.wifi = false;
+    if (key === 'wifi' || key === 'bluetooth') settings.airplane = false;
+    for (const name of ['airplane', 'wifi', 'bluetooth', 'sounds']) {
+      storage.set(name, settings[name] ? 'on' : 'off');
+    }
+    applySettings();
+  }
+  function changeBrightness(event) {
+    settings.brightness = Number(event.target.value);
+    storage.set('brightness', event.target.value);
+    applySettings();
+  }
+  panel.querySelectorAll('[data-setting]').forEach(button => {
+    button.addEventListener('click', () => toggleSetting(button.dataset.setting));
+  });
+  panel.querySelector('input').addEventListener('input', changeBrightness);
+
   function applySettings() {
+    screen.querySelectorAll('[data-setting]').forEach(button => {
+      button.setAttribute(button.matches('.jpod-switch') ? 'aria-checked' : 'aria-pressed', String(settings[button.dataset.setting]));
+    });
+    screen.querySelectorAll('#sbsettings input, .jpod-settings input[type="range"]').forEach(input => {
+      input.value = settings.brightness;
+    });
     screen.classList.toggle('is-airplane', settings.airplane);
-    screen.classList.toggle('is-bt-off', !settings.wifi);
+    screen.classList.toggle('is-bt-off', !settings.bluetooth);
     screen.dataset.wallpaper = ['black', 'floppa', 'aurora'].includes(settings.wallpaper) ? settings.wallpaper : 'black';
     dim?.style.setProperty('--jpod-dim', String(Math.min(.75, Math.max(0, 1 - settings.brightness))));
   }
   applySettings();
 
   function setState(state) {
+    showPanel(false);
     device.dataset.state = state;
     if (state === 'locked') resetKnob(false);
   }
@@ -375,6 +473,8 @@
     if (text) text.style.opacity = '';
   }
   function unlock() {
+    if (device.dataset.state !== 'locked') return;
+    playSound('unlock');
     resetKnob(false);
     setState('home');
     arrive();
@@ -412,6 +512,7 @@
 
   // ---------- Hardware buttons ----------
   homeButton.addEventListener('click', () => {
+    if (!panel.hidden) { showPanel(false); return; }
     const state = device.dataset.state;
     if (state === 'asleep') { setState('locked'); return; }
     if (state === 'locked') return;
@@ -423,6 +524,7 @@
     goToPage(page === 1 ? 0 : 1);
   });
   // Sleep/Wake: the screen goes dark and the iPod is put away.
+  sleepButton?.addEventListener('click', () => playSound('lock'));
   sleepButton?.addEventListener('click', putAway);
   device.querySelector('.jpod-off')?.addEventListener('click', () => setState('locked'));
 
@@ -526,10 +628,10 @@
       const startItem = document.querySelector(`.xp-start-menu [data-open-window="${spec.xp}"]`);
       if (startItem) startItem.click();
       else document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: spec.xp } }));
+      if (spec.xp === 'media-player') putAway();
       bounce(iconEl);
       return;
     }
-    if (spec.action === 'music') { document.getElementById('xp-music-toggle')?.click(); bounce(iconEl); return; }
     // Not every icon opens something. It just blinks.
     bounce(iconEl);
   }
@@ -887,32 +989,22 @@
 
     settings(root) {
       const wrap = el('div', { class: 'jpod-settings' });
-      function switchRow(label, key, onchange) {
+      function switchRow(label, key) {
         const toggle = el('button', { type: 'button', class: 'jpod-switch', role: 'switch', 'aria-checked': String(settings[key]), 'aria-label': label });
-        toggle.addEventListener('click', () => {
-          settings[key] = !settings[key];
-          toggle.setAttribute('aria-checked', String(settings[key]));
-          storage.set(key, settings[key] ? 'on' : 'off');
-          onchange?.();
-          applySettings();
-        });
+        toggle.dataset.setting = key;
+        toggle.addEventListener('click', () => toggleSetting(key));
         return el('div', { class: 'jpod-row' }, el('span', { text: label }), toggle);
       }
       function main() {
         const brightness = el('input', { type: 'range', min: '0.25', max: '1', step: '0.01', 'aria-label': 'Brightness' });
         brightness.value = String(settings.brightness);
-        brightness.addEventListener('input', () => {
-          settings.brightness = Number(brightness.value);
-          storage.set('brightness', brightness.value);
-          applySettings();
-        });
-        const wifiRow = switchRow('Bluetooth', 'wifi');
+        brightness.addEventListener('input', changeBrightness);
         wrap.replaceChildren(nav('Settings'), el('div', { class: 'jpod-view-scroll' },
           el('div', { class: 'jpod-group' },
-            switchRow('Airplane Mode', 'airplane', () => {
-              if (settings.airplane && settings.wifi) { settings.wifi = false; storage.set('wifi', 'off'); wifiRow.querySelector('.jpod-switch').setAttribute('aria-checked', 'false'); }
-            }),
-            wifiRow,
+            switchRow('Airplane Mode', 'airplane'),
+            switchRow('Wi-Fi', 'wifi'),
+            switchRow('Bluetooth', 'bluetooth'),
+            switchRow('Lock Sounds', 'sounds'),
             el('button', { type: 'button', class: 'jpod-row', onclick: () => openApp('winterboard') }, 'WinterBoard', el('small', { text: settings.theme === 'theme' ? 'Theme on' : 'Off' }))),
           el('div', { class: 'jpod-group' },
             el('div', { class: 'jpod-row' }, el('span', { text: '☀︎' }), brightness, el('span', { text: '☀' })),

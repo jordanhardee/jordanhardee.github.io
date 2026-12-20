@@ -1,4 +1,4 @@
-// Hardee Media Player: an original XP-era style player. Visualizations are drawn
+// Windows Media Player for XP, browser recreation. Visualizations are drawn
 // from a Web Audio analyser. "Aquarium Groove" is an original tune synthesized
 // in the browser, so there is always something the pictures can react to.
 (function () {
@@ -20,7 +20,7 @@
   const volume = $('media-volume');
 
   const TRACKS = [
-    { title: 'Aquarium Groove', artist: 'Hardee Media Player (synthesized live)', synth: true, length: 96 },
+    { title: 'Aquarium Groove', artist: 'Live synthesizer', synth: true, length: 96 },
     { title: 'File Select', artist: 'Super Mario 64', src: 'https://archive.org/download/super-mario-64-soundtrack/Super%20Mario%2064%20%28Soundtrack%29/1-18%20File%20Select.mp3' },
     { title: 'Voodoo People', artist: 'The Prodigy', src: 'https://archive.org/download/prodigydisco_202004/The%20Prodigy/The%20Prodigy/1994%20-%20The%20Prodigy%20-%20Voodoo%20People/01.%20The%20Prodigy%20-%20Voodoo%20People.mp3' },
     { title: 'Holy Moly', artist: 'Floppa Friday', src: 'assets/floppa-friday/holy-moly.mp3' },
@@ -43,11 +43,10 @@
   let t0 = performance.now();
 
   // ---------- Playlist ----------
-  TRACKS.forEach((track, i) => {
+  function addRow(track, i) {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = '';
     const name = document.createElement('span');
     name.textContent = track.title;
     const by = document.createElement('small');
@@ -56,6 +55,50 @@
     b.addEventListener('click', () => { load(i); play(); });
     li.append(b);
     tracksEl.append(li);
+  }
+  TRACKS.forEach(addRow);
+
+  const menu = root.querySelector('.media-menu');
+  document.addEventListener('click', event => {
+    const command = event.target.closest('[data-command]');
+    menu.querySelectorAll('details[open]').forEach(item => {
+      if (!item.contains(event.target) || command) item.open = false;
+    });
+    if (!command || !menu.contains(command)) return;
+    const id = command.dataset.command;
+    if (id === 'close') root.closest('.media-panel').querySelector('.xp-close').click();
+    else if (id === 'media-about') $(id).showModal();
+    else $(id).click();
+  });
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape') menu.querySelectorAll('details').forEach(item => { item.open = false; });
+  });
+  $('media-file').addEventListener('change', event => {
+    const first = TRACKS.length;
+    for (const file of event.target.files) {
+      const track = { title: file.name, artist: 'Local file', src: URL.createObjectURL(file) };
+      addRow(track, TRACKS.push(track) - 1);
+    }
+    event.target.value = '';
+    if (TRACKS.length > first) { load(first); play(); }
+  });
+  for (const id of ['media-playing', 'media-library']) {
+    $(id).addEventListener('click', () => {
+      const library = id === 'media-library';
+      root.classList.toggle('is-library', library);
+      $('media-playing').setAttribute('aria-pressed', String(!library));
+      $('media-library').setAttribute('aria-pressed', String(library));
+      root.querySelector('.media-playlist-head').textContent = library ? 'Media Library — All Music' : 'Now Playing';
+      if (!library) startLoop();
+    });
+  }
+  let previousVolume = 80;
+  $('media-mute').addEventListener('click', () => {
+    if (+volume.value) {
+      previousVolume = volume.value;
+      volume.value = 0;
+    } else volume.value = previousVolume;
+    volume.dispatchEvent(new Event('input'));
   });
 
   function ensureAudio() {
@@ -92,6 +135,7 @@
     highlight();
     seek.value = '0';
     const track = TRACKS[current];
+    $('media-status').textContent = 'Ready';
     if (!track.synth) {
       if (mediaEl) { mediaEl.removeAttribute('src'); mediaEl.load(); }
       makeMedia(true);
@@ -134,6 +178,7 @@
 
   function setPlaying(on) {
     playing = on;
+    $('media-status').textContent = on ? 'Playing' : 'Paused';
     playBtn.textContent = on ? '❚❚' : '▶';
     playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
     playBtn.title = on ? 'Pause' : 'Play';
@@ -171,6 +216,7 @@
     if (synth) { synth.stop(); synth = null; }
     if (mediaEl) { mediaEl.pause(); try { mediaEl.currentTime = 0; } catch { /* not loaded */ } }
     setPlaying(false);
+    $('media-status').textContent = 'Stopped';
     seek.value = '0';
     updateTime();
   }
@@ -201,6 +247,10 @@
     else if (mediaEl && total) mediaEl.currentTime = target;
   });
   volume.addEventListener('input', () => {
+    const mute = $('media-mute');
+    mute.setAttribute('aria-pressed', String(+volume.value === 0));
+    mute.title = +volume.value ? 'Mute' : 'Unmute';
+    mute.setAttribute('aria-label', mute.title);
     if (master) master.gain.value = volume.value / 100;
     if (mediaEl && !analysedMedia) mediaEl.volume = volume.value / 100;
   });

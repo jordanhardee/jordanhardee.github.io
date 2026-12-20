@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="blue" cx="30%" cy="16%" r="90%"><stop stop-color="#aef8ff"/><stop offset=".56" stop-color="#3694ee"/><stop offset="1" stop-color="#10348c"/></radialGradient>
+<radialGradient id="gold" cx="30%" cy="16%" r="90%"><stop stop-color="#fffabe"/><stop offset=".56" stop-color="#ffc233"/><stop offset="1" stop-color="#c15c06"/></radialGradient>
+<radialGradient id="red" cx="30%" cy="16%" r="90%"><stop stop-color="#ffb496"/><stop offset=".56" stop-color="#ef4231"/><stop offset="1" stop-color="#8a0812"/></radialGradient>
+<radialGradient id="green" cx="30%" cy="16%" r="90%"><stop stop-color="#ebffa6"/><stop offset=".56" stop-color="#81c942"/><stop offset="1" stop-color="#146632"/></radialGradient>
+</defs>
+<rect x="3" y="3" width="12" height="12" rx="2" fill="url(#gold)" stroke="#354266"/>
+<rect x="18" y="3" width="12" height="12" rx="2" fill="url(#blue)" stroke="#354266"/>
+<rect x="33" y="3" width="12" height="12" rx="2" fill="url(#red)" stroke="#354266"/>
+<rect x="3" y="18" width="12" height="12" rx="2" fill="url(#green)" stroke="#354266"/>
+<rect x="18" y="18" width="12" height="12" rx="2" fill="url(#gold)" stroke="#354266"/>
+<rect x="33" y="18" width="12" height="12" rx="2" fill="url(#blue)" stroke="#354266"/>
+<rect x="3" y="33" width="12" height="12" rx="2" fill="url(#red)" stroke="#354266"/>
+<rect x="18" y="33" width="12" height="12" rx="2" fill="url(#green)" stroke="#354266"/>
+<rect x="33" y="33" width="12" height="12" rx="2" fill="url(#gold)" stroke="#354266"/>
+</svg>

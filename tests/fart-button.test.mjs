@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const script = readFileSync(new URL('../js/start-menu.js', import.meta.url), 'utf8');
 
-function makePage(withAudio) {
+function makePage(withAudio, muted = false) {
   let clicks = 0;
   let sounds = 0;
   const attributes = {};
@@ -27,7 +27,9 @@ function makePage(withAudio) {
   }
   const document = {
     currentScript: { src: 'https://example.test/js/start-menu.js' },
-    getElementById(id) { return id === 'xp-start-button' ? start : id === 'xp-start-menu' ? menu : id === 'xp-start-label' ? startLabel : null; },
+    getElementById(id) {
+      if (id === 'xp-fart-toggle') return { getAttribute: () => String(muted) };
+      return id === 'xp-start-button' ? start : id === 'xp-start-menu' ? menu : id === 'xp-start-label' ? startLabel : null; },
     addEventListener() {},
   };
   const window = {};
@@ -52,6 +54,13 @@ test('fart plays on opening but not closing the XP menu', () => {
 
 test('menu still opens if the browser has no Web Audio API', () => {
   const page = makePage(false);
+  page.open();
+  assert.equal(page.menu.hidden, false);
+  assert.equal(page.getSounds(), 0);
+});
+
+test('silencing the fart leaves Start functional', () => {
+  const page = makePage(true, true);
   page.open();
   assert.equal(page.menu.hidden, false);
   assert.equal(page.getSounds(), 0);

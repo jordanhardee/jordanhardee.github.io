@@ -1,13 +1,13 @@
-// Screensavers in the spirit of Windows 98 SE / XP: after 5 minutes with no clicks,
-// key presses, scrolling or taps, one takes over the screen. Moving the mouse does
-// not count as activity and does not dismiss it; a click or a key press does.
-// These are original takes on the classic effects (no Windows logos).
-// Add ?screensaver (or ?screensaver=plumbing|warp|lines|bounce) to preview one.
+// Browser renditions of Windows screen savers. Preview with ?screensaver=xp.
+// Mouse movement alone leaves them running.
 (function () {
   'use strict';
 
   const IDLE_MS = 5 * 60 * 1000;
-  const SAVERS = ['plumbing', 'warp', 'lines', 'bounce'];
+  const SAVERS = ['xp', 'flying', 'plumbing', 'warp', 'lines'];
+  const effect = document.getElementById('cp-effect');
+  const delay = document.getElementById('cp-delay');
+  document.addEventListener('xp:preview-saver', () => start());
   let lastActivity = Date.now();
   let overlay = null;
   let frame = 0;
@@ -28,12 +28,12 @@
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(type => window.addEventListener(type, activity, { capture: true, passive: true }));
 
   window.setInterval(() => {
-    if (!overlay && Date.now() - lastActivity >= IDLE_MS && !busy()) start();
+    if (!overlay && Date.now() - lastActivity >= (Number(delay?.value) * 60000 || IDLE_MS) && !busy()) start();
   }, 5000);
 
-  function start(name) {
-    if (overlay) return;
-    const kind = SAVERS.includes(name) ? name : SAVERS[Math.floor(Math.random() * SAVERS.length)];
+  function start(name = effect?.value) {
+    if (overlay || name === 'none') return;
+    const kind = name === 'bounce' || SAVERS.includes(name) ? name : SAVERS[Math.floor(Math.random() * SAVERS.length)];
     overlay = document.createElement('div');
     overlay.className = 'xp-screensaver';
     overlay.dataset.saver = kind;
@@ -41,6 +41,12 @@
     overlay.setAttribute('aria-label', 'Screensaver: click or press a key to return');
     const canvas = document.createElement('canvas');
     overlay.append(canvas);
+    if (kind !== 'bounce' && document.getElementById('cp-banner')?.checked) {
+      const banner = document.createElement('div');
+      banner.className = 'xp-saver-banner';
+      banner.textContent = 'JordanHardee.com';
+      overlay.append(banner);
+    }
     document.body.append(overlay);
     const ctx = canvas.getContext('2d');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -101,7 +107,71 @@
   }
 
   // ---------- The savers ----------
+  const flag = new Image();
+  flag.src = 'assets/windows-xp/flag.png';
   const savers = {
+    xp(ctx, w, h) {
+      let elapsed = 0;
+      let left = Math.random();
+      let top = Math.random();
+      return dt => {
+        elapsed += dt;
+        if (elapsed >= 7) { left = Math.random(); top = Math.random(); elapsed = 0; }
+        ctx.fillStyle = 'black';
+        ctx.fillRect(0, 0, w(), h());
+        ctx.save();
+        const scale = Math.min(1, w() / 300, h() / 170);
+        ctx.translate((w() - 285 * scale) * left, (h() - 135 * scale) * top);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = Math.min(1, elapsed * 2, (7 - elapsed) * 2);
+        if (flag.naturalWidth) ctx.drawImage(flag, 111, 0, 86, 85);
+        ctx.fillStyle = 'white';
+        ctx.font = '15px Arial';
+        ctx.fillText('Microsoft', 3, 91);
+        ctx.font = 'bold 47px Arial';
+        ctx.fillText('Windows', 0, 131);
+        ctx.font = 'bold 28px Arial';
+        ctx.fillStyle = '#fa6617';
+        ctx.fillText('xp', 205, 109);
+        ctx.restore();
+      };
+    },
+    flying(ctx, w, h) {
+      // The old Flying Windows glyph had a checkered tail and four panes.
+      const logos = ['#f33','#38f','#3f4','#ff2','#3ff','#f4f','#fff'].map(color => {
+        const tile = document.createElement('canvas');
+        tile.width = 48;
+        tile.height = 40;
+        const c = tile.getContext('2d');
+        c.fillStyle = color;
+        c.transform(1, 0, -.22, 1, 8, 0);
+        for (let x = 0; x < 8; x++) {
+          for (let y = 0; y < 7; y++) {
+            if (x >= 3 && x !== 3 && x !== 5 && x !== 7 && y !== 0 && y !== 3 && y !== 6) continue;
+            c.fillRect(x * 5, 3 + y * 4.5 + 2 * Math.sin(x * .9), Math.min(5, 2 + x), x < 3 ? 3 : 5);
+          }
+        }
+        return tile;
+      });
+      const stars = Array.from({ length: 100 }, (_, i) => ({
+        x: Math.random() - .5, y: Math.random() - .5, z: Math.random(), tile: logos[i % logos.length],
+      }));
+      return dt => {
+        ctx.fillStyle = 'black';
+        ctx.fillRect(0, 0, w(), h());
+        for (const star of stars) {
+          star.z -= dt * .23;
+          const x = w() * (.5 + star.x / star.z);
+          const y = h() * (.5 + star.y / star.z);
+          const size = 9 / star.z;
+          if (star.z < .04 || x < -size || x > w() || y < -size || y > h()) {
+            star.x = Math.random() - .5;
+            star.y = Math.random() - .5;
+            star.z = 1;
+          } else ctx.drawImage(star.tile, x, y, size, size * .83);
+        }
+      };
+    },
     // Pipes growing through a 3D grid, shaded like plumbing.
     plumbing(ctx, w, h) {
       const N = { x: 14, y: 10, z: 10 };

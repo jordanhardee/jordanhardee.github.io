@@ -1179,11 +1179,8 @@ blockquote {
 .xp-folder-contents { padding:3px 0 5px 9px; border-left:2px solid #93b3dc; background:#f0f5fc; }
 .xp-folder-contents[hidden] { display:none; }
 .xp-folder-contents .xp-menu-item { min-height:51px; padding-left:14px; }
-.xp-folder-icon { position:relative; display:block; flex:0 0 26px; width:26px; height:21px; box-sizing:border-box; border:1px solid #a57719; border-radius:2px; background:linear-gradient(#ffdc75,#e9ac2f); box-shadow:inset 0 1px #fff4c0, 1px 1px 1px #8e9cad; }
-.xp-folder-icon::before { content:""; position:absolute; top:-5px; left:1px; width:12px; height:5px; box-sizing:border-box; border:1px solid #a57719; border-bottom:0; border-radius:2px 3px 0 0; background:#ffdb79; }
 .xp-folder-caret { flex:none; margin-left:auto; color:#2b5d9d; font:bold 16px/1 Tahoma,sans-serif; transition:transform .12s ease; }
 .xp-folder-toggle[aria-expanded="true"] .xp-folder-caret { transform:rotate(90deg); }
-.xp-hack-planet-icon { background:linear-gradient(140deg,#213047,#3d7251); color:#c7f2c2; text-shadow:0 1px #14221e; }
 .xp-hack-video-overlay { position:fixed; inset:0; z-index:50000; display:grid; place-items:center; padding:0; background:#050a09; overflow:hidden; }
 .xp-hack-video-overlay[hidden] { display:none !important; }
 .xp-hack-video-overlay video { display:block; width:100%; height:100%; object-fit:contain; background:#050a09; }
@@ -1192,15 +1189,9 @@ blockquote {
 .xp-hack-video-close:focus-visible { outline:3px solid #a7edff; outline-offset:3px; }
 .xp-menu-bottom { padding: 8px 13px; text-align: right; background: linear-gradient(#3a82d9, #115ac2); color: #edf6ff; font: 10px Tahoma, sans-serif; }
 .xp-app-icon { display: grid; place-items: center; flex: none; width: 23px; height: 23px; border: 1px solid #dde9f7; border-radius: 4px; background: linear-gradient(135deg,#91c6f7,#2460b3); color: #fff; font: bold 17px Georgia,serif; text-shadow: 1px 1px #173c76; }
-.xp-chef-icon { background: linear-gradient(135deg,#244773,#62bbd5); color: #fff6a4; }
-.xp-contact-icon { background: linear-gradient(135deg,#f8efb0,#b68d48); color: #194e8b; text-shadow: none; }
-.xp-guestbook-icon { background:linear-gradient(145deg,#fffdf0,#d5e4f7); border-color:#7391b9; color:#255f9f; text-shadow:none; font:bold 17px/1 Georgia,serif; }
 /* Original Windows-era IE icon from the public-domain .ico at rw-designer.com/icon-detail/18757. */
 .xp-ie-image { flex:none; object-fit:contain; background:transparent; }
 .xp-ie-title-icon { width:17px; height:17px; }
-.xp-memorial-icon { background: linear-gradient(140deg,#1e2c5f,#667aa1); color: #f0dcaa; text-shadow: 0 0 3px #d4c189; }
-.xp-wikipedia-icon { background:linear-gradient(145deg,#f3f3f3,#b0bfd4); color:#222; text-shadow:none; font-family:Georgia,serif; font-weight:bold; }
-.xp-news-icon { background:linear-gradient(145deg,#f1f4fb,#7092c4); color:#153359; text-shadow:none; font:bold 13px Georgia,serif; }
 .xp-app-window {
   position: fixed;
   z-index: 60;
@@ -1342,14 +1333,12 @@ blockquote {
 .club-penguin-body { background:#0b4c8f; margin:4px; }
 .club-penguin-body iframe { display:block; width:100%; height:100%; border:0; background:#0b4c8f; }
 .xp-club-penguin-icon { width:20px; height:20px; object-fit:contain; }
-.xp-doom-icon { background:linear-gradient(#bd5424 10%,#721b10 70%,#390b05); color:#ffe6ae; border-color:#3b0e06; text-shadow:1px 1px #350700; font:bold 14px/1 Georgia,serif; }
 .doom-panel { width:min(925px,calc(100vw - 30px)); height:min(720px,calc(100dvh - 65px)); }
 .doom-body { background:#000; margin:4px; border-color:#352b23; }
 .doom-body iframe { display:block; width:100%; height:100%; border:0; background:#000; }
 .xp-menu-image-icon { width:23px; height:23px; object-fit:contain; flex:none; }
 .xp-task-image-icon { width:16px; height:16px; object-fit:contain; flex:none; }
 .stellarium-panel { width:min(1050px,calc(100vw - 30px)); height:min(740px,calc(100dvh - 65px)); }
-.xp-stellarium-icon { background:linear-gradient(145deg,#07142e,#3565ad); color:#f9e7a1; text-shadow:none; }
 .stellarium-body { background:#020918; }
 .stellarium-body iframe { display:block; width:100%; height:100%; border:0; background:#020918; }
 .stellarium-loading { position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; background:#08112a; color:#f0f5ff; font:12px Tahoma,sans-serif; }
@@ -1449,22 +1438,6 @@ blockquote {
 .memorial-links { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 7px; font: bold calc(11px * var(--xp-text-scale, 1))/1.4 Tahoma,sans-serif; }
 .memorial-farewell { margin: 22px 0 0; padding: 18px 0 6px; border-top:1px solid #d6d0c4; color:#324364; font-style: italic; text-align:center; }
 @media (max-width: 560px) { .memorial-photos { grid-template-columns: repeat(2,minmax(0,1fr)); } .memorial-photos figure:last-child { grid-column:1/-1; width: min(65%,250px); justify-self:center; } }
-.xp-start-mark {
-  display: grid;
-  grid-template-columns: repeat(3, 5px);
-  grid-template-rows: repeat(3, 5px);
-  gap: 2px;
-  flex: none;
-  transform: rotate(-8deg);
-  filter: drop-shadow(1px 1px 0 #1b5f30);
-}
-.xp-start-mark i { display: block; width: 5px; height: 5px; background: #fff8bd; border: 1px solid rgba(255,255,255,.6); box-sizing: border-box; }
-/* The classic five-cell Conway glider: .#. / ..# / ### */
-.xp-start-mark i:nth-child(1) { grid-area: 1 / 2; }
-.xp-start-mark i:nth-child(2) { grid-area: 2 / 3; }
-.xp-start-mark i:nth-child(3) { grid-area: 3 / 1; }
-.xp-start-mark i:nth-child(4) { grid-area: 3 / 2; }
-.xp-start-mark i:nth-child(5) { grid-area: 3 / 3; }
 .xp-task-list { display: flex; flex: 1; gap: 4px; min-width: 0; padding: 5px 0; }
 .xp-task-button {
   display: flex;
@@ -1488,12 +1461,8 @@ blockquote {
 .xp-task-button:focus-visible { outline: 2px solid #ffed94; outline-offset: -3px; }
 .xp-task-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .xp-task-icon { display: grid; place-items: center; flex: none; width: 15px; height: 15px; border: 1px solid #eee; border-radius: 2px; font: bold 11px Arial, sans-serif; }
-.xp-hn-icon { background: #ff6600; }
-.xp-threat-icon { background: linear-gradient(135deg, #7dff9a, #1c6da8); }
 .xp-fish-icon { position: relative; background: linear-gradient(135deg, #9ceeff, #0e66b0); }
 .xp-fish-icon::after { content: ''; width: 8px; height: 5px; border-radius: 50%; background: #ffbe59; }
-.xp-apod-icon { background: linear-gradient(135deg, #11224e, #4687dc); color: #ffe6a1; }
-.xp-office-icon { background: linear-gradient(135deg, #e9e2b4, #99884d); color: #253b74; }
 .xp-tray { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 82px; padding: 0 10px; border-left: 1px solid #80d5f7; background: linear-gradient(#54c4f2, #168dd6 25%, #096fbe); box-shadow: inset 1px 0 rgba(255,255,255,.48); white-space: nowrap; }
 .xp-tray-led { width: 7px; height: 7px; border-radius: 50%; background: #86f8a3; box-shadow: 0 0 4px #e6ffb9; }
 .module-minimized, .module-closed, .module-task-hidden { display: none !important; }
@@ -1548,8 +1517,6 @@ blockquote {
 
 @media (max-width: 480px) {
   .xp-start { width: 75px; font-size: 14px; }
-  .xp-start-mark { grid-template-columns: repeat(3, 4px); grid-template-rows: repeat(3, 4px); gap: 2px; }
-  .xp-start-mark i { width: 4px; height: 4px; }
   .xp-task-button { flex: 1 1 0; justify-content: center; padding: 0 2px; }
   .xp-task-label { display: none; }
   .xp-tray { min-width: 58px; padding: 0 5px; font-size: 10px; }
@@ -1720,8 +1687,6 @@ body.module-overlay-open { overflow: hidden; }
 .contact-panel .contact-image-wrap { zoom: var(--xp-text-scale, 1); }
 
 /* Original, XP-inspired card games. No Microsoft game graphics or assets. */
-.xp-blackjack-icon { background:linear-gradient(145deg,#f2f2f2,#739777); color:#1f3f31; text-shadow:none; }
-.xp-solitaire-icon { background:linear-gradient(145deg,#fff0f0,#ba4555); color:#8c102d; text-shadow:none; }
 .blackjack-panel { width:min(760px,calc(100vw - 30px)); height:min(570px,calc(100dvh - 65px)); }
 .solitaire-panel { width:min(1030px,calc(100vw - 30px)); height:min(710px,calc(100dvh - 65px)); }
 .xp-app-window .blackjack-body { overflow:auto; background:radial-gradient(ellipse at 50% 20%,#228359,#075331 75%,#043d26); color:#f6fff9; padding:18px; }
@@ -1777,9 +1742,6 @@ button.playing-card { padding:0; cursor:pointer; }
 
 /* Local XP desktop tools: chess, a broad unit converter, and an original
    scientific/graphing calculator (no TI code, ROM, or proprietary artwork). */
-.xp-chess-icon { background:linear-gradient(135deg,#eee2be,#679f7b); color:#214633; text-shadow:none; }
-.xp-converter-icon { background:linear-gradient(135deg,#dcf7ff,#51a4b8); color:#085b76; text-shadow:none; }
-.xp-graphcalc-icon { background:linear-gradient(135deg,#f8ecb4,#ed9c5a); color:#88460c; text-shadow:none; }
 .chess-panel { width:min(800px,calc(100vw - 30px)); height:min(690px,calc(100dvh - 65px)); }
 .converter-panel { width:min(680px,calc(100vw - 30px)); height:min(440px,calc(100dvh - 65px)); }
 .graphcalc-panel { width:min(720px,calc(100vw - 30px)); height:min(770px,calc(100dvh - 65px)); }
@@ -1835,10 +1797,6 @@ button.playing-card { padding:0; cursor:pointer; }
 .xp-external-link { text-decoration:none; }
 .xp-menu-unavailable { cursor:default; opacity:.58; }
 .xp-menu-unavailable:hover { color:inherit; background:transparent; }
-.xp-fractal-icon { background:linear-gradient(145deg,#4d93ae,#addcc0); color:#153b5f; text-shadow:none; }
-.xp-about-icon { background:linear-gradient(145deg,#e0f0ff,#91b8e9); color:#234d83; text-shadow:none; }
-.xp-github-icon { background:linear-gradient(145deg,#4f5661,#111827); color:#fff; text-shadow:none; }
-.xp-iconwall-icon { background:linear-gradient(145deg,#f8dd88,#c5a655); color:#805118; text-shadow:none; }
 .about-panel { width:min(590px,calc(100vw - 30px)); height:min(550px,calc(100dvh - 65px)); }
 .xp-app-window .about-body { overflow:auto; padding:clamp(16px,3vw,28px); background:#f8f8fc; color:#1d2940; }
 .about-floppa { display:block; width:clamp(120px,30%,185px); height:auto; aspect-ratio:1; object-fit:cover; border:4px solid white; border-radius:8px; box-shadow:1px 2px 10px #0005; margin:0 auto 15px; }
@@ -1874,7 +1832,6 @@ button.playing-card { padding:0; cursor:pointer; }
 
 
 
-.xp-credits-icon { background:linear-gradient(145deg,#eaf5e8,#63a079); color:#1b5438; text-shadow:none; font:bold 17px Georgia,serif; }
 .credits-panel { width:min(540px,calc(100vw - 30px)); height:min(420px,calc(100dvh - 65px)); }
 .xp-app-window .credits-body { overflow:auto; padding:clamp(15px,3vw,25px); background:#fff; color:#1b2b43; color-scheme:light; font:calc(13px * var(--xp-text-scale,1))/1.5 Tahoma,Arial,sans-serif; }
 .credits-body h3 { color:#204d83; margin:0 0 14px; font:bold calc(21px * var(--xp-text-scale,1))/1.2 Tahoma,Arial,sans-serif; }
@@ -1889,8 +1846,6 @@ button.playing-card { padding:0; cursor:pointer; }
 
 /* RELEASE THE CATS: local animations load only on release. The floating cats
    remain click-through, including over XP video and taskbar controls. */
-.xp-cats-icon { background:linear-gradient(145deg,#ffead0,#dfa97f); color:#523c42; text-shadow:none; font:17px/1 system-ui,sans-serif; }
-.xp-zoom-icon { background:linear-gradient(145deg,#83b7ff,#275cbb); color:#fff; text-shadow:none; font:bold 14px/1 Tahoma,sans-serif; }
 .zoom-panel { width:min(480px,calc(100vw - 22px)); height:min(520px,calc(100dvh - 65px)); }
 .xp-app-window .zoom-body { display:flex; align-items:center; justify-content:center; overflow:hidden; background:#101014; }
 .zoom-body img { display:block; width:100%; height:100%; object-fit:contain; }
@@ -2175,8 +2130,6 @@ body.nostalgia-mode .desktop-site-title {
 
 /* A real stateful XP-style toggle in Start. */
 .xp-nostalgia-toggle { min-height: 62px; margin-bottom: 5px; border-bottom: 1px solid #c9d9ed; }
-.xp-nostalgia-icon { background: linear-gradient(135deg, #7950ca, #004e9b); color: #fdf49a; }
-.xp-floppa-icon { background: linear-gradient(135deg, #f6b341, #914018); color: #fff; text-shadow: none; font-size: 15px; }
 .xp-nostalgia-track {
   box-sizing: border-box;
   flex: 0 0 44px;
@@ -2606,7 +2559,6 @@ body.solitaire-drag-active { cursor:grabbing !important; user-select:none; }
 }
 
 /* Brainrot Bonanza — an original, entirely imaginary five-reel casino machine. */
-.xp-slots-icon { background:linear-gradient(155deg,#fffa63,#f6327f 52%,#770cc6); color:#fffbd8; text-shadow:0 1px #80133d,0 0 5px #fff; font-weight:900; }
 .slots-panel { width:min(900px,calc(100vw - 30px)); height:min(800px,calc(100dvh - 65px)); }
 .xp-app-window .slots-body {
   position:relative; overflow:auto; padding:clamp(9px,2.2vw,20px);
@@ -3174,7 +3126,6 @@ html.libreboot-booting body { overflow:hidden; visibility:hidden; }
    flyout, and Log Off / Turn Off Computer. Desktop sizes only; phones
    keep the full-screen version above.
    =================================================================== */
-.xp-media-icon { background: linear-gradient(135deg, #7fc6ff, #1758c8); color: #fff; font-size: 13px; }
 @media (min-width: 651px) {
   .xp-start-menu {
     width: 400px;
@@ -3314,8 +3265,6 @@ html.libreboot-booting body { overflow:hidden; visibility:hidden; }
   #xp-program-list .xp-folder-contents .xp-menu-item { min-height: 24px; padding-left: 6px; }
 }
 @media (min-width: 651px) {
-  #xp-program-list .xp-folder-icon { flex-basis: 18px; width: 18px; height: 14px; margin-top: 3px; }
-  #xp-program-list .xp-folder-icon::before { top: -4px; width: 8px; height: 4px; }
 }
 
 /* ---------- A desktop shortcut for every app (always visible) ---------- */
@@ -3392,19 +3341,37 @@ body.nostalgia-mode .desktop-app-icons [data-app="space-cadet-pinball"] { displa
 
 .club-penguin-shortcut img { width: 51px; height: 40px; object-fit: contain; }
 
-/* ---------- Hardee Media Player (original XP-era style skin) ---------- */
+/* ---------- Windows Media Player 8 ---------- */
 .xp-app-window .media-body {
   display: flex;
   flex-direction: column;
   min-height: 0;
   padding: 0;
   overflow: hidden;
-  background: linear-gradient(#1d2f5e, #0d1836);
+  background: linear-gradient(110deg,#eff4ff,#95a9ce);
+  container-type: inline-size;
+  margin:0;
   color: #dfe9ff;
   font: 11px var(--xp-ui-font);
 }
-.media-main { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 200px; min-height: 0; }
-.media-stage { position: relative; min-width: 0; min-height: 0; margin: 6px 0 6px 6px; border: 1px solid #5c7fc8; border-radius: 6px 6px 0 0; overflow: hidden; background: #000; box-shadow: inset 0 0 0 1px #000; }
+.media-menu { display:flex; background:#ece9d8; color:black; z-index:3; }
+.media-menu details { position:relative; }
+.media-menu summary { list-style:none; padding:4px 8px; cursor:default; }
+.media-menu summary::-webkit-details-marker { display:none; }
+.media-menu details div { position:absolute; min-width:145px; padding:2px; border:1px solid #777; background:white; box-shadow:2px 2px 3px #0006; }
+.media-menu details:last-child div { right:0; }
+.media-menu button { width:100%; border:0; padding:4px 9px; text-align:left; font:inherit; background:none; color:black; }
+.media-menu summary:hover, .media-menu details[open] summary, .media-menu button:hover { background:#316ac5; color:white; }
+.media-main { flex:1 1 auto; display:grid; grid-template-columns:116px minmax(0,1fr) 26%; min-height:0; padding:5px; gap:4px; background:linear-gradient(#879dc5,#e1eafb 12%,#99add0); }
+.media-features { display:flex; flex-direction:column; overflow:auto; padding:7px 3px; border-radius:14px 0 0 4px; background:linear-gradient(100deg,#5672a4,#203964 70%,#132952); box-shadow:inset 1px 2px 4px #172c50; }
+.media-features button { padding:8px 2px; border:1px solid #122a59; border-radius:7px 0 0 7px; margin:1px 0; color:white; background:linear-gradient(#809bd1,#465f96 48%,#334c7e 50%,#506ba0); box-shadow:inset 1px 1px #c9daff; font:bold 11px var(--xp-ui-font); text-shadow:1px 1px #172c50; cursor:pointer; }
+.media-features button:disabled { opacity:.65; cursor:default; }
+.media-features button[aria-pressed=true], .media-features button:enabled:hover { color:#14295d; text-shadow:0 1px white; background:linear-gradient(#fff,#c7dafb 60%,#a3bde6); box-shadow:inset 4px 0 #ffac26; }
+.media-stage { position:relative; min-width:0; min-height:0; border:2px inset #97a8c4; overflow:hidden; background:black; }
+.is-library .media-stage { display:none; }
+.is-library .media-playlist { grid-column:2/-1; }
+.is-library .media-tracks button { grid-template-columns:22px 1fr 1fr; }
+.is-library .media-tracks button::before { grid-row:auto; }
 .media-canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
 .media-now { position: absolute; left: 10px; top: 8px; display: flex; flex-direction: column; text-shadow: 0 1px 2px #000; pointer-events: none; }
 .media-now strong { font: 15px/1.2 var(--xp-franklin); color: #fff; }
@@ -3412,8 +3379,8 @@ body.nostalgia-mode .desktop-app-icons [data-app="space-cadet-pinball"] { displa
 .media-viz-name { position: absolute; right: 10px; bottom: 8px; padding: 2px 7px; border-radius: 9px; background: #0009; color: #cfe0ff; pointer-events: none; }
 .media-viz-name.is-flash { animation: media-flash 1.2s ease; }
 @keyframes media-flash { from { background: #3a78ffcc; color: #fff; } }
-.media-playlist { display: flex; flex-direction: column; min-height: 0; margin: 6px; border: 1px solid #5c7fc8; border-radius: 6px 6px 0 0; background: linear-gradient(#e9f0fb, #cbd9f1); color: #0c2154; overflow: hidden; }
-.media-playlist-head { padding: 5px 8px; background: linear-gradient(#5d8be0, #2f5fc0); color: #fff; font-weight: bold; text-shadow: 0 1px #10307a; }
+.media-playlist { display: flex; flex-direction: column; min-height: 0; margin:0; border:2px inset #97a8c4; background:#fff; color: #0c2154; overflow: hidden; }
+.media-playlist-head { padding: 5px 8px; background: linear-gradient(#758fbf,#354e83); color: #fff; font-weight: bold; text-shadow: 0 1px #10307a; }
 .media-tracks { flex: 1; margin: 0; padding: 4px 0; overflow-y: auto; list-style: none; counter-reset: track; }
 .media-tracks li { counter-increment: track; }
 .media-tracks button { display: grid; grid-template-columns: 18px 1fr; column-gap: 4px; width: 100%; padding: 4px 6px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -3423,23 +3390,29 @@ body.nostalgia-mode .desktop-app-icons [data-app="space-cadet-pinball"] { displa
 .media-tracks button:hover { background: #ffffff8c; }
 .media-tracks li.is-current button { background: #316ac5; color: #fff; }
 .media-tracks li.is-current button::before, .media-tracks li.is-current button small { color: #dce8ff; }
-.media-controls { flex: none; padding: 6px 10px 8px; border-top: 1px solid #6d8fd8; background: linear-gradient(#5b7fcd, #2f4f9c 45%, #223d80 46%, #2d4c96); box-shadow: inset 0 1px #9db8f0; }
-.media-seek { width: 100%; margin: 0 0 6px; accent-color: #8fd3ff; }
-.media-buttons { display: flex; align-items: center; gap: 6px; }
-.media-btn { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid #0d214f; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #f6f9ff, #b9c9e8 60%, #8ea6d4); color: #1c346d; font: 12px/1 var(--xp-ui-font); box-shadow: 0 1px 2px #0007, inset 0 1px #fff; cursor: pointer; }
-.media-btn:hover { filter: brightness(1.08); }
-.media-play { width: 40px; height: 40px; font-size: 15px; background: radial-gradient(circle at 50% 30%, #c8ffd0, #4fd16a 55%, #1f8f36); color: #06350f; }
-.media-body.is-playing .media-play { background: radial-gradient(circle at 50% 30%, #fff5c8, #ffc84f 55%, #d18a13); color: #4a2b00; }
-.media-time { min-width: 86px; margin-left: 4px; padding: 3px 6px; border-radius: 3px; background: #071130; color: #8fffa6; font: 11px/1 'Courier New', monospace; text-align: center; box-shadow: inset 0 1px 2px #000; }
-.media-viz-button { margin-left: auto; padding: 4px 9px; border: 1px solid #0d214f; border-radius: 10px; background: linear-gradient(#f4f7ff, #b7c7e6); color: #0c2154; font: bold 11px var(--xp-ui-font); cursor: pointer; }
-.media-volume { display: flex; align-items: center; gap: 3px; color: #fff; }
-.media-volume input { width: 80px; accent-color: #8fd3ff; }
-@media (max-width: 760px) {
-  .media-main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
-  .media-playlist { max-height: 110px; margin-top: 0; }
-  .media-stage { margin: 6px 6px 6px; }
-  .media-volume input { width: 56px; }
-  .media-viz-button { padding: 4px 6px; }
+.media-controls { flex:none; padding:4px 12px 7px; background:linear-gradient(#7288b1,#d7e1f4 12%,#fafcff 35%,#c4d2eb 66%,#8ca2ca); box-shadow:inset 0 1px white; }
+.media-seek { width:100%; margin:0; }
+.media-controls input { accent-color:#375896; height:14px; cursor:pointer; }
+.media-buttons, .media-volume { display:flex; align-items:center; gap:4px; }
+.media-buttons button { display:grid; place-items:center; padding:0; border:1px solid #425d91; border-radius:50%; width:28px; height:28px; color:#19366a; background:radial-gradient(circle at 40% 15%,white,#dce8fc 45%,#94aeda 70%,#edf6ff); box-shadow:0 1px 2px #182d58,inset 1px 1px white; font:12px Arial,sans-serif; cursor:pointer; }
+.media-buttons .media-play { order:-1; width:40px; height:40px; font-size:17px; color:white; background:radial-gradient(circle at 40% 15%,#cbf8ff,#4588dc 40%,#123d97 70%,#749de0); }
+#media-stop { order:-1; }
+.media-buttons button:hover { filter:brightness(1.12); }
+.media-buttons button:active { box-shadow:inset 1px 2px 4px #18335f; }
+.media-time { padding:5px 8px; border:2px inset #acbee0; border-radius:5px; background:#122854; color:#bcf4ff; font:12px monospace; }
+.media-buttons .media-viz-button { margin-left:auto; padding:0 9px; width:auto; height:22px; border-radius:11px; font:11px var(--xp-ui-font); }
+.media-volume input { width:80px; }
+#media-mute[aria-pressed=true] { color:#c92000; }
+@container (max-width:580px) {
+  .media-main { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr) minmax(65px,26%); }
+  .media-features { flex-direction:row; padding:0; }
+  .media-features button { flex:1; padding:4px; }
+  .media-features button:disabled, .media-buttons .media-viz-button { display:none; }
+  .is-library .media-playlist { grid-column:1; grid-row:2/-1; }
+  .media-controls { padding:4px; }
+  .media-buttons { flex-wrap:wrap; justify-content:center; }
+  .media-volume input { width:55px; }
+  .media-time { padding:4px; font-size:10px; }
 }
 
 /* ---------- Screensavers ---------- */
@@ -3447,3 +3420,59 @@ body.nostalgia-mode .desktop-app-icons [data-app="space-cadet-pinball"] { displa
 .xp-screensaver canvas { display: block; width: 100%; height: 100%; }
 .xp-screensaver.is-leaving { opacity: 0; transition: opacity .25s ease; }
 @keyframes xp-saver-in { from { opacity: 0; } }
+
+/* Transparent XP artwork follows the sizing of its host menu or taskbar. */
+img.xp-art, .xp-app-shortcut img.xp-art {
+  display:block;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  object-fit:contain;
+  filter:drop-shadow(1px 1px 1px #00103766);
+}
+
+.xp-folder-icon { flex:none; width:24px; height:24px; background:center/contain no-repeat url('../assets/windows-xp/folder.ico'); }
+.xp-folder-toggle[aria-expanded=true] .xp-folder-icon { background-image:url('../assets/windows-xp/open.ico'); }
+.hide-shortcuts .desktop-app-icons { display:none; }
+.xp-app-window .cp-body { margin:0; display:flex; flex-direction:column; overflow:hidden; font:12px var(--xp-ui-font); color:black; background:#ece9d8; container-type:inline-size; }
+.cp-body [hidden] { display:none !important; }
+.cp-body :is(button,select) { color:black; cursor:pointer; font:inherit; }
+.cp-toolbar { display:flex; align-items:center; gap:8px; border-block:2px outset white; padding:4px; }
+.cp-toolbar button { background:none; border:0; }
+.cp-toolbar button:disabled { opacity:.5; }
+.cp-toolbar b { display:inline-block; background:radial-gradient(at 30% 15%,#c2ef96,#429724 60%,#27501a); color:white; border-radius:50%; font: bold 20px/24px Arial; width:24px; }
+.cp-toolbar span { justify-content:flex-start; flex:1; display:flex; align-items:center; gap:5px; padding:2px; border:1px solid #7f9db9; background:white; }
+.cp-toolbar img { margin:0; width:16px; height:16px; }
+.cp-content { flex:1; min-height:0; display:grid; grid-template-columns:180px 1fr; }
+.cp-content aside { background:linear-gradient(#799af1,#6074d5); padding:13px; overflow:auto; }
+.cp-content h3 { margin:0; padding:7px 10px; color:#2154a6; background:linear-gradient(90deg,white,#c7d4fa); border-radius:5px 5px 0 0; font:bold 12px var(--xp-ui-font); }
+.cp-content aside button { width:100%; text-align:left; padding:12px; border:1px solid white; background:#d6dff7; color:#2154a6; margin-bottom:16px; }
+.cp-main { padding:22px; background:radial-gradient(ellipse at 10% 0,#94b9fa,#6285e3 75%); overflow:auto; }
+#cp-title { font: bold 23px var(--xp-title-font); margin:0 0 18px; color:white; text-shadow:1px 2px #4169bc; }
+#cp-categories { display:grid; grid-template-columns:repeat(auto-fit,minmax(174px,1fr)); gap:12px; }
+#cp-categories button { border:0; background:none; display:flex; align-items:center; text-align:left; gap:10px; color:white; font:bold 13px var(--xp-ui-font); text-shadow:1px 1px #274893; }
+#cp-categories img { margin:0; width:48px; height:48px; }
+.cp-content aside button:hover, #cp-categories button:hover { text-decoration:underline; }
+.classic .cp-main { background:white; }
+.classic #cp-categories { grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); }
+.classic #cp-categories button { flex-direction:column; color:black; text-align:center; font:12px var(--xp-ui-font); text-shadow:none; }
+.classic #cp-title { color:#16449a; text-shadow:none; }
+.cp-body fieldset { color:black; padding:16px; background:#ece9d8; border:2px outset white; min-width:0; margin:0; }
+.cp-body legend { color:#174899; background:#ece9d8; padding:4px 8px; }
+.cp-body fieldset label { display:block; margin:8px 0 14px; }
+.cp-body fieldset button { border:1px solid #003c74; background:linear-gradient(white,#e1dfd4); border-radius:3px; padding:4px 15px; }
+.cp-body button:disabled { opacity:.55; cursor:default; }
+@container (max-width:520px) {
+  .cp-content { grid-template-columns:1fr; grid-template-rows:auto 1fr; }
+  .cp-content aside { display:flex; padding:3px; }
+  .cp-content aside button { padding:6px; margin:0; }
+  .cp-content h3,.cp-toolbar label { display:none; }
+  .cp-main { padding:15px; }
+}
+.xp-saver-banner { position:absolute; left:50%; top:45%; font: bold min(8vw,9vh) var(--xp-title-font); color:#fff; text-shadow:0 2px #93beff,0 4px #375ec1,0 6px #143081,0 8px 10px #000; transform:translateX(-50%); animation:xp-banner 12s linear infinite; }
+@keyframes xp-banner {
+  from { transform:translateX(-50%) perspective(1200px) rotateY(0deg); }
+  to { transform:translateX(-50%) perspective(1200px) rotateY(360deg); }
+}
+@media (prefers-reduced-motion:reduce) { .xp-saver-banner { animation:none; } }
