@@ -144,7 +144,7 @@ function runLauncher(search = '?embedded=1') {
   };
   context.window = context;
   vm.runInNewContext(script, context);
-  return { Module: context.Module, elements, listeners, parent, body: context.document.body };
+  return { Module: context.Module, elements, listeners, parent, body: context.document.body, window: context };
 }
 
 test('the launcher finds the pinned build, reports loading, and reveals the table', () => {
@@ -192,4 +192,18 @@ test('the launcher stops cleanly on errors and follows the Kali audio focus', as
   Module.setStatus(''); // A crashed game never reveals a frozen table.
   assert.equal(elements.status.hidden, false);
   assert.equal(elements.canvas.classList.contains('ready'), false);
+});
+
+test('the game\'s start-up error boxes appear on the table, not as a site-wide alert', () => {
+  const noGraphics = runLauncher();
+  noGraphics.window.alert('Could not create renderer\n\nCouldn\'t find matching render driver');
+  assert.equal(noGraphics.elements['status-text'].textContent,
+    '3D Pinball could not start (Could not create renderer: Couldn\'t find matching render driver). It needs a browser with WebGL graphics turned on.');
+  assert.equal(noGraphics.elements.status.hidden, false);
+  const noData = runLauncher();
+  noData.window.alert('Could not load game data');
+  assert.match(noData.elements['status-text'].textContent, /\(Could not load game data\)\. Close and reopen it to try again\.$/);
+  noData.Module.setStatus(''); // The message stays; the table stays hidden.
+  assert.equal(noData.elements.status.hidden, false);
+  assert.equal(noData.elements.canvas.classList.contains('ready'), false);
 });

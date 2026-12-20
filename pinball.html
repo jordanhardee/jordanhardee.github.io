@@ -76,6 +76,18 @@
   // If Pinball starts its audio after the Kali track began, suspend it too.
   setInterval(function () { if (kaliMuted) syncAudioFocus(); }, 500);
 
+  // The game reports start-up failures (such as "Could not create renderer" when
+  // WebGL is unavailable) through SDL message boxes, which Emscripten shows with
+  // alert(). Show them on the table instead of a modal over the whole site.
+  window.alert = function (message) {
+    var text = String(message || 'unknown error').trim().replace(/\s*\n+\s*/g, ': ');
+    console.warn(text);
+    var graphics = /renderer|window|EGL|GLES|context/i.test(text);
+    stop('3D Pinball could not start (' + text + ').' + (graphics
+      ? ' It needs a browser with WebGL graphics turned on.'
+      : ' Close and reopen it to try again.'));
+  };
+
   canvas.addEventListener('contextmenu', function (event) { event.preventDefault(); });
   canvas.addEventListener('webglcontextlost', function (event) {
     event.preventDefault();
