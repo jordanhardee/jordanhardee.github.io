@@ -170,3 +170,15 @@ test('the splash art is Trisquel\'s and Plymouth\'s, credited', () => {
   assert.match(load('assets/trisquel/SOURCES.md'), /package-helpers/);
   assert.match(load('assets/trisquel/COPYING'), /Version 3, 29 June 2007/);
 });
+
+test('the USB search finds a TempleOS drive that boots TempleOS Tribute until a refresh', () => {
+  assert.ok(boot.includes("{ title: 'Search ISOLINUX menu (USB)  [u]', key: 'u', action: 'usb' },"));
+  assert.match(boot, /const USB_MENU = \[\{ title: 'USB drive \(usb0\): TempleOS', action: 'templeos' \}\];/);
+  assert.match(boot, /grub\.print\('Boot TempleOS from \(usb0\)\? \[y\/n\] '\);/);
+  assert.match(boot, /const TEMPLEOS = 'assets\/templeos\/index\.html';/);
+  assert.match(boot, /window\.localStorage\.setItem\(SEEN_KEY, '1'\)[^\n]*\n[^\n]*removeEventListener\('keydown', onKey, true\)/);
+  assert.match(css, /\.templeos-screen \{ position:absolute;[^}]*width:960px; height:780px;/);
+  assert.match(load('assets/templeos/LICENSE'), /MIT License[\s\S]*Alberto del Real/);
+  assert.match(load('assets/templeos/index.html'), /<link rel="stylesheet" href="css\/styles\.css" \/>/);
+  assert.match(site, /<h3>TempleOS USB drive<\/h3>/);
+});

@@ -48,6 +48,10 @@
   const GRUB_WHITE = '#fefefe'; // grub_video_fbstd_colors[15]
   const VGA_GRAY = '#aaaaaa'; // Linux vt default palette, colour 7
   const TRISQUEL = 'assets/trisquel/';
+  // The USB search finds a TempleOS stick. Booting it shows TempleOS Tribute
+  // (assets/templeos/, MIT, by Alberto del Real) full screen until a refresh.
+  const TEMPLEOS = 'assets/templeos/index.html';
+  const USB_MENU = [{ title: 'USB drive (usb0): TempleOS', action: 'templeos' }];
   const OS = 'Trisquel GNU/Linux';
   const KERNEL = '3.13.0-95-lowlatency';
   const LUKS_UUID = '5b1e9d42-7c3a-4f6e-9a2d-c08e71f4b3a6';
@@ -57,7 +61,7 @@
   const LIBREBOOT_MENU = [
     { title: 'Load Operating System (incl. fully encrypted disks)  [o]', key: 'o', action: 'boot' },
     { title: 'Search ISOLINUX menu (AHCI)  [a]', key: 'a', action: 'search' },
-    { title: 'Search ISOLINUX menu (USB)  [u]', key: 'u', action: 'search' },
+    { title: 'Search ISOLINUX menu (USB)  [u]', key: 'u', action: 'usb' },
     { title: 'Search ISOLINUX menu (CD/DVD)  [d]', key: 'd', action: 'search' },
     { title: 'Load test configuration (grubtest.cfg) inside of CBFS  [t]', key: 't', action: 'grubtest' },
     { title: 'Search for GRUB2 configuration on external media  [s]', key: 's', action: 'search' },
@@ -540,6 +544,7 @@
       const entry = LIBREBOOT_MENU[choice.index];
       if (entry.action === 'boot') { if (await loadOperatingSystem(entry, choice.auto)) return; continue; }
       if (entry.action === 'grubtest') { nested = true; continue; } // grubtest.cfg is the same menu, nested
+      if (entry.action === 'usb') { await usbDrive(entry); continue; }
       if (entry.action === 'poweroff' || entry.action === 'reboot') {
         await powerOn(entry.action === 'poweroff' ? 2200 : 1100);
         timeout = 5;
@@ -549,6 +554,65 @@
       grubConsole(entry, false);
       await wait(700); // searched; found nothing; back to the menu
     }
+  }
+
+  // A TempleOS stick is found on usb0. Choosing it asks before booting it.
+  async function usbDrive(entry) {
+    grubConsole(entry, false);
+    await wait(700);
+    const choice = await runMenu(USB_MENU, { nested: true });
+    if (choice.back) return;
+    const grub = grubConsole(USB_MENU[0], false);
+    grub.print('Boot TempleOS from (usb0)? [y/n] ');
+    const yes = await yesNo();
+    grub.print(yes ? 'y\n' : 'n\n');
+    await wait(yes ? 600 : 400);
+    if (yes) { bootTempleOS(); throw STOPPED; }
+  }
+
+  function yesNo() {
+    screen.cursor = true;
+    invalidate();
+    return cancellable(done => {
+      const answer = yes => { input.key = null; input.tap = null; input.escape = null; done(yes); };
+      input.escape = () => answer(false);
+      input.key = event => {
+        const key = event.key.toLowerCase();
+        if (key === 'y' || key === 'enter') answer(true);
+        else if (key === 'n') answer(false);
+        return true;
+      };
+      input.tap = () => answer(true);
+    });
+  }
+
+  // The boot ends here without revealing the site: TempleOS stays until the
+  // page is refreshed, which then opens the site (the boot counts as seen).
+  function bootTempleOS() {
+    finished = true;
+    for (const job of pending) { clearTimeout(job.timer); clearInterval(job.interval); }
+    pending.clear();
+    clearInterval(blinkTimer);
+    try { window.localStorage.setItem(SEEN_KEY, '1'); } catch { /* it simply boots again */ }
+    window.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('resize', onResize);
+    canvas.remove();
+    skipButton.remove();
+    overlay.querySelector('.libreboot-status').textContent = 'TempleOS is running. Refresh the page to return to jordanhardee.com.';
+    overlay.setAttribute('aria-label', 'TempleOS');
+    overlay.classList.add('is-templeos');
+    const templeos = document.createElement('iframe');
+    templeos.className = 'templeos-screen';
+    templeos.title = 'TempleOS';
+    templeos.src = TEMPLEOS;
+    overlay.appendChild(templeos);
+    const fit = () => {
+      const scale = Math.min(overlay.clientWidth / 960, overlay.clientHeight / 780);
+      templeos.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    templeos.addEventListener('load', () => { try { templeos.contentWindow.focus(); } catch { /* same origin */ } });
   }
 
   async function loadOperatingSystem(entry, auto) {
