@@ -13,7 +13,12 @@ html[data-luna] :is(.xp-start-menu,.xp-floating-window,.xp-app-window,.hn-panel,
 html[data-luna] .xp-start-menu {background:var(--edge)}
 html[data-luna] .xp-start-menu .xp-menu-user {background:var(--StartUserPanel) center/100% 100%;box-shadow:none}
 html[data-luna] .xp-menu-user-name {color:var(--title);text-shadow:1px 1px 2px var(--shadow)}
-html[data-luna] .xp-start-menu .xp-menu-side {background:var(--StartPanelPlacesBackground) center/100% auto repeat-y}
+/* StartPanel.PlacesList has a six-pixel bitmap. Keep its top three
+   rows and last row at the edges, stretching only the two fill rows. */
+html[data-luna] .xp-start-menu .xp-menu-side {
+  background:none;
+  border-image:var(--StartPanelPlacesBackground) 3 7 1 1 fill / 3px 7px 1px 1px stretch;
+}
 html[data-luna] .xp-start-menu .xp-menu-bottom {background:var(--StartPanelLogoffBackground) center/100% 100%;color:var(--title)}
 html[data-luna] .xp-start-menu .xp-menu-item:is(:hover,:focus-visible) {background:var(--active)}
 html[data-luna] .xp-menu-item strong,html[data-luna] .xp-task-label {font-size:var(--luna-size)}

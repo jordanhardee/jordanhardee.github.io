@@ -34,3 +34,9 @@ test('the Start button uses the five-cell glider and Display Properties offers a
     assert.ok(read('assets/era/luna-art.css').includes('data-luna="' + scheme + '"'));
   }
 });
+
+test('Start menu keeps the Luna top and bottom edges out of the repeating fill', () => {
+  const side = read('css/luna.css').match(/\.xp-start-menu \.xp-menu-side\s*\{([^}]+)\}/)[1];
+  assert.match(side, /border-image:\s*var\(--StartPanelPlacesBackground\) 3 7 1 1 fill .*stretch/);
+  assert.doesNotMatch(side, /repeat-y/);
+});
