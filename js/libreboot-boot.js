@@ -750,7 +750,13 @@
           draw(box, bx, by);
           draw(lock, lx, by + box.height / 2 - lock.height / 2);
           draw(entry, ex, ey);
-          for (let i = 0; i < state.bullets; i++) draw(bullet, ex + i * bullet.width, ey + entry.height / 2 - bullet.height / 2);
+          // Only the simulated character count is kept. Fit the whole phrase
+          // in the original Plymouth entry and clip any extra manual input.
+          const pitch = 6;
+          const visible = Math.min(state.bullets, Math.floor((entry.width - 8) / pitch));
+          for (let i = 0; i < visible; i++) {
+            ctx.drawImage(bullet, Math.trunc(ex + 4 + i * pitch), Math.trunc(ey + entry.height / 2 - 2.5), 5, 5);
+          }
         }
         invalidate(); // Plymouth keeps refreshing
       },
@@ -761,7 +767,7 @@
 
   // cryptroot's "Please unlock disk" through Plymouth: one bullet per key, Enter
   // unlocks. Visitors may type; otherwise it is typed for them.
-  function splashPassword(splash, length = 12) {
+  function splashPassword(splash, length = 32) {
     const state = splash.state;
     state.status = 'password';
     state.dialog = true;
@@ -781,8 +787,8 @@
           if (state.bullets < length) { state.bullets += 1; return; }
           clearInterval(job.interval);
           job.timer = setTimeout(submit, 350);
-        }, 95);
-      }, 1100);
+        }, 55);
+      }, 900);
       input.key = event => {
         if (!typed) { typed = true; clearInterval(job.interval); state.bullets = 0; }
         if (event.key === 'Enter') { submit(); return true; }

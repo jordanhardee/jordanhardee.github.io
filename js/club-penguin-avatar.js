@@ -1,3 +1,4 @@
+import { loadCycle } from './club-penguin-frames.mjs';
 import { STAGE_WIDTH, STAGE_HEIGHT, clampToFloor, facingForVector, followWithGap, walkToward } from './club-penguin-motion.mjs?v=20261104-follow';
 
 // Recreates the original click-to-waddle interaction without accounts or a server.
@@ -25,6 +26,9 @@ if (viewport && avatar && sprite && puffle && puffleSprite) {
   let direction = 1;
   let flip = false;
   let spriteKey = '';
+  let started = 0;
+  const cycles = new Map();
+  let current = sprite;
   let puffleMoving = false;
   let previousTime = 0;
   let pace = 0; // 0..1, eases toward 1 while walking so starts and stops aren't abrupt
@@ -32,8 +36,10 @@ if (viewport && avatar && sprite && puffle && puffleSprite) {
   // Load the five genuine idle poses and walking cycles for instant direction changes.
   for (let index = 1; index <= 5; index++) {
     for (const action of ['idle', 'walk']) {
-      const frame = new Image();
-      frame.src = `${imageBase}${action}-${index}.webp`;
+      const key = `${action}-${index}`;
+      loadCycle(`${imageBase}${key}.webp`, index)
+        .then(cycle => cycles.set(key, cycle))
+        .catch(() => {}); // Keep native WebP playback when decoding is unavailable.
     }
   }
   const puffleWalkPreload = new Image();
@@ -58,10 +64,16 @@ if (viewport && avatar && sprite && puffle && puffleSprite) {
     avatar.style.zIndex = position.y < pufflePosition.y ? '3' : '5';
     avatar.classList.toggle('is-facing-right', flip);
     const key = `${walking ? 'walk' : 'idle'}-${direction}`;
-    if (key !== spriteKey) {
-      sprite.src = `${imageBase}${key}.webp`;
-      spriteKey = key;
+    const now = performance.now();
+    if (walking && !spriteKey.startsWith('walk')) started = now;
+    const cycle = cycles.get(key);
+    if (!cycle && key !== spriteKey) sprite.src = `${imageBase}${key}.webp`;
+    const frame = cycle ? cycle(now - started) : sprite;
+    if (current !== frame) {
+      current.replaceWith(frame);
+      current = frame;
     }
+    spriteKey = key;
   }
 
   function drawPuffle(dt) {

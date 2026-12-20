@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="chrome" x2=".85" y2=".3"><stop stop-color="#565e68"/><stop offset=".12" stop-color="white"/><stop offset=".45" stop-color="#8b949c"/><stop offset=".8" stop-color="#fafcff"/><stop offset="1" stop-color="#6c7584"/></linearGradient>
+    <linearGradient id="screen" x2="0" y2="1"><stop stop-color="#05182c"/><stop offset=".73" stop-color="#087dbd"/><stop offset="1" stop-color="#90d9ed"/></linearGradient>
+    <g id="row" stroke="#fff8" stroke-width=".35"><rect width="4" height="4" rx="1" fill="#83d536"/><rect x="5" width="4" height="4" rx="1" fill="#f8f8f8"/><rect x="10" width="4" height="4" rx="1" fill="#ff9621"/><rect x="15" width="4" height="4" rx="1" fill="#3e9cff"/></g>
+  </defs>
+  <g transform="rotate(12 24 24)">
+    <rect x="10" y="1" width="28" height="46" rx="5" fill="url(#chrome)" stroke="#182029"/>
+    <rect x="11.5" y="2.5" width="25" height="43" rx="4" fill="#090b10"/>
+    <rect x="13" y="7" width="22" height="32" fill="url(#screen)"/>
+    <use href="#row" x="14.5" y="10"/><use href="#row" transform="translate(33.5 16) scale(-1 1)"/><use href="#row" x="14.5" y="22"/>
+    <path fill="#b3cfe8" d="M14 8H18V9H14ZM30 8H34V9H30Z"/>
+    <path fill="#fff5" d="M13 32H35V39H13Z"/><use href="#row" x="14.5" y="33"/>
+    <circle cx="24" cy="42" r="2.5" fill="#313640"/><rect x="23" y="41" width="2" height="2" rx=".4" fill="none" stroke="white" stroke-width=".5"/>
+    <path d="M12 5Q12 3 16 3H33L12 31Z" fill="#fff" opacity=".16"/>
+  </g>
+</svg>

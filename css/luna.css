@@ -102,7 +102,6 @@ dialog.xp-screensaver {padding:0;border:none;margin:0;width:100vw;height:100dvh;
 #display-properties .dp-pane select:disabled {background-color:var(--face)}
 .dp-heading,.dp-sample strong {border-style:solid;border-width:0}
 @media(max-width:450px) {
-  .desktop-icon-museum,.desktop-app-icons {--cell:calc(25vw - 16px)}
   .cp-toolbar {gap:2px}
   #cp-up {display:none}
 }

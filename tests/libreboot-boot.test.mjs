@@ -151,7 +151,9 @@ test('the splash follows Trisquel\'s Plymouth script.script', () => {
   assert.match(boot, /draw\(art\.logo, fbW \/ 2 - art\.logo\.width \/ 2, \(fbH \/ 3\) \* 2 - art\.logo\.height \/ 2\);/);
   assert.match(boot, /ctx\.drawImage\(art\.background, 0, 0, fbW, fbH\);/);
   assert.match(boot, /const lx = bx \+ box\.width \/ 2 - \(lock\.width \+ entry\.width\) \/ 2;/);
-  assert.match(boot, /draw\(bullet, ex \+ i \* bullet\.width, ey \+ entry\.height \/ 2 - bullet\.height \/ 2\)/);
+  assert.match(boot, /splashPassword\(splash, length = 32\)/);
+  assert.match(boot, /Math.min\(state.bullets, Math.floor\(\(entry.width - 8\) \/ pitch\)\)/);
+  assert.match(boot, /ctx.drawImage\(bullet, Math.trunc\(ex \+ 4 \+ i \* pitch\)/);
 });
 
 test('the splash art is Trisquel\'s and Plymouth\'s, credited', () => {

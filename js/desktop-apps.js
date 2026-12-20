@@ -52,22 +52,37 @@
     desk.append(button);
   }
 
-  // Keep the glass, sign and hit target together in the free space between
-  // the shortcut columns. Nothing about the damage or water simulation changes.
-  const left = document.querySelector('.desktop-icon-museum');
-  function placeGlass() {
-    // The desktop changes column count at compact breakpoints.
-    const start = Math.max(...[...left.querySelectorAll('.nostalgia-icon-grid > *')].map(icon => icon.getBoundingClientRect().right));
-    const end = desk.offsetWidth ? desk.getBoundingClientRect().left : innerWidth;
-    const gap = end - start;
-    const width = Math.min(315, Math.max(150, innerWidth * .23), Math.max(44, gap - 14));
-    const right = Math.min(innerWidth - start - width, Math.max(innerWidth - end + 9, innerWidth * .07));
-    const style = document.documentElement.style;
-    style.setProperty('--glass-width', width + 'px');
-    style.setProperty('--glass-right', right + 'px');
+  // Move existing nodes so game launchers, touch handlers and drag state survive.
+  const museum = document.querySelector('.desktop-icon-museum');
+  const vintage = [...museum.querySelectorAll('.nostalgia-icon-grid > *')];
+  const apps = [...desk.children];
+  desk.classList.add('nostalgia-icon-grid');
+  museum.replaceChildren(desk);
+  for (let i = 0; i < Math.max(vintage.length, apps.length); i++) {
+    if (vintage[i]) desk.append(vintage[i]);
+    if (apps[i]) desk.append(apps[i]);
   }
-  if (!window.ResizeObserver) return placeGlass();
-  const layout = new ResizeObserver(placeGlass);
-  [left, desk, document.documentElement].forEach(node => layout.observe(node));
-  placeGlass();
+
+  // Fill down like XP Auto Arrange. When there is too little horizontal
+  // space, scroll the left grid vertically and leave the glass accessible.
+  function arrange() {
+    const style = getComputedStyle(desk);
+    const cell = parseFloat(style.getPropertyValue('--cell'));
+    const row = parseFloat(style.getPropertyValue('--row'));
+    const count = [...desk.children].filter(el => getComputedStyle(el).display !== 'none').length;
+    const rows = Math.max(1, Math.floor(desk.clientHeight / row));
+    const limit = Math.max(1, Math.floor(innerWidth * .57 / cell));
+    const columns = Math.min(limit, Math.ceil(count / rows));
+    desk.style.setProperty('--rows', Math.max(rows, Math.ceil(count / columns)));
+    desk.style.overflow = rows * columns < count ? 'auto' : 'visible';
+    desk.style.width = columns * cell + 'px';
+    const free = innerWidth - columns * cell - 25;
+    const width = Math.min(Math.max(150, innerWidth * .23), 315, Math.max(50, free));
+    const right = Math.min(free - width + 7, Math.max(14, innerWidth * .13));
+    document.documentElement.style.setProperty('--glass-width', width + 'px');
+    document.documentElement.style.setProperty('--glass-right', right + 'px');
+  }
+  arrange();
+  window.addEventListener('resize', arrange);
+  new MutationObserver(arrange).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();

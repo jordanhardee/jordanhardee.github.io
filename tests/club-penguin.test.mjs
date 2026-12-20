@@ -29,8 +29,8 @@ test('original 2010 Coffee Shop and blue puffle assets are actually bundled', ()
 test('Club Penguin.exe opens as resizable XP app with dedicated full-tab player', () => {
   assert.match(html, /data-window="club-penguin"/);
   assert.match(html, /data-launch="club-penguin"/);
-  assert.match(html, /data-src="\.\/club-penguin\.html\?embedded=1&amp;v=20261104-kali-audio-focus"/);
-  assert.match(html, /href="\.\/club-penguin\.html\?fullscreen=1&amp;v=20261104-kali-audio-focus" target="_blank"/);
+  assert.match(html, /data-src="\.\/club-penguin\.html\?embedded=1&amp;v=clean-poses-1"/);
+  assert.match(html, /href="\.\/club-penguin\.html\?fullscreen=1&amp;v=clean-poses-1" target="_blank"/);
   assert.match(html, /allow="fullscreen" allowfullscreen/);
   assert.match(html, /data-window="club-penguin" aria-label="Restore Club Penguin"/);
   assert.match(manager, /'club-penguin': \[875, 655\]/);
@@ -62,7 +62,7 @@ test('original playable penguin is present with offline click and keyboard movem
   assert.match(player, /id="cp-avatar"/);
   assert.match(player, /CLICK \/ TAP TO WADDLE/);
   assert.match(player, /body\.cp-full-tab \.cp-notice \{ display: block/);
-  assert.match(player, /club-penguin-avatar\.js\?v=20261220-smooth-waddle/);
+  assert.match(player, /club-penguin-avatar\.js\?v=clean-poses-1/);
   assert.match(player, /type="module"/);
   const avatar = fromRoot('js/club-penguin-avatar.js').toString('utf8');
   assert.match(avatar, /club-penguin-motion\.mjs\?v=20261104-follow/);

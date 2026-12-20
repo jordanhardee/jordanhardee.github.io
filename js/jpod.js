@@ -336,6 +336,18 @@
   // Desktop windows that come forward go in front of the iPod, like papers on a desk.
   document.addEventListener('xp:bring-to-front', () => { floating.style.zIndex = '25'; });
   floating.addEventListener('pointerdown', raise, true);
+  // A swipe can end well outside the device. Suppress the browser's native
+  // selection gesture from the first press, while keeping text fields usable.
+  floating.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.target.closest('input,textarea,[contenteditable]')) return;
+    event.preventDefault();
+    document.documentElement.classList.add('ipod-swiping');
+  }, true);
+  floating.addEventListener('dragstart', event => event.preventDefault());
+  function releaseSelection(event) {
+    if (event.isPrimary !== false) document.documentElement.classList.remove('ipod-swiping');
+  }
+  for (const type of ['pointerup','pointercancel','blur']) window.addEventListener(type, releaseSelection, true);
 
   let move = null;
   device.addEventListener('pointerdown', event => {
@@ -533,6 +545,7 @@
   let suppressTap = false;
   pagesEl.addEventListener('pointerdown', event => {
     if (device.dataset.state !== 'home' || event.button > 0 || event.target.closest('input')) return;
+    event.target.setPointerCapture(event.pointerId);
     swipe = { id: event.pointerId, x: event.clientX, dx: 0, moved: false, scale: scaleNow() };
   });
   pagesEl.addEventListener('pointermove', event => {

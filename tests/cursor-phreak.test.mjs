@@ -16,7 +16,7 @@ test('MyWebSearch is a crisp native toolbar with a permanent default Cursor Mani
   assert.match(html, /class="ie-mws-monitor-icon"/);
   assert.match(html, /class="ie-mws-smiley-icon"/);
   assert.match(html, /class="ie-cursor-phreak-label"[^>]*>Cursor Mania<\/span>/);
-  assert.match(html, /class="ie-cursor-phreak-preview" src="assets\/cursors\/arrow-2.png"/);
+  assert.match(html, /<svg class="ie-cursor-phreak-preview"[^>]*viewBox="0 0 13 18"/);
   assert.match(css, /\.ie-nostalgia-toolbar-art\s*\{[^}]*display:flex/);
   assert.doesNotMatch(html, /mywebsearch-toolbar\.png|id="ie-cursor-phreak-preview"/);
   assert.doesNotMatch(script, /toolbarPreview|ie-cursor-phreak-preview/);

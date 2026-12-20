@@ -6,9 +6,10 @@
     <link rel="icon" href="/assets/img/icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Jordan's personal website.">
-    <link rel="stylesheet" href="css/style.css?v=rtm-8">
-    <link rel="stylesheet" href="css/luna.css?v=rtm-8-places">
+    <link rel="stylesheet" href="css/style.css?v=mixed-1">
+    <link rel="stylesheet" href="css/luna.css?v=mixed-1">
     <link rel="stylesheet" href="css/player.css?v=rtm-8">
+    <link rel="stylesheet" href="css/linux-themes.css?v=1">
     <link rel="stylesheet" href="css/jpod.css?v=20261220-sbsettings">
     <script>
       // Libreboot boot screen (js/libreboot-boot.js): once per browser, on ?boot, or from Start > Restart.
@@ -38,7 +39,7 @@
     <script type="text/javascript" src="js/sparklecursor.js"></script>
   </head>
   <body>
-    <script src="js/libreboot-boot.js?v=20261220-templeos-usb" async></script>
+    <script src="js/libreboot-boot.js?v=mixed-1" async></script>
     <div class="site-matrix-background" aria-hidden="true">
       <canvas id="site-matrix-canvas"></canvas>
     </div>
@@ -109,7 +110,7 @@
       <button class="aquarium-glass-repair" type="button" hidden>Repair glass</button>
       <span class="aquarium-glass-status" role="status" aria-live="polite"></span>
     </div>
-    <aside class="desktop-icon-museum" aria-label="Classic application shortcuts">
+    <aside class="desktop-icon-museum" aria-label="Desktop">
       <section class="nostalgia-icon-section" aria-label="Desktop shortcuts">
         <div class="nostalgia-icon-grid">
           <button class="xp-desktop-shortcut" id="floppa-exe-shortcut" type="button" aria-label="Floppa.exe desktop shortcut. Double-click on desktop or tap on mobile to open." aria-pressed="false" title="Floppa.exe — double-click or tap to open">
@@ -133,7 +134,7 @@
             <span class="xp-desktop-shortcut-label">Space Cadet Pinball</span>
           </button>
           <button class="nostalgia-desktop-icon nostalgia-launcher club-penguin-shortcut" id="club-penguin-shortcut" data-launch="club-penguin" type="button" title="Play Club Penguin.exe"><img src="assets/nostalgia/club-penguin/orange-penguin.png" alt=""><span>Club Penguin</span></button>
-          <button class="nostalgia-desktop-icon nostalgia-launcher xp-folder-shortcut" id="ios-folder-shortcut" data-launch="ios-device" type="button" title="iOS — open the folder"><img src="assets/windows-xp/folder.png" alt=""><span>iOS</span></button>
+          <button class="nostalgia-desktop-icon nostalgia-launcher xp-folder-shortcut" id="ios-folder-shortcut" data-launch="ios-device" type="button" title="Open iPod touch"><img src="assets/xp-icons/ipod-touch.svg" alt=""><span>iOS</span></button>
         </div>
       </section>
       <section class="nostalgia-icon-section nostalgia-mac-section" aria-label="Additional classic application shortcuts">
@@ -295,10 +296,30 @@
               <span class="ie-mws-query" aria-hidden="true"></span>
               <span class="ie-mws-search" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><circle cx="7" cy="7" r="5" stroke="#587c94" stroke-width="2"/><path d="m11 11 5 5" stroke="#587c94" stroke-width="2"/></svg>Search<span class="ie-mws-caret"></span></span>
               <span class="ie-mws-separator" aria-hidden="true"></span>
-              <span class="ie-mws-tool" aria-hidden="true"><span class="ie-mws-monitor-icon"></span>Screensavers</span>
-              <span class="ie-mws-tool" aria-hidden="true"><span class="ie-mws-smiley-icon"></span>Smiley Central</span>
-              <button id="ie-cursor-phreak" class="ie-mws-tool ie-cursor-phreak-hotspot" type="button" aria-label="Cursor Mania — choose a cursor" title="Cursor Mania — choose a cursor"><img class="ie-cursor-phreak-preview" src="assets/cursors/arrow-2.png" alt="" aria-hidden="true"><span class="ie-cursor-phreak-label" aria-hidden="true">Cursor Mania</span></button>
-              <span class="ie-mws-tool" aria-hidden="true"><span class="ie-mws-info-icon">i</span>My Info</span>
+              <span class="ie-mws-tool" aria-hidden="true"><svg class="ie-mws-monitor-icon" aria-hidden="true" width="16" height="17" viewBox="0 0 16 17">
+                <defs><linearGradient id="mws-crt"><stop stop-color="#3e8de0"/><stop offset=".53" stop-color="#174682"/><stop offset="1" stop-color="#08172f"/></linearGradient></defs>
+                <path fill="#ccc" stroke="#555" d="M6.5 12v2l-3 1v1h10v-1l-3-1v-2"/>
+                <rect x=".5" y=".5" width="15" height="12" rx="1" fill="#bdbdbd" stroke="#444"/>
+                <path fill="white" d="M1 1h14v1H2v9H1zM5 15h6v1H5z"/>
+                <rect x="2" y="2" width="12" height="9" rx="1" fill="#10151f"/>
+                <path fill="url(#mws-crt)" d="M3 3h10v7H3z"/><path fill="#57ec66" d="M12 11h2v1h-2z"/>
+              </svg>Screensavers</span>
+              <span class="ie-mws-tool" aria-hidden="true"><svg class="ie-mws-smiley-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <circle cx="8" cy="8" r="7.5" stroke="#171600" fill="#ffff58"/>
+                <path d="M2 5Q6-2 13 4" stroke="white" fill="none"/>
+                <path d="M5 3.5h1v5H5zm4 0h1v5H9z"/>
+                <path d="M3 8q4 10 10 0m-11 1 2-1m8 0 2 1" fill="none" stroke="#111"/>
+              </svg>Smiley Central</span>
+              <button id="ie-cursor-phreak" class="ie-mws-tool ie-cursor-phreak-hotspot" type="button" aria-label="Cursor Mania — choose a cursor" title="Cursor Mania — choose a cursor"><svg class="ie-cursor-phreak-preview" aria-hidden="true" width="13" height="18" viewBox="0 0 13 18">
+                <defs><linearGradient id="mws-arrow" x2="1" y2=".35"><stop stop-color="#76d9fa"/><stop offset="1" stop-color="#106495"/></linearGradient></defs>
+                <path fill="url(#mws-arrow)" stroke="#10151d" d="M.5 1.2 11 11.5H5.5l-5 5z"/>
+                <path stroke="#d2faff" d="M1.5 4v10"/>
+              </svg><span class="ie-cursor-phreak-label" aria-hidden="true">Cursor Mania</span></button>
+              <span class="ie-mws-tool" aria-hidden="true"><svg class="ie-mws-info-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <defs><radialGradient id="mws-blue" cx=".3" cy=".25" r=".8"><stop stop-color="#155ea1"/><stop offset="1" stop-color="#001644"/></radialGradient></defs>
+                <circle cx="8" cy="8" r="8" fill="url(#mws-blue)"/>
+                <path fill="white" d="M7 2h2v2H7zM6 6h3v6h1v1H6v-1h1V7H6z"/>
+              </svg>My Info</span>
               <span class="ie-mws-more" aria-hidden="true">»</span>
             </div>
           </div>
@@ -356,9 +377,9 @@
           <span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize Club Penguin">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize Club Penguin">□</button><button class="xp-close module-close-button" type="button" aria-label="Close Club Penguin">×</button></span>
         </div>
         <div class="xp-app-body club-penguin-body">
-          <iframe id="club-penguin-frame" title="Original 2010 Club Penguin Coffee Shop and blue puffle" data-src="./club-penguin.html?embedded=1&amp;v=20261104-kali-audio-focus" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+          <iframe id="club-penguin-frame" title="Original 2010 Club Penguin Coffee Shop and blue puffle" data-src="./club-penguin.html?embedded=1&amp;v=clean-poses-1" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
         </div>
-        <div class="xp-app-footer">ORIGINAL COFFEE SHOP · SINGLE-PLAYER EXHIBIT <a href="./club-penguin.html?fullscreen=1&amp;v=20261104-kali-audio-focus" target="_blank" rel="noopener noreferrer">⛶ OPEN FULLSCREEN TAB</a></div>
+        <div class="xp-app-footer">ORIGINAL COFFEE SHOP · SINGLE-PLAYER EXHIBIT <a href="./club-penguin.html?fullscreen=1&amp;v=clean-poses-1" target="_blank" rel="noopener noreferrer">⛶ OPEN FULLSCREEN TAB</a></div>
       </section>
       <section class="xp-app-window doom-panel module-closed" data-window="doom" aria-labelledby="doom-heading">
         <div class="xp-app-header">
@@ -839,8 +860,8 @@
             <div class="dp-active"><strong>Active Window</strong><div>Normal　 Disabled　 Selected</div><p>Window Text</p></div>
             <div class="dp-message"><strong>Message Box</strong><span>Message Text</span><button disabled>OK</button></div>
           </div>
-          <label>Windows and buttons<select disabled><option>Windows XP style</option></select></label>
-          <label>Color scheme<select id="cp-theme"><option value="blue">Default (blue)</option><option value="olive">Olive Green</option><option value="silver">Silver</option></select></label>
+          <label>Windows and buttons<select id="cp-style" disabled><option>Windows XP style</option></select></label>
+          <label>Color scheme<select id="cp-theme"><option value="blue">Default (blue)</option><option value="olive">Olive Green</option><option value="silver">Silver</option><option value="mate">Ubuntu MATE</option><option value="qubes">Qubes OS</option><option value="trisquel">Trisquel</option></select></label>
           <label>Font size<select id="cp-font"><option>Normal</option><option>Large Fonts</option><option>Extra Large Fonts</option></select></label>
         </div>
         <div data-view="desktop settings" hidden>
@@ -926,7 +947,7 @@
             <button class="xp-menu-item" type="button" data-open-window="mitre-attack"><img class="xp-app-icon xp-art" src="assets/xp-icons/attack.svg" alt=""><span class="xp-menu-label"><strong>MITRE ATT&amp;CK</strong><small>Enterprise adversary techniques</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="mitre-atlas"><img class="xp-app-icon xp-art" src="assets/xp-icons/atlas.svg" alt=""><span class="xp-menu-label"><strong>MITRE ATLAS</strong><small>AI threat knowledge base</small></span></button>
 
-            <button class="xp-menu-item" type="button" id="xp-hack-planet"><img class="xp-app-icon xp-art" src="assets/xp-icons/hack-planet.svg" alt=""><span class="xp-menu-label"><strong>Hack the Planet</strong></span></button>
+            <button class="xp-menu-item" type="button" id="xp-hack-planet"><img class="xp-app-icon xp-art" src="assets/xp-icons/hack-planet.svg?v=floppy" alt=""><span class="xp-menu-label"><strong>Hack the Planet</strong></span></button>
             <button class="xp-menu-item" type="button" data-open-window="hacker-news"><img class="xp-task-icon xp-art" src="assets/xp-icons/hn.svg" alt=""><span class="xp-menu-label"><strong>Hacker News</strong></span></button>
             <button class="xp-menu-item" type="button" data-open-window="threat-intel"><img class="xp-task-icon xp-art" src="assets/xp-icons/threat.svg" alt=""><span class="xp-menu-label"><strong>Cyber Threat Wire</strong><small>Security news and exploited CVEs</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="cyberchef"><img class="xp-app-icon xp-art" src="assets/xp-icons/chef.svg" alt=""><span class="xp-menu-label"><strong>CyberChef</strong><small>(CyberChef Beta Mobile Version)</small></span></button>
@@ -1222,12 +1243,12 @@
     </script>
     <script src="js/release-cats.js?v=20261108-catfish"></script>
     <script src="js/floppa-friday.js?v=20261107-friday-toggle"></script>
-    <script src="js/start-menu.js?v=xp-refresh-1"></script>
-    <script src="js/control-panel.js?v=rtm-8"></script>
+    <script src="js/start-menu.js?v=mixed-1"></script>
+    <script src="js/control-panel.js?v=mixed-1"></script>
     <script src="js/xp-session.js?v=20261220-sounds"></script>
-    <script src="js/desktop-apps.js?v=rtm-8"></script>
-    <script src="js/desktop-icons.js?v=20261220-app-icons"></script>
-    <script src="js/jpod.js?v=20261220-extra-pages"></script>
+    <script src="js/desktop-apps.js?v=mixed-1"></script>
+    <script src="js/desktop-icons.js?v=mixed-1"></script>
+    <script src="js/jpod.js?v=mixed-1"></script>
     <script src="js/music.js?v=20261219-space-cadet-pinball"></script>
     <script src="assets/era/visualizations.js"></script>
     <script src="js/media-player.js?v=rtm-8"></script>

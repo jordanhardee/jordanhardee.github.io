@@ -112,6 +112,8 @@
   const saverOptions = () => draft[effect.value] || {};
   function refresh() {
     sample.dataset.luna = theme.value;
+    $('cp-style').options[0].textContent = ['blue','olive','silver'].includes(theme.value)
+      ? 'Windows XP style' : theme.selectedOptions[0].textContent + ' style';
     sample.style.fontSize = [11,13,15][fonts.selectedIndex] + 'px';
     $('cp-config').disabled = !config();
     $('cp-show').disabled = effect.value === 'none';

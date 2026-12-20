@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const desktops = [...document.querySelectorAll('.desktop-icon-museum, .desktop-app-icons')];
+  const desktops = [...document.querySelectorAll('.desktop-icon-museum, .desktop-app-icons')].filter(node => !node.querySelector('.desktop-app-icons'));
   if (!desktops.length) return;
   const icons = desktops.flatMap(desk => [...desk.querySelectorAll('.nostalgia-desktop-icon, .xp-desktop-shortcut, .xp-app-shortcut')]);
   const floppa = document.getElementById('floppa-exe-shortcut');
@@ -85,9 +85,54 @@
     event.preventDefault();
   }, true);
 
-  // Clicking empty desktop clears the selection.
+  // Keep the marquee in viewport coordinates, even on a scrolled desktop.
+  let box = null;
+  function clearBox() {
+    if (!box) return;
+    box.element.remove();
+    document.documentElement.classList.remove('desktop-dragging');
+    box = null;
+  }
   document.addEventListener('pointerdown', event => {
-    if (!event.target.closest?.('.xp-draggable-icon')) select(null);
+    if (event.button || !event.isPrimary || event.pointerType === 'touch' || drag) return;
+    if (!event.target.matches('body, html, .page-wrapper, .content, .sidebar-left, .sidebar-right, .desktop-icon-museum, .desktop-app-icons')) return;
+    event.preventDefault();
+    event.target.setPointerCapture(event.pointerId);
+    const element = document.createElement('div');
+    element.className = 'desktop-selection';
+    element.hidden = true;
+    document.body.append(element);
+    document.documentElement.classList.add('desktop-dragging');
+    select(null);
+    box = { element, id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  window.addEventListener('pointermove', event => {
+    if (event.pointerId !== box?.id) return;
+    const left = Math.min(box.x, event.clientX);
+    const top = Math.min(box.y, event.clientY);
+    const right = Math.max(box.x, event.clientX);
+    const bottom = Math.max(box.y, event.clientY);
+    if (box.element.hidden && right - left + bottom - top < threshold) return;
+    box.element.hidden = false;
+    Object.assign(box.element.style, {
+      left: left + 'px', top: top + 'px', width: right - left + 'px', height: bottom - top + 'px'
+    });
+    const floor = desktops[0].getBoundingClientRect().bottom;
+    for (const icon of icons) {
+      const hit = [...icon.children].some(part => {
+        const r = part.getBoundingClientRect();
+        return r.width && r.right > left && r.left < right && r.bottom > top && r.top < Math.min(bottom, floor);
+      });
+      icon.classList.toggle('is-selected', hit);
+      if (icon === floppa) icon.setAttribute('aria-pressed', String(hit));
+    }
+  });
+  for (const type of ['pointerup','pointercancel']) window.addEventListener(type, event => {
+    if (event.pointerId === box?.id) clearBox();
+  });
+  window.addEventListener('blur', clearBox);
+  window.addEventListener('keydown', event => {
+    if (box && event.key === 'Escape') clearBox();
   });
   // Native image dragging would show a ghost and steal the gesture.
   desktops.forEach(desktop => desktop.addEventListener('dragstart', event => event.preventDefault()));

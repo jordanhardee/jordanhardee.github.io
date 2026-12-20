@@ -83,3 +83,10 @@ test('Fart Mode changes both labels immediately while the menu is open', () => {
   assert.equal(page.getLabel(), 'Fart menu');
   assert.equal(page.getSounds(), 1);
 });
+
+test('a new visitor gets the enabled menu and bundled sound', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="cp-fart" checked/);
+  assert.match(html, /id="xp-fart-toggle"[^>]*aria-checked="true"/);
+  assert.match(script, /new Audio\('data:audio\/mpeg;base64,/);
+});

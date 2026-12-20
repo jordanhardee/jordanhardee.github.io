@@ -33,10 +33,11 @@
   };
   const loadedApps = new Set();
   let kaliSoundActive = false;
+  // Inline the 1.2 KB clip so the first open works even if Archive.org is slow.
   // The short "Dry fart" sound from the Archive.org Fart Sounds collection.
   // Playing directly inside the click handler satisfies iOS audio gesture rules.
   const fartAudio = typeof Audio === 'function'
-    ? new Audio('https://archive.org/download/fart-with-reverb/dry-fart.mp3')
+    ? new Audio('data:audio/mpeg;base64,//NAxAATES54A0wwABH77BgYHjmrxIMIjsQwbg3LaQCYVq2FnNvsAMLTYxCHPIEEMe72CZO7uyd+7vtEY5CPd9ssghFQY//l38Hz+DgYlDmf/Oco7//8MYfVoFAoFAoFAoFAoFAoAAb/80LEDhep7wZfmJACVmnfyz6MBzMK7tHujRjLwTepjQF/AMALFEFMeOrD9BSoeuu741RBMoCl1W+ZEEHcOAi//lVy+XT6H//T1MgmpL//9BAwRL5i6a3QPnP/1uDy6PFvjRsyYEfKDM//80DECxcBTtQBmHgA1RlUdpEN6kvk3Chqbw1R7L+ySnaLUj2qNBkebcmZ/N3JviMbg0SImzPBcKXvuBdwf7gM7E9pS1c63aPSaSk8WmXkWFkDocbQfHdPp+9SCXYYgin37lslstms///zQsQKFsInHP+DGALi8ug9Vii86SGev3x5FPTMihU5pNlOqrF+KCjuFDGoaLMuZxKpElN8zeQ7ncdTbnnJ6TLyLhTGZiP3swbLWgY2ODAkWcfvFv0s/WHh3+oJ/5au0q+yXrLioZkye//zQMQLFzji2AGYYAEJCYGp9IFiadbipBLyS1HwJaHYhqVhS1HilxO468xZEls/dZZ5xPz3XZs5SL/yjPZgpa79062vZzUScshs/+ot7lZ4CMZ7GqWVt+q/Ib////y1GC/+MRezHGMC//NCxAkWuVbMBdhAAArBludTheapdZWxStx8WuazqQzVmgrd2LV2UakQJ3lC5lxC6oqkqreXuZlGiht1Q2N4XnHUtS5VVe+chhwfelpA8J0FyKialLAq0PW5fa6PldCAM2wfH2Cs+WGh//NAxAoUEHrQzEvYQbsbAdAWAn56IofHuoiyWH/xLB/AH8DeIrQPDb5u0z29ymUL21PN7L6L2TdTP4t5X9Hd25///XebfJbjRc2kV4U7J/TXCvlqgAAAhJSy/gXRX5V5ylV5aGZQef3/80LEFBSwdtY/SRAAa3K1tBeBZWIp5Z0MrIzrYSlQWah49SB7BQVDsyweIjJIRwE0uq1Itmu9ih7yKA68wjY4VapbRV0+mSpTJd5WLGYA/jnJOwDBVKGKsvy0lAk53IRaEIACD5KVxFH/80DEHRUQ2qABj0gAQiclPo5s+4jS5EkpOc8u4letSiQYJlljXgJBgFD5JxlCV0mxi8ZVRDq4odu0Lt/PaVp2t12/+ioQAcWBikgJcyBj0Zo5EQ2VuFRg1WTlAuBX8oTEUr/hK5w8d//zQsQjFEMyeAmTOAD+PEyBo8TG3/+tDyI6znf//jpqoqmmMSU43////Y6qoVOUw2yOV/////zjUUePTEFNRTMuOTYuMaqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqv/zQMQuAAADSAHAAACqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq//NCxIkAAANIAAAAAKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq')
     : null;
   if (fartAudio) {
     fartAudio.preload = 'auto';

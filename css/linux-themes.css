@@ -1,0 +1,52 @@
+/* Shell palettes apply independently to the desktop and the preview. */
+[data-luna=mate] {
+  --edge:#41443b;--link:#446024;--active:#577929;--face:#f1f0eb;
+  --panel:linear-gradient(#494c42,#282b26);--bar:linear-gradient(#56594f,#383933);
+  --accent:linear-gradient(#94bc57,#577929);--places:#e1e8d6;--radius:6px;
+}
+[data-luna=qubes] {
+  --edge:#232833;--link:#214a77;--active:#275fa3;--face:#eff1f4;
+  --panel:linear-gradient(#282e36,#15191f);--bar:linear-gradient(#2863a1,#28598c);
+  --accent:linear-gradient(#4280c0,#29578c);--places:#dde7f3;--radius:0px;
+}
+[data-luna=trisquel] {
+  --edge:#346585;--link:#124e7b;--active:#1768a6;--face:#edf3f6;
+  --panel:linear-gradient(#659fc7,#216899 48%,#135689 49%,#377ead);
+  --bar:linear-gradient(#549cce,#1a6b9e 65%,#135a87);
+  --accent:linear-gradient(#64bde8,#207ab1);--places:#e0f1fc;--radius:9px;
+}
+:is([data-luna=mate],[data-luna=qubes],[data-luna=trisquel]) {
+  --ink:white;--title:white;--shadow:#0005;
+  --StartUserPanel:var(--bar);--StartPanelLogoffBackground:var(--panel);
+  --StartPanelPlacesBackground:linear-gradient(var(--places),var(--places));
+  --TaskbarBackground:var(--panel);--TaskbarTray:linear-gradient(#fff1,#0002),var(--panel);
+  --TaskBandButton-1:linear-gradient(#ffffff18,#0002);--TaskBandButton-3:var(--accent);
+  --CaptionButton-1:linear-gradient(#ffffff44,#0002);--CloseButton-1:linear-gradient(#e7795b,#b33329);
+  --FrameCaption-1:var(--bar);--FrameCaption-2:linear-gradient(#83888d,#656971);
+  --button-1:linear-gradient(#fff,#d4d6da);--button-2:linear-gradient(#fff,var(--places));
+  --button-3:linear-gradient(#bec1c4,#fff);--tabItem-1:var(--button-1);--tabItem-3:var(--button-2);
+  --combo-arrow:linear-gradient(transparent,transparent);--ComboButton-1:var(--button-1);
+}
+html:is([data-luna=mate],[data-luna=qubes],[data-luna=trisquel]) {
+  & .xp-start {
+    background:var(--accent);border:none;border-radius:0;box-shadow:inset -1px 0 #0004;
+    font-style:normal;text-shadow:0 1px 1px #0006;
+  }
+  & .xp-start:hover {filter:brightness(1.14)}
+  & :is(.xp-start-menu,.xp-floating-window,.xp-app-window,.xp-app-header,.xp-menu-user,.dp-heading,#display-properties) {
+    border-radius:var(--radius) var(--radius) 0 0;
+  }
+  & .cp-main:not(.classic *) {background:linear-gradient(135deg,var(--active),var(--edge))}
+  & :is(#display-properties,#dp-config) select {appearance:auto;background:white;padding:0 2px}
+  & #display-properties .dp-pane {background:var(--face)}
+  & #display-properties .dp-tabs button[aria-selected=true] {box-shadow:0 -2px var(--active)}
+  & :is(.xp-start-menu .xp-menu-side,.xp-menu-side strong) {color:var(--link)}
+}
+html[data-luna=mate] :is(.xp-window-controls button,.dp-heading button) {border-radius:50%}
+html[data-luna=qubes] :is(.hn-panel,.intel-panel,.apod-panel,.office-panel,.xp-app-window) {
+  border-color:var(--domain,#2863a1);
+  --FrameCaption-1:linear-gradient(var(--domain,#2863a1),var(--domain,#2863a1));
+}
+html[data-luna=qubes] :is(.hn-panel,.intel-panel) {--domain:#b52b37}
+html[data-luna=qubes] :is(.office-panel,.apod-panel) {--domain:#654597}
+html[data-luna=qubes] :is(.media-panel,.control-panel) {--domain:#237753}

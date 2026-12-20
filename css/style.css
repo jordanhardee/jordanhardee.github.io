@@ -1265,29 +1265,25 @@ blockquote {
 .ie-address-row button:focus-visible,.ie-address-row input:focus-visible { outline:2px solid #286cce; outline-offset:1px; }
 .ie-nostalgia-scroll { max-width:100%; height:27px; overflow-x:auto; overflow-y:hidden; background:#edeade; scrollbar-width:none; overscroll-behavior-x:contain; }
 .ie-nostalgia-scroll::-webkit-scrollbar { display:none; }
-.ie-nostalgia-toolbar-art { box-sizing:border-box; display:flex; align-items:center; min-width:801px; width:100%; height:27px; padding:0 4px; border-top:1px solid #fff; border-bottom:1px solid #b5b1a2; background:linear-gradient(#f6f5ef,#e6e3d7); color:#252525; font:11px/1 Tahoma,Verdana,sans-serif; white-space:nowrap; user-select:none; }
-.ie-mws-brand { box-sizing:border-box; display:flex; flex:none; align-items:center; gap:0; width:103px; padding-left:3px; color:#5e6367; font:12px/1 Tahoma,Arial,sans-serif; letter-spacing:-.55px; }
+.ie-nostalgia-toolbar-art { box-sizing:border-box; display:flex; align-items:center; min-width:801px; width:100%; height:27px; padding:0 4px; border-top:1px solid #fff; border-bottom:1px solid #b5b1a2; background:linear-gradient(90deg,#f8f7f2,#ece9d8); color:#000; font:11px/1 Tahoma,Arial,sans-serif; white-space:nowrap; user-select:none; }
+.ie-mws-brand { box-sizing:border-box; display:flex; flex:none; align-items:center; gap:0; width:104px; padding-left:3px; color:#5e6367; font:12px/1 Tahoma,Arial,sans-serif; letter-spacing:-.55px; }
 .ie-mws-brand .ie-mws-my { font-weight:400; }
 .ie-mws-brand strong { color:#105b82; font-style:italic; font-weight:700; }
 .ie-mws-brand .ie-mws-search-name { color:#30343a; font-weight:600; }
 .ie-mws-caret { display:inline-block; width:0; height:0; margin-left:6px; border-left:3px solid transparent; border-right:3px solid transparent; border-top:4px solid #3b4142; }
-.ie-mws-query { box-sizing:border-box; flex:none; width:173px; height:21px; border:1px solid #7f9db9; background:#fff; box-shadow:inset 1px 1px 1px #bdc5c5; }
+.ie-mws-query { box-sizing:border-box; flex:none; width:179px; height:20px; border:1px solid #9a9788; background:#fff; box-shadow:inset 1px 1px 1px #bdc5c5; }
 .ie-mws-search { box-sizing:border-box; display:flex; flex:none; align-items:center; gap:3px; height:23px; padding:0 5px; border:1px solid #b6b2a5; border-left:0; background:linear-gradient(#fff,#e6e5da); }
 .ie-mws-search svg { width:15px; height:15px; }
 .ie-mws-search .ie-mws-caret { margin-left:3px; }
-.ie-mws-separator { flex:none; align-self:stretch; width:4px; margin:3px 3px; border-left:1px solid #aba99e; border-right:1px solid #fff; }
-.ie-mws-tool { box-sizing:border-box; display:inline-flex; flex:none; align-items:center; justify-content:center; gap:4px; height:23px; padding:0 5px; border-left:1px solid #c5c3b9; color:#252525; }
-.ie-mws-monitor-icon { position:relative; box-sizing:border-box; width:15px; height:12px; margin-right:1px; border:2px solid #354551; border-radius:1px; background:linear-gradient(135deg,#d6eef8,#5e9dbb); box-shadow:inset 0 0 0 1px #fff; }
-.ie-mws-monitor-icon::after { content:''; position:absolute; bottom:-4px; left:3px; width:6px; height:2px; border-bottom:2px solid #354551; }
-.ie-mws-smiley-icon { position:relative; width:16px; height:16px; border:1px solid #7d6822; border-radius:50%; background:radial-gradient(circle at 35% 35%,#fff896,#ffd32d 70%); box-shadow:inset -1px -1px 1px #bd8b10; }
-.ie-mws-smiley-icon::before { content:''; position:absolute; left:4px; top:4px; width:2px; height:3px; border-radius:50%; background:#2d301e; box-shadow:5px 0 #2d301e; }
-.ie-mws-smiley-icon::after { content:''; position:absolute; left:4px; top:8px; width:7px; height:4px; border-bottom:2px solid #4b401f; border-radius:0 0 50% 50%; }
-.ie-mws-info-icon { display:grid; flex:none; place-items:center; width:16px; height:16px; border:1px solid #123e7c; border-radius:50%; background:linear-gradient(#3ca6dc,#0d4d9a); color:white; font:italic bold 12px/1 Georgia,serif; text-shadow:0 1px #123e7c; }
-.ie-mws-more { display:grid; flex:1 0 20px; place-items:center end; height:23px; padding-right:3px; border-left:1px solid #c5c3b9; color:#202020; font:bold 17px/1 Tahoma,sans-serif; }
-.ie-cursor-phreak-hotspot { border-top:0; border-right:0; border-bottom:0; background:transparent; font:inherit; cursor:pointer; }
+.ie-mws-separator { width:4px; }
+.ie-mws-tool { box-sizing:border-box; display:inline-flex; flex:none; align-items:center; gap:3px; height:23px; padding:0 4px; border:0; color:#000; }
+.ie-mws-monitor-icon,.ie-mws-smiley-icon,.ie-mws-info-icon,.ie-cursor-phreak-preview { display:block; flex:none; pointer-events:none; }
+.ie-mws-monitor-icon { margin-top:1px; }
+.ie-mws-smiley-icon { margin-left:4px; }
+.ie-mws-more { display:grid; flex:1 0 20px; place-items:start end; height:23px; padding-right:5px; color:black; font:bold 12px/1 Tahoma,sans-serif; }
+.ie-cursor-phreak-hotspot { margin-left:-2px; border-top:0; border-right:0; border-bottom:0; background:transparent; font:inherit; cursor:pointer; }
 .ie-cursor-phreak-hotspot:hover { background:linear-gradient(#e6f2ff,#bcd8fb); outline:1px solid #7d9fd1; outline-offset:-1px; }
 .ie-cursor-phreak-hotspot:focus-visible { outline:2px solid #185fbc; outline-offset:-2px; }
-.ie-cursor-phreak-hotspot .ie-cursor-phreak-preview { display:block; flex:none; width:17px; height:17px; object-fit:contain; image-rendering:pixelated; pointer-events:none; }
 .ie-cursor-phreak-label { pointer-events:none; }
 .internet-explorer-panel .ie-browser-body { flex:1 1 0; min-height:0; margin:4px 5px 3px; background:white; }
 .ie-browser-body iframe { display:block; width:100%; height:100%; border:0; background:white; }
@@ -3280,35 +3276,39 @@ html.libreboot-booting body { overflow:hidden; visibility:hidden; }
 }
 
 /* ---------- A desktop shortcut for every app (always visible) ---------- */
-.desktop-icon-museum, .desktop-app-icons {
-  --cell: 87px;
-  --row: 87px;
-  --art: 51px;
-  --caption: 11px;
-  top: 56px;
-  max-height: calc(100dvh - var(--xp-taskbar-height) - 60px);
+.desktop-icon-museum {display:contents}
+.desktop-icon-museum .desktop-app-icons {
+  --cell:87px;
+  --row:87px;
+  --art:51px;
+  --caption:11px;
+  position:fixed;
+  left:7px;
+  top:56px;
+  height:calc(100dvh - var(--xp-taskbar-height) - 60px);
+  z-index:18;
+  display:grid;
+  grid-auto-flow:column;
+  grid-template-columns:none;
+  grid-template-rows:repeat(var(--rows,8),var(--row));
+  grid-auto-columns:var(--cell);
+  gap:0;
+  overflow:auto;
+  scrollbar-width:none;
+  pointer-events:auto;
+  align-content:start;
+  touch-action:pan-y;
 }
-.desktop-app-icons {
-  position: fixed;
-  right: 7px;
-  z-index: 18;
-  height: calc(100dvh - var(--xp-taskbar-height) - 60px);
-  display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(auto-fill, var(--row));
-  grid-auto-columns: var(--cell);
-  direction: rtl;
-  pointer-events: none;
-  color: white;
-  text-shadow: 1px 1px 2px #05112e, 1px 2px 3px #000;
-  user-select: none;
+.desktop-site-title,.desktop-app-icons {user-select:none;-webkit-user-select:none}
+html.desktop-dragging *,html.ipod-swiping * {user-select:none!important;-webkit-user-select:none!important}
+.desktop-selection {
+  position:fixed;
+  z-index:21;
+  pointer-events:none;
+  box-sizing:border-box;
+  border:1px solid #275cae;
+  background:rgba(49,106,197,.25);
 }
-.desktop-icon-museum .nostalgia-icon-grid {
-  grid-template-columns: repeat(4, var(--cell));
-  grid-auto-rows: var(--row);
-  gap: 0;
-}
-.desktop-icon-museum .nostalgia-mac-section { margin-top: 0; }
 .xp-app-shortcut {
   direction: ltr;
   display: flex;
@@ -3353,27 +3353,16 @@ html.libreboot-booting body { overflow:hidden; visibility:hidden; }
 .xp-app-shortcut.is-selected .xp-app-shortcut-label { background: #316ac5; text-shadow: none; outline: 1px dotted #c9dcff; outline-offset: -1px; }
 .xp-app-shortcut:focus-visible { outline: 1px dotted #fff; outline-offset: -1px; }
 body .desktop-app-icons [data-app="space-cadet-pinball"] { display: none; }
-@media (max-width: 880px), (max-height: 675px) {
-  .desktop-icon-museum, .desktop-app-icons {
-    --cell: min(78px, calc(25vw - 3px));
-    --row: 64px;
-    --art: 36px;
-    --caption: 9px;
-    width: calc(2 * var(--cell));
-    overflow-y: auto;
-    scrollbar-width: none;
-    pointer-events: auto;
-  }
-  .desktop-icon-museum { left: 2px; }
-  .desktop-app-icons { right: 2px; grid-auto-flow: row; grid-template-rows: none; }
-  .desktop-icon-museum .nostalgia-icon-grid, .desktop-app-icons {
-    grid-template-columns: repeat(2, var(--cell));
-    grid-auto-rows: var(--row);
-  }
-  .desktop-icon-museum .xp-draggable-icon, .desktop-app-icons .xp-app-shortcut {
-    gap: 2px;
-    touch-action: pan-y;
-  }
+@media (max-width: 1060px), (max-height: 730px) {
+  .desktop-icon-museum .desktop-app-icons {--cell:74px;--row:70px;--art:40px;--caption:10px}
+  .desktop-icon-museum .xp-draggable-icon {gap:2px;touch-action:pan-y}
+}
+@media (max-width: 650px) {
+  .desktop-icon-museum .desktop-app-icons {left:3px;--cell:70px;--row:64px;--art:36px;--caption:9px}
+}
+@media (pointer:fine) {
+  .desktop-icon-museum .desktop-app-icons .xp-draggable-icon {pointer-events:none}
+  .desktop-icon-museum .xp-draggable-icon > * {pointer-events:auto}
 }
 
 /* ---------- Windows Media Player 8 ---------- */
@@ -3416,7 +3405,7 @@ img.xp-art, .xp-app-shortcut img.xp-art {
 
 .xp-folder-icon { flex:none; width:24px; height:24px; background:center/contain no-repeat url('../assets/windows-xp/folder.png'); }
 .xp-folder-toggle[aria-expanded=true] .xp-folder-icon { background-image:url('../assets/windows-xp/open.png'); }
-.hide-shortcuts .desktop-app-icons { display:none; }
+.hide-shortcuts .desktop-app-icons .xp-app-shortcut { display:none; }
 .xp-app-window .cp-body { margin:0; display:flex; flex-direction:column; overflow:hidden; font:12px var(--xp-ui-font); color:black; background:#ece9d8; container-type:inline-size; }
 .cp-body [hidden] { display:none !important; }
 .cp-body :is(button,select) { color:black; cursor:pointer; font:inherit; }
@@ -3458,3 +3447,9 @@ img.xp-art, .xp-app-shortcut img.xp-art {
   to { transform:translateX(-50%) perspective(1200px) rotateY(360deg); }
 }
 @media (prefers-reduced-motion:reduce) { .xp-saver-banner { animation:none; } }
+.desktop-app-icons .xp-draggable-icon.is-selected img:not(.xp-desktop-shortcut-arrow) {
+  filter:brightness(.75) sepia(1) hue-rotate(178deg) saturate(3) !important;
+}
+.desktop-app-icons .xp-draggable-icon.is-selected > span:last-child {
+  color:white;background:var(--active);text-shadow:none;outline:1px dotted #fff;outline-offset:-1px;
+}
