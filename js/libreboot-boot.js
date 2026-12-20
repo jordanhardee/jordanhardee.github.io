@@ -9,6 +9,9 @@
 //   cell size and glyph placement from term/gfxterm.c, black-as-transparent
 //   over the background, "Booting `...'" and the LUKS passphrase strings.
 // * Linux v4.7: the VGA 8x16 console font and default console palette.
+// * Trisquel 7.0 "Belenos" (trisquelgnulinux/package-helpers, belenos): its
+//   GRUB entry names, and the Plymouth "trisquel-logo" splash (script.script,
+//   background and triskelion) with Plymouth 0.8.8's password dialog images.
 // The head of index.html decides whether to boot (first visit, ?boot, or
 // Restart); this script draws it on one canvas and then reveals the site.
 (function () {
@@ -42,8 +45,11 @@
   const ASSETS = 'assets/libreboot/';
   const GRUB_GRAY = '#a8a8a8'; // grub_video_fbstd_colors[7], light gray
   const GRUB_BLACK = '#000000';
-  const VGA = { gray: '#aaaaaa', green: '#55ff55', magenta: '#ff55ff', white: '#ffffff' }; // Linux vt palette
-  const OS = 'JordanHardee.com GNU/Linux-libre';
+  const GRUB_WHITE = '#fefefe'; // grub_video_fbstd_colors[15]
+  const VGA_GRAY = '#aaaaaa'; // Linux vt default palette, colour 7
+  const TRISQUEL = 'assets/trisquel/';
+  const OS = 'Trisquel GNU/Linux';
+  const KERNEL = '3.13.0-95-lowlatency';
   const LUKS_UUID = '5b1e9d42-7c3a-4f6e-9a2d-c08e71f4b3a6';
   const STOPPED = Symbol('stopped');
 
@@ -58,15 +64,21 @@
     { title: 'Poweroff  [p]', key: 'p', action: 'poweroff' },
     { title: 'Reboot  [r]', key: 'r', action: 'reboot' },
   ];
-  // What grub-mkconfig 2.02 writes to the encrypted disk's /boot/grub/grub.cfg.
+  // Trisquel 7's grub-mkconfig output on the encrypted disk. Trisquel's make-grub2
+  // renames "with Linux" to "with Linux-Libre"; Ubuntu's 05_debian_theme, which
+  // it keeps, sets menu_color_normal=white/black and highlight black/light-gray.
   const OS_MENU = [
     { title: OS, action: 'linux' },
     { title: `Advanced options for ${OS}`, action: 'advanced' },
+    { title: 'Memory test (memtest86+)', action: 'memtest' },
+    { title: 'Memory test (memtest86+, serial console 115200)', action: 'memtest' },
   ];
   const OS_ADVANCED = [
-    { title: `${OS}, with Linux linux-libre`, action: 'linux' },
-    { title: `${OS}, with Linux linux-libre (fallback initramfs)`, action: 'linux' },
+    { title: `${OS}, with Linux-Libre ${KERNEL}`, action: 'linux' },
+    { title: `${OS}, with Linux-Libre ${KERNEL} (recovery mode)`, action: 'linux' },
   ];
+  const GRUB_COLORS = { normal: GRUB_GRAY, highlightFg: GRUB_BLACK, highlightBg: GRUB_GRAY };
+  const TRISQUEL_COLORS = { normal: GRUB_WHITE, highlightFg: GRUB_BLACK, highlightBg: GRUB_GRAY };
   // grub-core/normal/menu_text.c print_message ().
   const HELP_SELECT = 'Use the \u2191 and \u2193 keys to select which entry is highlighted.';
   const HELP_BOOT = "Press enter to boot the selected OS, `e' to edit the commands before booting or `c' for a command-line.";
@@ -237,6 +249,7 @@
     ctx.imageSmoothingEnabled = true;
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, fbW, fbH);
+    if (phase && phase.paint) { phase.paint(); return; }
     if (!phase || !term) return;
     if (phase.background && screen.image) drawBackground(screen.image);
     ctx.imageSmoothingEnabled = false;
@@ -368,7 +381,7 @@
     return g;
   }
 
-  function drawMenu(term, entries, state, nested) {
+  function drawMenu(term, entries, state, nested, colors = GRUB_COLORS) {
     const g = menuGeometry(term.cols, term.rows, nested);
     state.geometry = g;
     if (state.selected < state.first) state.first = state.selected;
@@ -379,7 +392,8 @@
       term.goto(Math.max(0, Math.floor((term.cols - header.length) / 2)), g.emptyLines);
       term.write(header);
     }
-    if (g.border) {
+    if (g.border) { // drawn in the menu's normal colour
+      term.color(colors.normal);
       term.goto(g.firstX - 1, g.firstY - 1);
       term.write(BOX.ul + BOX.h.repeat(g.entryWidth + 1) + BOX.ur);
       for (let i = 0; i < g.num; i++) {
@@ -393,7 +407,7 @@
     for (let i = 0; i < g.num; i++) {
       const entry = entries[state.first + i];
       const highlight = state.first + i === state.selected;
-      term.color(highlight ? GRUB_BLACK : GRUB_GRAY, highlight ? GRUB_GRAY : null);
+      term.color(highlight ? colors.highlightFg : colors.normal, highlight ? colors.highlightBg : null);
       term.goto(g.firstX, g.firstY + i);
       if (g.num > 1) term.write(highlight ? '*' : ' ');
       const room = Math.max(0, end - term.x);
@@ -423,9 +437,9 @@
   }
 
   // Resolves with { index, auto } once an entry runs, or { back: true } on Esc in a nested menu.
-  function runMenu(entries, { timeout = -1, nested = false, hotkeys = false } = {}) {
+  function runMenu(entries, { timeout = -1, nested = false, hotkeys = false, colors = GRUB_COLORS } = {}) {
     const state = { selected: 0, first: 0, timeout };
-    const phase = setPhase({ font: fonts.grub, background: true, build: term => drawMenu(term, entries, state, nested) });
+    const phase = setPhase({ font: fonts.grub, background: true, build: term => drawMenu(term, entries, state, nested, colors) });
     screen.cursor = false; // menu_text.c hides the cursor while the menu is shown
     const redraw = () => { screen.term = newTerm(phase.font); phase.build(screen.term); invalidate(); };
     return cancellable((done, job) => {
@@ -551,7 +565,7 @@
     // search_grub crypto finds the distribution's grub.cfg and runs it with configfile.
     let menu = OS_MENU;
     for (;;) {
-      const choice = await runMenu(menu, { timeout: menu === OS_MENU ? 3 : -1, nested: true });
+      const choice = await runMenu(menu, { timeout: menu === OS_MENU ? 3 : -1, nested: true, colors: TRISQUEL_COLORS });
       if (choice.back) {
         if (menu === OS_MENU) return false;
         menu = OS_MENU;
@@ -559,6 +573,7 @@
       }
       const picked = menu[choice.index];
       if (picked.action === 'advanced') { menu = OS_ADVANCED; continue; }
+      if (picked.action === 'memtest') { grubConsole(picked, false); await wait(700); continue; }
       await bootLinux(picked, choice.auto);
       return true;
     }
@@ -566,7 +581,7 @@
 
   async function bootLinux(entry, auto) {
     const grub = grubConsole(entry, auto);
-    grub.print('Loading Linux linux-libre ...\n'); // util/grub.d/10_linux.in
+    grub.print(`Loading Linux ${KERNEL} ...\n`); // util/grub.d/10_linux.in
     await wait(450);
     grub.print('Loading initial ramdisk ...\n');
     await wait(1100); // gfxpayload=keep: GRUB's picture stays up until i915 takes over
@@ -575,83 +590,146 @@
     invalidate();
     await wait(380);
 
-    const linux = textPhase(fonts.vga, { blink: true, fg: VGA.gray });
+    // Written in the style of Trisquel 7's kernel with "quiet" removed, so the
+    // log shows until the initramfs starts Plymouth.
+    const linux = textPhase(fonts.vga, { blink: true, fg: VGA_GRAY });
     screen.cursor = true;
     const t = (time, text) => `[${time.toFixed(6).padStart(12)}] ${text}`;
     const fb = () => `${screen.term.cols}x${screen.term.rows}`;
     await linux.lines([
-      t(0, 'Linux version 4.7.2-gnu-1 (builduser@parabola) (gcc version 6.1.1 20160802 (GCC) ) #1 SMP PREEMPT Tue Aug 23 18:23:04 UTC 2016'),
-      t(0, 'Command line: BOOT_IMAGE=/boot/vmlinuz-linux-libre root=/dev/mapper/cryptroot rw cryptdevice=/dev/sda1:cryptroot'),
-      t(0, 'x86/fpu: Legacy x87 FPU detected.'),
+      t(0, 'Initializing cgroup subsys cpuset'),
+      t(0, 'Initializing cgroup subsys cpu'),
+      t(0, 'Initializing cgroup subsys cpuacct'),
+      t(0, `Linux version ${KERNEL} (trisquel@builder) (gcc version 4.8.4 (Trisquel 4.8.4-2ubuntu1~14.04.3) ) #142+7.0trisquel1 SMP PREEMPT Fri Aug 12 17:00:09 UTC 2016`),
+      t(0, `Command line: BOOT_IMAGE=/boot/vmlinuz-${KERNEL} root=/dev/mapper/matrix-rootvol ro splash`),
+      t(0, 'KERNEL supported cpus:'),
+      t(0, '  Intel GenuineIntel'),
+      t(0, '  AMD AuthenticAMD'),
+      t(0, '  Centaur CentaurHauls'),
       t(0, 'e820: BIOS-provided physical RAM map:'),
       t(0, 'BIOS-e820: [mem 0x0000000000000000-0x000000000009ffff] usable'),
       t(0, 'BIOS-e820: [mem 0x0000000000100000-0x00000000bf69ffff] usable'),
       t(0, 'NX (Execute Disable) protection: active'),
       t(0, 'DMI: LENOVO ThinkPad X200/ThinkPad X200, BIOS CBET4000 libreboot 09/07/2016'),
-      t(0, 'Memory: 7954220K/8174852K available (5976K kernel code, 1014K rwdata, 1828K rodata)'),
-      t(0.012000, 'Calibrating delay loop (skipped), value calculated using timer frequency.. 4788.09 BogoMIPS'),
-      t(0.064512, 'smpboot: CPU0: Intel(R) Core(TM)2 Duo CPU     P8600  @ 2.40GHz (family: 0x6, model: 0x17)'),
-      t(0.071339, 'x86: Booted up 1 node, 2 CPUs'),
-      t(0.102718, 'ACPI: Interpreter enabled'),
-      t(0.402113, 'ACPI: AC Adapter [AC] (on-line)'),
-      t(0.461278, 'Serial: 8250/16550 driver, 32 ports, IRQ sharing disabled'),
-      t(0.582950, '[drm] Initialized i915 1.6.0 20160425 for 0000:00:02.0 on minor 0'),
-      t(0.711204, 'fbcon: inteldrmfb (fb0) is primary device'),
+      t(0, 'Memory: 7952012K/8174852K available (7468K kernel code, 1148K rwdata, 3404K rodata, 1356K init, 1440K bss)'),
+      t(0.016000, 'Calibrating delay loop (skipped), value calculated using timer frequency.. 4788.09 BogoMIPS (lpj=9576180)'),
+      t(0.068412, 'smpboot: CPU0: Intel(R) Core(TM)2 Duo CPU     P8600  @ 2.40GHz (fam: 06, model: 17, stepping: 0a)'),
+      t(0.080112, 'x86: Booted up 1 node, 2 CPUs'),
+      t(0.108718, 'ACPI: Interpreter enabled'),
+      t(0.412113, 'ACPI: AC Adapter [AC] (on-line)'),
+      t(0.592950, '[drm] Initialized i915 1.6.0 20080730 for 0000:00:02.0 on minor 0'),
+      t(0.721204, 'fbcon: inteldrmfb (fb0) is primary device'),
       t(0.857731, `Console: switching to colour frame buffer device ${fb()}`),
       t(0.881469, 'i915 0000:00:02.0: fb0: inteldrmfb frame buffer device'),
       t(1.024587, 'ahci 0000:00:1f.2: AHCI 0001.0200 32 slots 4 ports 3 Gbps 0x3 impl SATA mode'),
       t(1.338210, 'ata1: SATA link up 3.0 Gbps (SStatus 123 SControl 300)'),
-      t(1.341127, 'ata1.00: ATA-8: ST9500325AS, 0002SDM1, max UDMA/133'),
       t(1.356004, 'sd 0:0:0:0: [sda] 976773168 512-byte logical blocks: (500 GB/466 GiB)'),
       t(1.379522, ' sda: sda1'),
       t(1.380134, 'sd 0:0:0:0: [sda] Attached SCSI disk'),
       t(1.524780, 'e1000e 0000:00:19.0 eth0: Intel(R) PRO/1000 Network Connection'),
-      t(1.743118, 'thinkpad_acpi: ThinkPad ACPI Extras v0.25'),
       t(1.799476, 'ath9k 0000:03:00.0 phy0: Atheros AR9280 Rev:2 mem=0xffffc90000a00000, irq=17'),
-      t(1.825330, 'Freeing unused kernel memory: 1244K (ffffffff81907000 - ffffffff81a3e000)'),
+      t(1.825330, 'Freeing unused kernel memory: 1356K (ffffffff81d2a000 - ffffffff81e7d000)'),
       260,
-      ':: running early hook [udev]',
-      'starting version 231',
-      ':: running hook [udev]',
-      ':: Triggering uevents...',
-      ':: running hook [encrypt]',
-      'A password is required to access the cryptroot volume:',
+      'Loading, please wait...', // initramfs-tools init
     ], 55);
-    linux.print('Enter passphrase for /dev/sda1: ');
-    await passphrase(1700);
-    linux.print('\n');
-    await wait(900);
-    await linux.lines([
-      ":: performing fsck on '/dev/mapper/cryptroot'",
-      '/dev/mapper/cryptroot: clean, 312455/7798784 files, 6014388/31190016 blocks',
-      ":: mounting '/dev/mapper/cryptroot' on real root",
-      t(6.912345, 'EXT4-fs (dm-0): mounted filesystem with ordered data mode. Opts: (null)'),
-      ':: running cleanup hook [udev]',
-      '',
-      [['Welcome to ', VGA.gray], [OS, VGA.magenta], ['!', VGA.gray]],
-      '',
-    ], 130);
-    const ok = text => [['[', VGA.gray], ['  OK  ', VGA.green], [`] ${text}`, VGA.gray]];
-    await linux.lines([
-      ok('Reached target Encrypted Volumes.'),
-      ok('Created slice System Slice.'),
-      ok('Listening on Journal Socket.'),
-      '         Mounting Temporary Directory...',
-      ok('Started Remount Root and Kernel File Systems.'),
-      ok('Mounted Temporary Directory.'),
-      ok('Started Journal Service.'),
-      ok('Reached target Local File Systems.'),
-      ok('Started udev Kernel Device Manager.'),
-      ok('Found device ST9500325AS 1.'),
-      ok('Started Network Manager.'),
-      ok('Reached target Network.'),
-      ok('Reached target Multi-User System.'),
-      '         Starting XP Desktop for jordanhardee.com...',
-      320,
-      ok('Started XP Desktop for jordanhardee.com.'),
-    ], 95);
     screen.cursor = false;
-    await wait(650);
+    await Promise.race([trisquelArt, wait(4000)]);
+    await wait(420);
+
+    // The initramfs starts Plymouth, and cryptroot asks for the disk passphrase
+    // through it. Once the disk unlocks, the triskelion breathes while Trisquel
+    // brings up the desktop.
+    const splash = trisquelSplash();
+    await wait(700);
+    await splashPassword(splash);
+    await wait(5200);
+    splash.state.quit = true; // quit_callback (): the logo returns to full opacity
+    invalidate();
+    await wait(300);
+  }
+
+  /* ---------- Trisquel 7 splash: Plymouth's "trisquel-logo" script theme ---------- */
+
+  // helpers/DATA/plymouth/script.script (Trisquel package-helpers, belenos): the
+  // background is scaled to the screen; the logo is centred at two thirds of
+  // the height; each of Plymouth's 50 refreshes a second advances its opacity
+  // along a cosine between 0.3 and 1 (0.25 Hz), except while a password is asked.
+  function trisquelSplash() {
+    const art = screen.trisquel || {};
+    const step = ((2 * 3.14) / 50) * 0.25; // logo.opacity_angle per refresh
+    const state = { status: 'normal', angle: 0, bullets: 0, dialog: false, quit: false, clock: performance.now() };
+    const draw = (image, x, y) => ctx.drawImage(image, Math.trunc(x), Math.trunc(y));
+    const phase = setPhase({
+      font: fonts.vga,
+      build() {},
+      paint() {
+        const { fbW, fbH } = screen;
+        const refreshes = Math.floor((performance.now() - state.clock) / 20);
+        if (refreshes > 0) {
+          state.clock += refreshes * 20;
+          if (state.status === 'normal' && !state.quit) state.angle += refreshes * step;
+        }
+        ctx.imageSmoothingEnabled = true;
+        if (art.background) ctx.drawImage(art.background, 0, 0, fbW, fbH); // bg_image.Scale (width, height)
+        if (art.logo) {
+          ctx.globalAlpha = state.quit ? 1 : ((Math.cos(state.angle) + 1) / 2) * (1 - 0.3) + 0.3;
+          draw(art.logo, fbW / 2 - art.logo.width / 2, (fbH / 3) * 2 - art.logo.height / 2);
+          ctx.globalAlpha = 1;
+        }
+        const { box, lock, entry, bullet } = art;
+        if (state.dialog && box && lock && entry && bullet) { // dialog_setup ()
+          const bx = fbW / 2 - box.width / 2;
+          const by = fbH / 2 - box.height / 2;
+          const lx = bx + box.width / 2 - (lock.width + entry.width) / 2;
+          const ex = lx + lock.width;
+          const ey = by + box.height / 2 - entry.height / 2;
+          draw(box, bx, by);
+          draw(lock, lx, by + box.height / 2 - lock.height / 2);
+          draw(entry, ex, ey);
+          for (let i = 0; i < state.bullets; i++) draw(bullet, ex + i * bullet.width, ey + entry.height / 2 - bullet.height / 2);
+        }
+        invalidate(); // Plymouth keeps refreshing
+      },
+    });
+    phase.state = state;
+    return phase;
+  }
+
+  // cryptroot's "Please unlock disk" through Plymouth: one bullet per key, Enter
+  // unlocks. Visitors may type; otherwise it is typed for them.
+  function splashPassword(splash, length = 12) {
+    const state = splash.state;
+    state.status = 'password';
+    state.dialog = true;
+    state.bullets = 0;
+    return cancellable((done, job) => {
+      let typed = false;
+      const submit = () => {
+        input.key = null;
+        input.tap = null;
+        state.dialog = false; // display_normal_callback (): the dialog fades out
+        state.status = 'normal';
+        done();
+      };
+      input.escape = null;
+      job.timer = setTimeout(() => {
+        job.interval = setInterval(() => {
+          if (state.bullets < length) { state.bullets += 1; return; }
+          clearInterval(job.interval);
+          job.timer = setTimeout(submit, 350);
+        }, 95);
+      }, 1100);
+      input.key = event => {
+        if (!typed) { typed = true; clearInterval(job.interval); state.bullets = 0; }
+        if (event.key === 'Enter') { submit(); return true; }
+        if (event.key === 'Backspace') state.bullets = Math.max(0, state.bullets - 1);
+        else if (event.key.length === 1) state.bullets += 1;
+        clearTimeout(job.timer);
+        job.timer = setTimeout(submit, 6000);
+        return true;
+      };
+      input.tap = submit;
+    });
   }
 
   /* ---------- Input ---------- */
@@ -698,6 +776,9 @@
 
   measure();
   invalidate();
+  const trisquelArt = Promise.all(['background.webp', 'trisquel_logo.png', 'box.png', 'lock.png', 'entry.png', 'bullet.png']
+    .map(name => loadImage(`${TRISQUEL}${name}`)))
+    .then(([background, logo, box, lock, entry, bullet]) => { screen.trisquel = { background, logo, box, lock, entry, bullet }; });
   const assets = Promise.all([
     fetch(`${ASSETS}boot-fonts.json?v=20261220`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
     loadImage(`${ASSETS}gnulove.jpg`),

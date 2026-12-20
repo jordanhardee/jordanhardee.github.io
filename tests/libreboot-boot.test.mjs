@@ -128,3 +128,45 @@ test('the background is Libreboot\'s gnulove.jpg, credited under CC BY 3.0', () 
   assert.match(load('assets/libreboot/SOURCES.md'), /Libreboot r20160907/);
   assert.match(load('assets/libreboot/DejaVu-LICENSE'), /Bitstream Vera/);
 });
+
+test('the encrypted disk boots Trisquel 7, with Trisquel\'s GRUB titles and colours', () => {
+  assert.match(boot, /const OS = 'Trisquel GNU\/Linux';/);
+  assert.match(boot, /const KERNEL = '3\.13\.0-95-lowlatency';/);
+  assert.ok(boot.includes('{ title: `${OS}, with Linux-Libre ${KERNEL}`, action: \'linux\' },'));
+  assert.ok(boot.includes('{ title: `${OS}, with Linux-Libre ${KERNEL} (recovery mode)`, action: \'linux\' },'));
+  assert.ok(boot.includes("{ title: 'Memory test (memtest86+)', action: 'memtest' },"));
+  assert.match(boot, /const TRISQUEL_COLORS = \{ normal: GRUB_WHITE, highlightFg: GRUB_BLACK, highlightBg: GRUB_GRAY \};/);
+  assert.match(boot, /const GRUB_WHITE = '#fefefe';/);
+  assert.match(boot, /`Loading Linux \$\{KERNEL\} \.\.\.\\n`/);
+  assert.match(boot, /'Loading, please wait\.\.\.'/);
+  assert.doesNotMatch(boot, /JordanHardee\.com GNU|systemd|mkinitcpio/);
+});
+
+test('the splash follows Trisquel\'s Plymouth script.script', () => {
+  assert.match(boot, /const step = \(\(2 \* 3\.14\) \/ 50\) \* 0\.25;/);
+  assert.match(boot, /state\.clock\) \/ 20\)/); // Plymouth's script plugin refreshes 50 times a second
+  assert.match(boot, /if \(state\.status === 'normal' && !state\.quit\) state\.angle \+= refreshes \* step;/);
+  assert.match(boot, /\(\(Math\.cos\(state\.angle\) \+ 1\) \/ 2\) \* \(1 - 0\.3\) \+ 0\.3/);
+  assert.match(boot, /draw\(art\.logo, fbW \/ 2 - art\.logo\.width \/ 2, \(fbH \/ 3\) \* 2 - art\.logo\.height \/ 2\);/);
+  assert.match(boot, /ctx\.drawImage\(art\.background, 0, 0, fbW, fbH\);/);
+  assert.match(boot, /const lx = bx \+ box\.width \/ 2 - \(lock\.width \+ entry\.width\) \/ 2;/);
+  assert.match(boot, /draw\(bullet, ex \+ i \* bullet\.width, ey \+ entry\.height \/ 2 - bullet\.height \/ 2\)/);
+});
+
+test('the splash art is Trisquel\'s and Plymouth\'s, credited', () => {
+  const sha = name => createHash('sha256').update(readFileSync(new URL(`../assets/trisquel/${name}`, import.meta.url))).digest('hex');
+  assert.equal(sha('trisquel_logo.png'), '72bfc9f4fdb932391fdad5384f4b73d9faf8f0aedf0eefaa7435438a1bdfa7c7');
+  assert.equal(sha('box.png'), 'c6fc05a27a4a4eb6df0dbf9d58d4c95df67a26e7b6e356448dea3aecbdf89ada');
+  assert.equal(sha('lock.png'), '1b6651c9cd435501224c7593c1efdc086bd4e9599ff839fa757528ba5e3d8ac4');
+  assert.equal(sha('entry.png'), 'ea8b2bb15cd1c7ee4fe17bb55854e7ea8f1ec0308f3dc14e1a484904fd6163b0');
+  assert.equal(sha('bullet.png'), '490967949a9c20602c7293b3ce1e311d15de3966896bba0a54eaf94f2ea4ce1f');
+  const webp = readFileSync(new URL('../assets/trisquel/background.webp', import.meta.url));
+  assert.equal(webp.subarray(0, 4).toString(), 'RIFF');
+  assert.equal(webp.subarray(12, 16).toString(), 'VP8L'); // lossless
+  for (const name of ['background.webp', 'trisquel_logo.png', 'box.png', 'lock.png', 'entry.png', 'bullet.png']) {
+    assert.ok(boot.includes(`'${name}'`), name);
+  }
+  assert.match(site, /<h3>Trisquel splash screen<\/h3>/);
+  assert.match(load('assets/trisquel/SOURCES.md'), /package-helpers/);
+  assert.match(load('assets/trisquel/COPYING'), /Version 3, 29 June 2007/);
+});

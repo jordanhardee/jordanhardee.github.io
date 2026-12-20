@@ -3,8 +3,10 @@
 On a first visit (or Start > Restart, or `?boot`), the site boots like a 2016
 Libreboot ThinkPad X200 with a fully encrypted disk: Libreboot's GRUB menu over
 the GNU-and-Tux background, GRUB's LUKS passphrase prompt, the disk's own GRUB
-menu, then Linux-libre, the initramfs passphrase prompt, systemd, and the
+menu (Trisquel 7.0 "Belenos"), its Linux-Libre kernel, Trisquel's Plymouth
+splash asking for the disk passphrase, the breathing triskelion, and the
 desktop. `js/libreboot-boot.js` draws it; the head of `index.html` decides when.
+The Trisquel part is described in [`assets/trisquel/SOURCES.md`](../trisquel/SOURCES.md).
 
 It is recreated from source code, not screenshots:
 
@@ -29,9 +31,9 @@ It is recreated from source code, not screenshots:
   background and the 2-pixel cursor (`term/gfxterm.c`), and the LUKS
   messages (`disk/luks.c`).
 - **Linux v4.7**: the console font (`lib/fonts/font_8x16.c`) and the default
-  console palette. The kernel, initramfs and systemd messages are written in
-  the style of a 2016 Parabola GNU/Linux-libre boot; they are not a log from a
-  real machine.
+  console palette. The kernel messages are written in the style of a 2016
+  Trisquel 7 boot (its 3.13 lowlatency Linux-Libre kernel) with `quiet`
+  removed; they are not a log from a real machine.
 
 ## Files and licences
 
