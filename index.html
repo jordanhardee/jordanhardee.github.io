@@ -6,7 +6,9 @@
     <link rel="icon" href="/assets/img/icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Jordan's personal website.">
-    <link rel="stylesheet" href="css/style.css?v=xp-refresh-1">
+    <link rel="stylesheet" href="css/style.css?v=rtm-8">
+    <link rel="stylesheet" href="css/luna.css?v=rtm-8">
+    <link rel="stylesheet" href="css/player.css?v=rtm-8">
     <link rel="stylesheet" href="css/jpod.css?v=20261220-sbsettings">
     <script>
       // Libreboot boot screen (js/libreboot-boot.js): once per browser, on ?boot, or from Start > Restart.
@@ -387,7 +389,9 @@
         </div>
         <div class="xp-app-body cp-body" id="control-panel">
           <div class="cp-toolbar">
-            <button id="cp-back" disabled><b>←</b> Back</button>
+            <button id="cp-back" disabled><img src="assets/era/back.png" alt=""> Back</button>
+            <button id="cp-forward" disabled title="Forward"><img src="assets/era/forward.png" alt="Forward"></button>
+            <button id="cp-up" disabled title="Up"><img src="assets/era/up.png" alt="Up"></button>
             <label>Address</label><span><img src="assets/windows-xp/control.ico" alt="">Control Panel</span>
           </div>
           <div class="cp-content">
@@ -397,15 +401,10 @@
             <div class="cp-main">
               <h2 id="cp-title">Pick a category</h2>
               <div id="cp-categories">
-                <button data-page="cp-display"><img src="assets/windows-xp/display.png" alt="">Appearance and Themes</button>
-                <button data-page="cp-sounds"><img src="assets/windows-xp/sound.png" alt="">Sounds and Audio Devices</button>
-                <button data-page="cp-saver"><img src="assets/windows-xp/saver.png" alt="">Screen Saver</button>
+                <button data-page="cp-display"><img src="assets/era/Appearance.png" alt="">Appearance and Themes</button>
+                <button data-page="cp-sounds"><img src="assets/era/AudioDevices.png" alt="">Sounds and Audio Devices</button>
+                <button data-page="cp-saver"><img src="assets/era/DisplayProperties.png" alt="">Screen Saver</button>
               </div>
-              <fieldset id="cp-display" hidden>
-                <legend>Desktop</legend>
-
-                <label><input type="checkbox" id="cp-shortcuts" checked> Show application shortcuts</label>
-              </fieldset>
               <fieldset id="cp-sounds" hidden>
                 <legend>Sound scheme</legend>
                 <label><input type="checkbox" id="cp-session" checked> Play Windows XP system sounds</label>
@@ -413,25 +412,13 @@
                 <label>Program event <select id="cp-event"><option>Startup</option><option>Shutdown</option><option>Logoff</option><option>Logon</option></select></label>
                 <button id="cp-play">▶ Play sound</button>
               </fieldset>
-              <fieldset id="cp-saver" hidden>
-                <legend>Screen saver</legend>
-                <select id="cp-effect" aria-label="Screen saver">
-                  <option value="random">Random</option><option value="xp">Windows XP</option>
-                  <option value="flying">Flying Windows</option><option value="plumbing">3D Pipes</option>
-                  <option value="warp">Starfield Simulation</option><option value="lines">Mystify</option>
-                  <option value="bounce">JordanHardee.com</option><option value="none">(None)</option>
-                </select>
-                <label>Wait <select id="cp-delay"><option>1</option><option>3</option><option selected>5</option><option>10</option><option>15</option><option>30</option></select> minutes</label>
-                <label><input type="checkbox" id="cp-banner" checked> Rotate JordanHardee.com in front</label>
-                <button id="cp-show">Preview</button>
-              </fieldset>
             </div>
           </div>
         </div>
       </section>
       <section class="xp-app-window media-panel module-closed" data-window="media-player" aria-labelledby="media-heading">
         <div class="xp-app-header">
-          <h2 id="media-heading"><img class="xp-task-icon xp-art" src="assets/windows-xp/player.png" alt=""> Windows Media Player</h2>
+          <h2 id="media-heading"><img class="xp-task-icon xp-art" src="assets/era/WindowsMediaPlayer9.png" alt=""> Windows Media Player</h2>
           <span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize Windows Media Player" title="Minimize to taskbar">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize Windows Media Player" title="Maximize Windows Media Player">□</button><button class="xp-close module-close-button" type="button" aria-label="Close Windows Media Player" title="Close Windows Media Player">×</button></span>
         </div>
         <div class="xp-app-body media-body" id="media-player">
@@ -442,48 +429,59 @@
             <details><summary>Tools</summary><div><button data-command="media-mute">Mute / Unmute</button></div></details>
             <details><summary>Help</summary><div><button data-command="media-about">About Windows Media Player</button></div></details>
           </nav>
-          <input hidden id="media-file" type="file" accept="audio/*" multiple>
-          <dialog id="media-about"><strong>Windows Media Player for Windows XP</strong><p>A browser recreation of version 8.00.</p><form method="dialog"><button>OK</button></form></dialog>
-          <div class="media-brand"><img src="assets/windows-xp/player.png" alt="">Windows Media Player<span></span><button id="media-list-toggle" aria-pressed="true" title="Show or hide playlist">Playlist</button></div>
-          <div class="media-main">
+          <input hidden id="media-file" type="file" accept="audio/*,video/*" multiple>
+          <dialog id="media-about"><strong>Windows Media Player for Windows XP</strong><p>Version 8.00.00.4477 skin. Browser adaptation using web-xp.</p><form method="dialog"><button>OK</button></form></dialog>
+          <div class="wmp-frame">
+            <div class="wmp-shell"></div>
+            <button id="media-menubar" title="Show or hide menu bar" aria-label="Show menu bar" aria-pressed="true"></button>
+            <button id="media-shuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false"></button>
+            <button id="media-eq" title="Graphic equalizer" aria-label="Graphic equalizer" aria-pressed="false"></button>
+            <button id="media-list-toggle" title="Show Playlist" aria-label="Show Playlist" aria-pressed="true"></button>
+            <button id="media-loop" title="Repeat" aria-label="Repeat" aria-pressed="false"></button>
+            <select id="media-choice" aria-label="Playlist"><option>Now Playing</option><option>Media Library</option><option>Add files…</option></select>
             <nav class="media-features" aria-label="Player features">
-              <button id="media-playing" aria-pressed="true">Now Playing</button>
-              <button disabled>Media Guide</button>
-              <button disabled>Copy from CD</button>
-              <button id="media-library" aria-pressed="false">Media Library</button>
-              <button disabled>Radio Tuner</button>
-              <button disabled>Copy to CD or Device</button>
-              <button id="media-skin" aria-pressed="false">Skin Chooser</button>
+              <button id="media-playing" aria-pressed="true">Now<br>Playing</button>
+              <button disabled>Media<br>Guide</button>
+              <button disabled>Copy<br>from CD</button>
+              <button id="media-library" aria-pressed="false">Media<br>Library</button>
+              <button disabled>Radio<br>Tuner</button>
+              <button disabled>Copy to CD<br>or Device</button>
+              <button id="media-skin" aria-pressed="false">Skin<br>Chooser</button>
             </nav>
-            <div class="media-stage">
-              <canvas class="media-canvas" id="media-canvas" aria-label="Music visualization"></canvas>
-              <div class="media-now" aria-live="polite"><strong id="media-title">Pick a track</strong><span id="media-artist">Windows Media Player</span></div>
-              <div class="media-presets">
-                <button id="media-viz-back" title="Previous visualization" aria-label="Previous visualization">◀</button>
-                <select id="media-viz-name" aria-label="Visualization"></select>
-                <button id="media-viz" title="Next visualization" aria-label="Next visualization">▶</button>
-                <button id="media-expand" title="Full screen" aria-label="Full screen">⛶</button>
+            <button id="media-handle" title="Show or hide taskbar" aria-label="Show feature taskbar" aria-pressed="true"></button>
+            <div class="media-main">
+              <div class="media-stage">
+                <div class="media-now" aria-live="polite"><span id="media-artist"></span><strong id="media-title"></strong></div>
+                <canvas id="media-canvas" aria-label="Music visualization"></canvas>
+                <div class="media-presets">
+                  <button id="media-viz-back" title="Previous visualization" aria-label="Previous visualization"></button>
+                  <select id="media-viz-name" aria-label="Visualization"></select>
+                  <button id="media-viz" title="Next visualization" aria-label="Next visualization"></button>
+                  <button id="media-expand" title="Full screen" aria-label="Full screen"></button>
+                </div>
+                <div id="media-bands" hidden></div>
               </div>
+              <aside class="media-playlist" aria-label="Playlist">
+                <div class="media-playlist-head">Now Playing</div>
+                <ol id="media-tracks"></ol>
+                <button id="media-add">+ Add to Playlist…</button>
+              </aside>
             </div>
-            <aside class="media-playlist" aria-label="Playlist">
-              <div class="media-playlist-head">Now Playing</div>
-              <ol class="media-tracks" id="media-tracks"></ol>
-            </aside>
-          </div>
-          <div class="media-controls">
-            <input class="media-seek" id="media-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
-            <div class="media-buttons">
-              <button class="media-btn" id="media-prev" type="button" aria-label="Previous track" title="Previous">⏮</button>
-              <button class="media-btn media-play" id="media-play" type="button" aria-label="Play" title="Play">▶</button>
-              <button class="media-btn" id="media-stop" type="button" aria-label="Stop" title="Stop">■</button>
-              <button class="media-btn" id="media-next" type="button" aria-label="Next track" title="Next">⏭</button>
-              <span class="media-time" id="media-time">0:00 / 0:00</span>
-
-              <div class="media-volume"><button id="media-mute" aria-label="Mute" aria-pressed="false" title="Mute"><svg width="17" height="16" viewBox="0 0 17 16"><path d="M1 6H4L9 2V14L4 10H1Z" fill="currentColor"/><path d="M11 5Q15 8 11 11M13 2Q19 8 13 14" stroke="currentColor" fill="none"/></svg></button><input id="media-volume" type="range" min="0" max="100" value="80" aria-label="Volume"></div>
+            <div class="media-marquee"><span id="media-status" role="status">Ready</span><span id="media-time"></span></div>
+            <div class="media-controls">
+              <button id="media-play" aria-label="Play" title="Play"></button>
+              <button id="media-stop" aria-label="Stop" title="Stop"></button>
+              <button id="media-prev" aria-label="Previous track" title="Previous"></button>
+              <button id="media-next" aria-label="Next track" title="Next"></button>
+              <button id="media-rew" aria-label="Rewind" title="Rewind"></button>
+              <input id="media-seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+              <button id="media-ff" aria-label="Fast forward" title="Fast forward"></button>
+              <button id="media-mute" aria-label="Mute" aria-pressed="false" title="Mute"></button>
+              <input id="media-volume" type="range" min="0" max="100" value="80" aria-label="Volume">
             </div>
+            <button id="media-compact" title="Skin Mode" aria-label="Skin Mode"></button>
           </div>
         </div>
-        <div class="xp-app-footer"><span id="media-status" role="status">Ready</span></div>
       </section>
       <section class="xp-app-window terminal-panel cmd-terminal-panel module-closed" data-window="cmd-terminal" aria-labelledby="cmd-heading">
         <div class="xp-app-header"><h2 id="cmd-heading"><span class="xp-app-icon xp-terminal-icon" aria-hidden="true">C:\</span> Command Prompt</h2>
@@ -672,7 +670,7 @@
       </section>
       <section class="xp-app-window graphcalc-panel module-closed" data-window="graph-calculator" aria-labelledby="graphcalc-heading">
         <div class="xp-app-header">
-          <h2 id="graphcalc-heading"><img class="xp-app-icon xp-art" src="assets/xp-icons/graphcalc.svg" alt=""> Graphing Calculator</h2>
+          <h2 id="graphcalc-heading"><img class="xp-app-icon xp-art" src="assets/era/Calculator.png" alt=""> Graphing Calculator</h2>
           <span class="xp-window-controls"><button class="xp-text-decrease" type="button" aria-label="Decrease Calculator text size" title="Smaller text">−</button><button class="xp-text-increase" type="button" aria-label="Increase Calculator text size" title="Larger text">+</button><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize Calculator" title="Minimize to taskbar">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize Calculator" title="Maximize Calculator">□</button><button class="xp-close module-close-button" type="button" aria-label="Close Calculator" title="Close Calculator">×</button></span>
         </div>
         <div class="xp-app-body graphcalc-body">
@@ -829,6 +827,66 @@
         </div>
       </section>
     </div>
+    <dialog id="display-properties" aria-labelledby="dp-title">
+      <div class="dp-heading"><strong id="dp-title">Display Properties</strong><button id="dp-help" aria-label="Help">?</button><button id="dp-close" aria-label="Close">×</button></div>
+      <div class="dp-tabs" role="tablist" aria-label="Display properties">
+        <button role="tab" data-tab="themes">Themes</button><button role="tab" data-tab="desktop">Desktop</button><button role="tab" data-tab="saver">Screen Saver</button><button role="tab" data-tab="appearance">Appearance</button><button role="tab" data-tab="settings">Settings</button>
+      </div>
+      <div class="dp-pane">
+        <div data-view="themes appearance">
+          <div class="dp-sample">
+            <div class="dp-inactive">Inactive Window</div>
+            <div class="dp-active"><strong>Active Window</strong><div>Normal　 Disabled　 Selected</div><p>Window Text</p></div>
+            <div class="dp-message"><strong>Message Box</strong><span>Message Text</span><button disabled>OK</button></div>
+          </div>
+          <label>Windows and buttons<select disabled><option>Windows XP style</option></select></label>
+          <label>Color scheme<select id="cp-theme"><option value="blue">Default (blue)</option><option value="olive">Olive Green</option><option value="silver">Silver</option></select></label>
+          <label>Font size<select id="cp-font"><option>Normal</option><option>Large Fonts</option><option>Extra Large Fonts</option></select></label>
+        </div>
+        <div data-view="desktop settings" hidden>
+          <div class="dp-monitor"><div class="dp-wall"></div></div>
+          <fieldset data-view="desktop"><legend>Desktop</legend>
+            <label><input type="checkbox" id="cp-shortcuts" checked> Show application shortcuts</label>
+          </fieldset>
+          <fieldset data-view="settings"><legend>Screen resolution</legend>
+            <output id="dp-resolution"></output><p>The desktop follows your browser window.</p>
+          </fieldset>
+        </div>
+        <div data-view="saver" hidden>
+          <div class="dp-monitor"><div id="cp-monitor"></div></div>
+          <fieldset><legend>Screen saver</legend>
+            <div class="dp-options">
+              <select id="cp-effect" aria-label="Screen saver">
+                <option value="none">(None)</option>
+                <optgroup label="Windows XP">
+                  <option value="flower">3D FlowerBox</option><option value="objects">3D Flying Objects</option><option value="plumbing">3D Pipes</option><option value="text">3D Text</option>
+                  <option value="curves">Beziers</option><option value="blank">Blank</option><option value="marquee">Marquee</option><option value="lines">Mystify</option><option value="warp">Starfield</option><option value="xp" selected>Windows XP</option>
+                </optgroup>
+                <optgroup label="Windows 98">
+                  <option value="98-flower">3D Flower Box</option><option value="98-plumbing">3D Pipes</option><option value="98-text">3D Text</option>
+                  <option value="flying">Flying Windows</option><option value="98-lines">Mystify Your Mind</option><option value="98-warp">Starfield Simulation</option>
+                </optgroup>
+                <optgroup label="JordanHardee.com"><option value="bounce">JordanHardee.com</option><option value="random">Random</option></optgroup>
+              </select>
+              <button id="cp-config">Settings</button><button id="cp-show">Preview</button>
+            </div>
+            <div class="dp-wait"><label>Wait: <input id="cp-delay" type="number" min="1" max="999" value="5" required> minutes</label>
+              <label title="Browser previews cannot lock your computer"><input disabled type="checkbox"> On resume, password protect</label>
+            </div>
+          </fieldset>
+          <fieldset class="dp-power"><legend>Monitor power</legend><img src="assets/era/PowerOptions.png" alt="">
+            <span>To adjust monitor power settings and save energy, click Power.</span>
+            <button id="dp-power">Power…</button>
+          </fieldset>
+        </div>
+      </div>
+      <div class="dp-actions"><button id="dp-ok">OK</button><button id="dp-cancel">Cancel</button><button id="dp-apply" disabled>Apply</button></div>
+    </dialog>
+    <dialog id="dp-config" aria-labelledby="dp-caption">
+      <div class="dp-heading"><strong id="dp-caption">Settings</strong></div>
+      <form method="dialog"><div id="dp-fields"></div><div class="dp-actions"><button value="ok">OK</button><button value="cancel">Cancel</button></div></form>
+    </dialog>
+    <dialog id="dp-info"><p></p><form method="dialog"><button>OK</button></form></dialog>
     <nav class="xp-start-menu" id="xp-start-menu" aria-label="Start menu" hidden>
       <div class="xp-menu-user">
         <img class="xp-menu-avatar" src="floppa.jpeg" alt="Floppa, the caracal wearing sunglasses">
@@ -842,7 +900,7 @@
               <button class="xp-menu-item" type="button" data-open-window="contact"><img class="xp-app-icon xp-art" src="assets/xp-icons/contact.svg" alt=""><span class="xp-menu-label"><strong>E-mail</strong><small>Contact Jordan</small></span></button>
             </div>
             <div class="xp-menu-shortcuts">
-              <button class="xp-menu-item" type="button" data-open-window="media-player"><img class="xp-app-icon xp-art" src="assets/windows-xp/player.png" alt=""><span class="xp-menu-label"><strong>Windows Media Player</strong></span></button>
+              <button class="xp-menu-item" type="button" data-open-window="media-player"><img class="xp-app-icon xp-art" src="assets/era/WindowsMediaPlayer9.png" alt=""><span class="xp-menu-label"><strong>Windows Media Player</strong></span></button>
               <button class="xp-menu-item" type="button" data-open-window="guestbook"><img class="xp-app-icon xp-art" src="assets/xp-icons/guestbook.svg" alt=""><span class="xp-menu-label"><strong>Guestbook.exe</strong></span></button>
               <button class="xp-menu-item" type="button" data-open-window="hacker-news"><img class="xp-task-icon xp-art" src="assets/xp-icons/hn.svg" alt=""><span class="xp-menu-label"><strong>Hacker News</strong></span></button>
               <button class="xp-menu-item" type="button" data-open-window="cyberchef"><img class="xp-app-icon xp-art" src="assets/xp-icons/chef.svg" alt=""><span class="xp-menu-label"><strong>CyberChef</strong></span></button>
@@ -894,7 +952,7 @@
           <button class="xp-menu-item xp-folder-toggle" type="button" data-folder-toggle aria-expanded="false" aria-controls="xp-folder-apps"><span class="xp-folder-icon" aria-hidden="true"></span><span class="xp-menu-label"><strong>Science &amp; Math</strong></span><span class="xp-folder-caret" aria-hidden="true">▸</span></button>
           <div class="xp-folder-contents" id="xp-folder-apps" hidden>
             <button class="xp-menu-item" type="button" data-open-window="unit-converter"><img class="xp-app-icon xp-art" src="assets/xp-icons/converter.svg" alt=""><span class="xp-menu-label"><strong>Unit Converter</strong><small>Scientific and everyday units</small></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="graph-calculator"><img class="xp-app-icon xp-art" src="assets/xp-icons/graphcalc.svg" alt=""><span class="xp-menu-label"><strong>Graphing Calculator</strong><small>Scientific calculator and graphs</small></span></button>
+            <button class="xp-menu-item" type="button" data-open-window="graph-calculator"><img class="xp-app-icon xp-art" src="assets/era/Calculator.png" alt=""><span class="xp-menu-label"><strong>Graphing Calculator</strong><small>Scientific calculator and graphs</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="fractal-explorer"><img class="xp-app-icon xp-art" src="assets/xp-icons/fractal.svg" alt=""><span class="xp-menu-label"><strong>Fractal Explorer</strong><small>Explore mathematical fractals</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="stellarium"><img class="xp-app-icon xp-art" src="assets/xp-icons/stellarium.svg" alt=""><span class="xp-menu-label"><strong>Stellarium Web</strong><small>Interactive sky chart</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="nasa-apod"><img class="xp-task-icon xp-art" src="assets/xp-icons/apod.svg" alt=""><span class="xp-menu-label"><strong>NASA APOD</strong></span></button>
@@ -924,7 +982,7 @@
             <button class="xp-menu-item" type="button" data-open-window="credits"><img class="xp-app-icon xp-art" src="assets/xp-icons/credits.svg" alt=""><span class="xp-menu-label"><strong>Credits</strong></span></button>
           </div>
         </div>
-        <button class="xp-menu-item" type="button" data-open-window="media-player"><img class="xp-app-icon xp-art" src="assets/windows-xp/player.png" alt=""><span class="xp-menu-label"><strong>Windows Media Player</strong><small>Music with visualizations</small></span></button>
+        <button class="xp-menu-item" type="button" data-open-window="media-player"><img class="xp-app-icon xp-art" src="assets/era/WindowsMediaPlayer9.png" alt=""><span class="xp-menu-label"><strong>Windows Media Player</strong><small>Music with visualizations</small></span></button>
           </div>
           <button class="xp-all-programs" id="xp-all-programs-toggle" type="button" aria-expanded="false" aria-controls="xp-program-list"><span id="xp-all-programs-label">All Programs</span><span class="xp-all-programs-arrow" aria-hidden="true">▶</span></button>
         </div>
@@ -939,7 +997,7 @@
           <div class="xp-menu-side-group xp-menu-preferences">
             <button class="xp-menu-item" data-open-window="control-panel" type="button"><img class="xp-menu-image-icon" src="assets/windows-xp/control.ico" alt=""><span class="xp-menu-label"><strong>Control Panel</strong></span></button>
             <button class="xp-menu-item xp-fart-toggle" id="xp-fart-toggle" type="button" role="switch" aria-checked="true">
-              <img class="xp-menu-image-icon" src="assets/windows-xp/sound.png" alt="">
+              <img class="xp-menu-image-icon" src="assets/era/AudioDevices.png" alt="">
               <span class="xp-menu-label"><strong>Fart Mode</strong></span>
               <span class="xp-switch-track" aria-hidden="true"><span></span></span>
             </button>
@@ -1090,7 +1148,7 @@
       </div>
     </div>
     <footer class="xp-taskbar" aria-label="Desktop taskbar">
-      <button class="xp-start" type="button" id="xp-start-button" aria-controls="xp-start-menu" aria-expanded="false"><img src="assets/windows-xp/flag.png" alt="" width="22" height="22"> <span id="xp-start-label">start</span></button>
+      <button class="xp-start" type="button" id="xp-start-button" aria-controls="xp-start-menu" aria-expanded="false"><span class="xp-start-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span> <span id="xp-start-label">start</span></button>
       <div class="xp-task-list" role="group" aria-label="Application windows">
         <button class="xp-task-button module-task-hidden" type="button" data-window="mitre-attack" aria-label="Restore MITRE ATT&CK" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/attack.svg" alt=""><span class="xp-task-label">MITRE ATT&amp;CK</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="mitre-atlas" aria-label="Restore MITRE ATLAS" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/atlas.svg" alt=""><span class="xp-task-label">MITRE ATLAS</span></button>
@@ -1106,7 +1164,7 @@
         <button class="xp-task-button module-task-hidden" type="button" data-window="doom" aria-label="Restore DOOM" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/doom.svg" alt=""><span class="xp-task-label">DOOM.exe</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="space-cadet-pinball" aria-label="Restore 3D Pinball" aria-pressed="false"><img class="xp-task-image-icon" src="assets/nostalgia/xp/space-cadet-pinball.png" alt=""><span class="xp-task-label">3D Pinball</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="control-panel" aria-label="Restore Control Panel" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/windows-xp/control.ico" alt=""><span class="xp-task-label">Control Panel</span></button>
-        <button class="xp-task-button module-task-hidden" type="button" data-window="media-player" aria-label="Restore Windows Media Player" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/windows-xp/player.png" alt=""><span class="xp-task-label">Windows Media Player</span></button>
+        <button class="xp-task-button module-task-hidden" type="button" data-window="media-player" aria-label="Restore Windows Media Player" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/era/WindowsMediaPlayer9.png" alt=""><span class="xp-task-label">Windows Media Player</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="cmd-terminal" aria-label="Restore Command Prompt" aria-pressed="false"><span class="xp-task-icon xp-terminal-icon" aria-hidden="true">C:\</span><span class="xp-task-label">CMD</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="kali-terminal" aria-label="Restore Kali terminal" aria-pressed="false"><span class="xp-task-icon xp-kali-icon" aria-hidden="true">#</span><span class="xp-task-label">Kali Terminal</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="contact" aria-label="Restore Contact" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/contact.svg" alt=""><span class="xp-task-label">Contact</span></button>
@@ -1116,7 +1174,7 @@
         <button class="xp-task-button module-task-hidden" type="button" data-window="solitaire" aria-label="Restore Solitaire" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/solitaire.svg" alt=""><span class="xp-task-label">Solitaire</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="chess" aria-label="Restore Chess" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/chess.svg" alt=""><span class="xp-task-label">Chess</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="unit-converter" aria-label="Restore Unit Converter" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/converter.svg" alt=""><span class="xp-task-label">Unit Converter</span></button>
-        <button class="xp-task-button module-task-hidden" type="button" data-window="graph-calculator" aria-label="Restore Graph Calculator" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/graphcalc.svg" alt=""><span class="xp-task-label">Graphing Calculator</span></button>
+        <button class="xp-task-button module-task-hidden" type="button" data-window="graph-calculator" aria-label="Restore Graph Calculator" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/era/Calculator.png" alt=""><span class="xp-task-label">Graphing Calculator</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="fractal-explorer" aria-label="Restore Fractal Explorer" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/fractal.svg" alt=""><span class="xp-task-label">Fractal Explorer</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="stellarium" aria-label="Restore Stellarium Web" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/stellarium.svg" alt=""><span class="xp-task-label">Stellarium Web</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="about" aria-label="Restore About Me" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/about.svg" alt=""><span class="xp-task-label">About Me</span></button>
@@ -1139,7 +1197,7 @@
     <script src="js/daily-office.js?v=20261029-xp-lazy-offices"></script>
     <script src="js/module-fullscreen.js?v=xp-refresh-1"></script>
     <script src="js/window-text-size.js?v=20261029-first-launch"></script>
-    <script src="js/window-manager.js?v=20261220-sbsettings"></script>
+    <script src="js/window-manager.js?v=rtm-8"></script>
     <script src="js/internet-explorer.js?v=20261104-ie6-back"></script>
     <script src="js/cursor-phreak.js?v=20261104-fixed-toolbar-icon"></script>
     <script src="js/visitor-counter.js?v=20261104-visitor-counter"></script>
@@ -1165,14 +1223,16 @@
     <script src="js/release-cats.js?v=20261108-catfish"></script>
     <script src="js/floppa-friday.js?v=20261107-friday-toggle"></script>
     <script src="js/start-menu.js?v=xp-refresh-1"></script>
-    <script src="js/control-panel.js?v=xp-refresh-1"></script>
+    <script src="js/control-panel.js?v=rtm-8"></script>
     <script src="js/xp-session.js?v=20261220-sounds"></script>
-    <script src="js/desktop-apps.js?v=20261220-app-icons"></script>
+    <script src="js/desktop-apps.js?v=rtm-8"></script>
     <script src="js/desktop-icons.js?v=20261220-app-icons"></script>
     <script src="js/jpod.js?v=20261220-extra-pages"></script>
     <script src="js/music.js?v=20261219-space-cadet-pinball"></script>
-    <script src="js/media-player.js?v=xp-refresh-1"></script>
-    <script src="js/screensaver.js?v=20261220-effects"></script>
+    <script src="assets/era/visualizations.js"></script>
+    <script src="js/media-player.js?v=rtm-8"></script>
+    <script src="assets/era/classic.js"></script>
+    <script src="js/screensaver.js?v=rtm-8"></script>
     <script src="js/kali-soundtrack.js?v=20261220-self-hosted-pinball"></script>
     <script src="js/aquarium-construction.js?v=20261110-animated-glass-repair"></script>
   </body>

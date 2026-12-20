@@ -123,7 +123,14 @@ test('the media player and screensavers are wired in', () => {
   assert.match(saver, /const IDLE_MS = 5 \* 60 \* 1000;/);
   assert.match(saver, /\['pointerdown', 'keydown', 'wheel', 'touchstart'\]/);
   assert.doesNotMatch(saver, /'mousemove'|'pointermove'/);
-  for (const kind of ['plumbing', 'warp', 'lines', 'bounce']) assert.match(saver, new RegExp(`\\b${kind}\\(ctx`));
+  const classic = read('assets/era/classic.js');
+  for (const kind of ['plumbing','warp','lines','flower','objects','text']) {
+    assert.ok(classic.includes(kind + ':create'));
+    assert.ok(html.includes('value="' + kind + '"'));
+  }
+  assert.match(saver, /bounce\(ctx/);
+  assert.match(html, /optgroup label="Windows 98"/);
+  assert.match(html, /optgroup label="Windows XP"/);
 });
 
 test('SBSettings, Music and power use the iPod controls and local system sounds', () => {
@@ -146,7 +153,7 @@ test('desktop artwork is cloned from consistent Start menu images', () => {
     map.set(app, src);
   }
   assert.ok(map.size >= 25);
-  assert.equal(map.get('media-player'), 'assets/windows-xp/player.png');
+  assert.equal(map.get('media-player'), 'assets/era/WindowsMediaPlayer9.png');
   assert.match(read('js/desktop-apps.js'), /art.cloneNode\(true\)/);
 });
 

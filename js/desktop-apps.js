@@ -51,4 +51,23 @@
     });
     desk.append(button);
   }
+
+  // Keep the glass, sign and hit target together in the free space between
+  // the shortcut columns. Nothing about the damage or water simulation changes.
+  const left = document.querySelector('.desktop-icon-museum');
+  function placeGlass() {
+    // The desktop changes column count at compact breakpoints.
+    const start = Math.max(...[...left.querySelectorAll('.nostalgia-icon-grid > *')].map(icon => icon.getBoundingClientRect().right));
+    const end = desk.offsetWidth ? desk.getBoundingClientRect().left : innerWidth;
+    const gap = end - start;
+    const width = Math.min(315, Math.max(150, innerWidth * .23), Math.max(44, gap - 14));
+    const right = Math.min(innerWidth - start - width, Math.max(innerWidth - end + 9, innerWidth * .07));
+    const style = document.documentElement.style;
+    style.setProperty('--glass-width', width + 'px');
+    style.setProperty('--glass-right', right + 'px');
+  }
+  if (!window.ResizeObserver) return placeGlass();
+  const layout = new ResizeObserver(placeGlass);
+  [left, desk, document.documentElement].forEach(node => layout.observe(node));
+  placeGlass();
 })();

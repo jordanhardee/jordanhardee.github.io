@@ -1,0 +1,103 @@
+@import "../assets/era/luna-art.css";
+/* The window and shell bitmaps come from Luna's three color schemes. */
+[data-luna=blue] {--edge:#0054e3;--title:white;--shadow:#0b3f99;--ink:white;--face:#ece9d8;--link:#174899;--active:#316ac5}
+[data-luna=olive] {--edge:#758558;--title:white;--shadow:#535f3b;--ink:white;--face:#ece9d8;--link:#56642d;--active:#93a070}
+[data-luna=silver] {--edge:#777894;--title:#161627;--shadow:#ffffff70;--ink:#111;--face:#e0dfe3;--link:#383a69;--active:#7979a9}
+html[data-luna] .xp-taskbar {background:var(--TaskbarBackground) center/auto 100% repeat-x;border-color:var(--edge);box-shadow:none}
+html[data-luna] .xp-tray {background:var(--TaskbarTray) left/100% 100% no-repeat;border:none;color:var(--ink);box-shadow:none}
+html[data-luna] :is(.xp-tray time,.xp-tray-music,.xp-task-button){color:var(--ink);text-shadow:none}
+html[data-luna] .xp-task-button {background:none;box-shadow:none;border:0 solid transparent;border-image:var(--TaskBandButton-1) 5 fill / 5px}
+html[data-luna] .xp-task-button.is-open {border-image-source:var(--TaskBandButton-3)}
+html[data-luna] .xp-task-button:hover {filter:brightness(1.09)}
+html[data-luna] :is(.xp-start-menu,.xp-floating-window,.xp-app-window,.hn-panel,.intel-panel,.apod-panel,.office-panel){border-color:var(--edge)}
+html[data-luna] .xp-start-menu {background:var(--edge)}
+html[data-luna] .xp-start-menu .xp-menu-user {background:var(--StartUserPanel) center/100% 100%;box-shadow:none}
+html[data-luna] .xp-menu-user-name {color:var(--title);text-shadow:1px 1px 2px var(--shadow)}
+html[data-luna] .xp-start-menu .xp-menu-side {background:var(--StartPanelPlacesBackground) center/100% auto repeat-y}
+html[data-luna] .xp-start-menu .xp-menu-bottom {background:var(--StartPanelLogoffBackground) center/100% 100%;color:var(--title)}
+html[data-luna] .xp-start-menu .xp-menu-item:is(:hover,:focus-visible) {background:var(--active)}
+html[data-luna] .xp-menu-item strong,html[data-luna] .xp-task-label {font-size:var(--luna-size)}
+html[data-luna] :is(.xp-app-header,.hn-header,.office-header,.intel-header,.apod-header),.dp-heading,.dp-sample strong,.dp-inactive {
+ background:none;border-image:var(--FrameCaption-1) 6 8 fill / 6px 8px;
+ color:var(--title);text-shadow:1px 1px 1px var(--shadow);box-shadow:none;border-color:var(--edge);
+}
+html[data-luna] :is(.xp-app-header,.hn-header,.office-header,.intel-header,.apod-header) h2 {color:var(--title);text-shadow:1px 1px 1px var(--shadow);font-size:calc(var(--luna-size) + 2px)}
+html[data-luna] .xp-window-controls button,.dp-heading button {border:none;box-shadow:none;background:var(--CaptionButton-1) center/100% 100%;color:white}
+html[data-luna] .xp-window-controls button.xp-close,#dp-close {background-image:var(--CloseButton-1)}
+html[data-luna] .xp-window-controls button:hover,.dp-heading button:hover {filter:brightness(1.13)}
+html[data-luna] :is(.cp-body,.xp-app-footer,.media-menu) {background-color:var(--face)}
+.cp-toolbar button {display:flex;align-items:center;gap:4px;padding:2px}
+.cp-toolbar button img {width:24px;height:24px}
+.cp-toolbar button:disabled img {filter:grayscale(1)}
+.cp-toolbar button:enabled:hover {box-shadow:inset 0 0 0 1px #9a9993;background:#fff7}
+html[data-luna=olive] .cp-main:not(.classic *) {background:linear-gradient(135deg,#bac790,#78865c)}
+html[data-luna=silver] .cp-main:not(.classic *) {background:linear-gradient(135deg,#bcbdd3,#76788e)}
+html[data-luna]:not([data-luna=blue]) .cp-content aside {background:var(--edge)}
+html[data-luna]:not([data-luna=blue]) .cp-content aside :is(h3,button) {color:var(--link);background:var(--face)}
+
+:is(#display-properties,#dp-config,#dp-info) {
+ padding:0;border:2px solid var(--edge);border-top:0;border-radius:7px 7px 0 0;background:var(--face);color:black;font:11px/13px var(--xp-ui-font);
+ width:min(404px,96vw);box-sizing:border-box;max-width:96vw;max-height:98dvh;overflow:auto;box-shadow:2px 3px 10px #0004;color-scheme:light;
+}
+:is(#display-properties,#dp-config,#dp-info)::backdrop {background:none}
+:is(#display-properties,#dp-config,#dp-info) [hidden] {display:none!important}
+:is(#display-properties,#dp-config,#dp-info) * {box-sizing:border-box}
+:is(#display-properties,#dp-config,#dp-info) :is(input,select,button) {font:inherit;color:inherit;margin:0}
+:is(#display-properties,#dp-config,#dp-info) select {height:21px;background-color:white;border:1px solid #7f9db9}
+:is(#display-properties,#dp-config,#dp-info) button:not(.dp-heading button,.dp-tabs button) {width:73px;height:22px;background:none;border:0 solid transparent;border-image:var(--button-1) 5 fill / 5px;padding:0}
+:is(#display-properties,#dp-config,#dp-info) button:not(.dp-heading button,.dp-tabs button):hover {border-image-source:var(--button-2)}
+:is(#display-properties,#dp-config,#dp-info) button:not(.dp-heading button,.dp-tabs button):active {border-image-source:var(--button-3)}
+#display-properties button:disabled {opacity:.5}
+.dp-heading {height:29px;display:flex;align-items:center;padding:0 3px 0 5px;gap:2px;font:bold 13px var(--xp-ui-font)}
+.dp-heading strong {flex:1}
+#display-properties .dp-heading button {font:bold 16px/20px Arial;color:white;width:21px;height:21px;padding:0}
+.dp-tabs {display:flex;margin:8px 9px 0;align-items:end;height:20px}
+#display-properties .dp-tabs button {padding:0 6px;height:19px;border:0 solid transparent;background:none;border-image:var(--tabItem-1) 4 fill / 4px;white-space:nowrap}
+#display-properties .dp-tabs button[aria-selected=true] {height:22px;position:relative;top:1px;z-index:1;border-image-source:var(--tabItem-3)}
+.dp-pane {background:linear-gradient(#fcfcfe,#f4f2e9);margin:0 8px;padding:16px 14px 5px;border:1px solid #919b9c;min-height:358px;box-shadow:1px 1px 1px #0002}
+.dp-monitor {width:182px;height:164px;margin:0 auto 4px;position:relative;background:url('../assets/era/DisplayMonitor.png')}
+.dp-monitor>div {position:absolute;top:17px;left:13px;width:152px;height:112px;background-color:black;overflow:hidden}
+.dp-wall {background:url('../assets/aquascape.webp') center/cover}
+#display-properties fieldset {margin:3px 0 0;padding:4px 8px 8px;min-width:0;border:1px solid #d0d0bf;border-radius:4px}
+#display-properties legend {color:var(--link)}
+.dp-options,.dp-wait,.dp-actions {display:flex;align-items:center;gap:8px}
+#cp-effect {flex:1;min-width:0}
+.dp-wait {margin:8px 0 2px;flex-wrap:wrap}
+.dp-wait label {display:flex;align-items:center;gap:4px}
+#cp-delay {width:50px;height:20px;border:1px solid #7f9db9;text-align:right}
+.dp-power {height:84px;position:relative}
+#display-properties .dp-power img {width:46px;height:46px;object-fit:contain;float:left;margin:4px 22px}
+.dp-power button {position:absolute;bottom:7px;right:12px}
+.dp-actions {justify-content:flex-end;padding:8px}
+.dp-sample {height:180px;background:#567797;position:relative;border:2px inset white;margin-bottom:10px}
+.dp-sample div {position:absolute;background-color:var(--face);border:2px solid var(--edge);border-radius:6px 6px 0 0}
+.dp-sample .dp-inactive {inset:9px 48px auto 9px;border-image-source:var(--FrameCaption-2);height:28px;padding:5px}
+.dp-active {inset:28px 18px 23px 23px}
+.dp-sample strong {display:block;height:26px;padding:5px}
+.dp-sample .dp-active div {position:static;padding:3px;border:0}
+.dp-message {width:54%;top:68px;left:29%;text-align:center;padding-bottom:6px}
+.dp-message strong {text-align:left}
+.dp-message span {display:block;margin:9px}
+.dp-pane [data-view="themes appearance"] label {display:block;margin-top:9px}
+#display-properties [data-view="themes appearance"] select {display:block;width:72%;margin-top:3px}
+#dp-config,#dp-info {width:min(324px,94vw)}
+#dp-fields,#dp-info {padding:16px}
+#dp-info {border-top:2px solid var(--edge);text-align:center}
+dialog.xp-screensaver {padding:0;border:none;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden}
+:is(#cp-monitor,.xp-screensaver) :is(iframe,canvas) {width:100%;height:100%;display:block;pointer-events:none;border:none}
+@media(max-width:420px) {
+ #display-properties .dp-tabs button {padding:0 3px;font-size:10px}
+ .dp-pane {padding-inline:6px}
+ .dp-options,.dp-wait {gap:4px}
+ #display-properties .dp-power img {margin:4px 8px}
+}
+
+#display-properties select,#dp-config select {appearance:none;padding:0 19px 0 3px;background:var(--combo-arrow) right 6px center no-repeat,white var(--ComboButton-1) right 1px center/16px 17px no-repeat}
+#display-properties select:focus {outline:1px dotted #222;outline-offset:-3px}
+#display-properties .dp-pane select:disabled {background-color:var(--face)}
+.dp-heading,.dp-sample strong {border-style:solid;border-width:0}
+@media(max-width:450px) {
+  .desktop-icon-museum,.desktop-app-icons {--cell:calc(25vw - 16px)}
+  .cp-toolbar {gap:2px}
+  #cp-up {display:none}
+}

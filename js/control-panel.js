@@ -7,14 +7,21 @@
   const categories = $('cp-categories');
   let classic = false;
 
+  let previous;
   function show(button) {
+    if (button?.dataset.page === 'cp-display') return display('appearance');
+    if (button?.dataset.page === 'cp-saver') return display('saver');
+    if (button) previous = button;
+    $('cp-forward').disabled = !!button || !previous;
+    $('cp-up').disabled = !button;
     categories.hidden = !!button;
     $('cp-back').disabled = !button;
     $('cp-title').textContent = button?.textContent || (classic ? 'Control Panel' : 'Pick a category');
     panel.querySelectorAll('fieldset').forEach(page => { page.hidden = page.id !== button?.dataset.page; });
   }
   categories.querySelectorAll('button').forEach(button => button.onclick = () => show(button));
-  $('cp-back').onclick = () => show();
+  $('cp-forward').onclick = () => show(previous);
+  $('cp-up').onclick = $('cp-back').onclick = () => show();
   $('cp-classic').onclick = () => {
     classic = !classic;
     panel.classList.toggle('classic', classic);
@@ -50,16 +57,125 @@
     document.dispatchEvent(new CustomEvent('xp:fart-mode'));
   }, 'jordanhardee-fart-mode');
   fart.onclick = () => $('cp-fart').click();
-  preference('cp-shortcuts', visible => document.body.classList.toggle('hide-shortcuts', !visible));
   preference('cp-session', enabled => { if (!enabled) sessionAudio.pause(); });
-  preference('cp-delay');
-  preference('cp-banner');
-  preference('cp-effect', effect => {
-    $('cp-show').disabled = $('cp-preview').disabled = effect === 'none';
-    $('cp-banner').disabled = ['none', 'bounce'].includes(effect);
-  });
-  $('cp-preview').onclick = $('cp-show').onclick = () => document.dispatchEvent(new CustomEvent('xp:preview-saver'));
-
+  const properties = $('display-properties');
+  const theme = $('cp-theme');
+  const effect = $('cp-effect');
+  const delay = $('cp-delay');
+  const fonts = $('cp-font');
+  const shortcuts = $('cp-shortcuts');
+  const sample = properties.querySelector('.dp-sample');
+  const choices = {
+    plumbing: ['Joint type', 'joint', ['Elbow','Ball','Mixed','Cycle']],
+    text: ['Custom text','text','Microsoft Windows'],
+    objects: ['Style','style',['Logo','Explode','Splash','Flag']],
+    flower: ['Shape','shape',['Cube','Tetrahedron','Pyramids']],
+    marquee: ['Text','text','I Love Windows XP!'],
+    warp: ['Warp speed','warp',6,1,10],
+    lines: ['Speed','speed',90,10,200],
+    curves: ['Speed','speed',80,10,200],
+  };
+  const read = (key, fallback) => {
+    try { return localStorage.getItem('jordanhardee-' + key) ?? fallback; }
+    catch { return fallback; }
+  };
+  function select(input, value) {
+    if ([...input.options].some(o => o.value === value)) input.value = value;
+  }
+  select(theme, read('cp-theme', 'blue'));
+  select(effect, read('cp-effect','xp'));
+  select(fonts, read('cp-font','Normal'));
+  delay.value = read('cp-delay','5');
+  if (!delay.validity.valid) delay.value = 5;
+  shortcuts.checked = read('cp-shortcuts','true') === 'true';
+  let draft = {};
+  try { draft = JSON.parse(read('saver-options','{}')) || {}; } catch {}
+  let saved;
+  function apply(save) {
+    if (!delay.reportValidity()) return false;
+    saved = {
+      'cp-theme': theme.value, 'cp-delay': delay.value, 'cp-effect': effect.value,
+      'cp-shortcuts': shortcuts.checked, 'cp-font': fonts.value, 'saver-options': JSON.stringify(draft),
+    };
+    const root = document.documentElement;
+    root.dataset.luna = theme.value;
+    root.style.setProperty('--luna-size', [11,13,15][fonts.selectedIndex] + 'px');
+    document.body.classList.toggle('hide-shortcuts', !shortcuts.checked);
+    if (save) {
+      try { for (const [key, value] of Object.entries(saved)) localStorage.setItem('jordanhardee-' + key, value); } catch {}
+    }
+    $('dp-apply').disabled = true;
+    return true;
+  }
+  apply(false);
+  const config = () => choices[effect.value.replace(/^98-/, '')];
+  const saverOptions = () => draft[effect.value] || {};
+  function refresh() {
+    sample.dataset.luna = theme.value;
+    sample.style.fontSize = [11,13,15][fonts.selectedIndex] + 'px';
+    $('cp-config').disabled = !config();
+    $('cp-show').disabled = effect.value === 'none';
+    const active = properties.open && !properties.querySelector('[data-view="saver"]').hidden;
+    document.dispatchEvent(new CustomEvent('xp:monitor', { detail: { active, kind:effect.value, options:saverOptions() } }));
+  }
+  function tab(name) {
+    properties.querySelectorAll('[data-tab]').forEach(button => button.setAttribute('aria-selected', String(button.dataset.tab === name)));
+    properties.querySelectorAll('[data-view]').forEach(view => { view.hidden = !view.dataset.view.split(' ').includes(name); });
+    $('dp-resolution').value = innerWidth + ' by ' + innerHeight + ' pixels';
+    refresh();
+  }
+  function display(name) {
+    properties.showModal();
+    tab(name);
+  }
+  properties.querySelectorAll('[data-tab]').forEach(button => button.onclick = () => tab(button.dataset.tab));
+  properties.addEventListener('input', () => { $('dp-apply').disabled = false; });
+  [effect,theme,fonts].forEach(input => input.onchange = refresh);
+  $('dp-ok').onclick = () => { if (apply(true)) properties.close(); };
+  $('dp-apply').onclick = () => apply(true);
+  $('dp-close').onclick = $('dp-cancel').onclick = () => properties.close();
+  properties.onclose = () => {
+    theme.value = saved['cp-theme'];
+    effect.value = saved['cp-effect'];
+    delay.value = saved['cp-delay'];
+    fonts.value = saved['cp-font'];
+    shortcuts.checked = saved['cp-shortcuts'];
+    draft = JSON.parse(saved['saver-options']);
+    $('dp-apply').disabled = true;
+    refresh();
+  };
+  const setup = $('dp-config');
+  $('cp-config').onclick = () => {
+    const [label,key,fallback,min,max] = config();
+    const field = document.createElement(Array.isArray(fallback) ? 'select' : 'input');
+    if (Array.isArray(fallback)) {
+      fallback.forEach(item => field.add(new Option(item,item.toLowerCase())));
+    } else if (typeof fallback === 'number') {
+      field.type = 'number'; field.min = min; field.max = max; field.required = true;
+    } else field.maxLength = 60;
+    field.value = saverOptions()[key] ?? (Array.isArray(fallback) ? fallback[0].toLowerCase() : fallback);
+    const row = document.createElement('label');
+    row.append(label + ' ',field);
+    $('dp-fields').replaceChildren(row);
+    $('dp-caption').textContent = effect.selectedOptions[0].text + ' Settings';
+    setup.returnValue = '';
+    setup.showModal();
+    setup.onclose = () => {
+      if (setup.returnValue !== 'ok') return;
+      draft[effect.value] = { [key]: field.type === 'number' ? field.valueAsNumber : field.value };
+      $('dp-apply').disabled = false;
+      refresh();
+    };
+  };
+  function info(text) {
+    $('dp-info').querySelector('p').textContent = text;
+    $('dp-info').showModal();
+  }
+  $('dp-help').onclick = () => info('Select a screen saver and click Preview. Press any key or click to return. Apply saves the settings in this browser.');
+  $('dp-power').onclick = () => info('Monitor power is managed by your operating system. This desktop controls only the screen saver wait time.');
+  $('cp-preview').onclick = () => display('saver');
+  $('cp-show').onclick = () => document.dispatchEvent(new CustomEvent('xp:preview-saver', {detail:{options:saverOptions()}}));
+  window.xpSaverSettings = () => ({kind:saved['cp-effect'], minutes:Number(saved['cp-delay']), options:JSON.parse(saved['saver-options'])[saved['cp-effect']] || {}});
   function sound(name, preview = false) {
     if (!preview && !$('cp-session').checked) return;
     sessionAudio.src = 'assets/windows-xp/' + name + '.wav';
