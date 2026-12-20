@@ -9,7 +9,13 @@
   const headerSelector = '.hn-header, .intel-header, .apod-header, .office-header, .xp-app-header';
   const minWidth = 245;
   const minHeight = 185;
-  const taskbarHeight = 38;
+  let taskbarHeight = 38;
+  let topInset = 0;
+  function panelBounds() {
+    const style = document.documentElement.dataset.desktop;
+    topInset = style === 'mate' || style === 'qubes' ? 30 : 0;
+    taskbarHeight = style === 'qubes' ? 0 : style === 'mate' ? 28 : style === 'trisquel' ? 40 : 38;
+  }
   const happyFallbackRatio = 512 / 910;
   let active = null;
   let highestLayer = 30;
@@ -61,6 +67,7 @@
         doom: [925, 720],
         'space-cadet-pinball': [614, 508],
         'control-panel': [705, 485],
+        'qube-manager': [850, 458], 'linux-files': [680, 465],
         'media-player': [760, 540],
         'cmd-terminal': [630, 460],
         'kali-terminal': [780, 570],
@@ -116,26 +123,26 @@
   }
 
   function boundedRect(rect) {
-    const usableHeight = Math.max(minHeight, window.innerHeight - taskbarHeight - 5);
+    const usableHeight = Math.max(minHeight, window.innerHeight - taskbarHeight - topInset - 5);
     const width = clamp(numberOr(rect.width, minWidth), minWidth, window.innerWidth - 8);
     const height = clamp(numberOr(rect.height, minHeight), minHeight, usableHeight);
     return {
       left: clamp(numberOr(rect.left, 0), 0, window.innerWidth - width),
-      top: clamp(numberOr(rect.top, 0), 0, usableHeight - height),
+      top: clamp(numberOr(rect.top, 0), topInset, topInset + usableHeight - height),
       width, height,
     };
   }
 
   function boundedHappyRect(module, rect) {
     const chrome = happyChrome(module);
-    const usableHeight = Math.max(120, window.innerHeight - taskbarHeight - 5);
+    const usableHeight = Math.max(120, window.innerHeight - taskbarHeight - topInset - 5);
     const maxWidth = Math.min(window.innerWidth - 8,
       chrome.side + Math.max(1, usableHeight - chrome.height) * happyRatio(module));
     const width = clamp(numberOr(rect.width, 290), Math.min(190, maxWidth), maxWidth);
     const height = happyHeight(module, width);
     return {
       left: clamp(numberOr(rect.left, 0), 0, window.innerWidth - width),
-      top: clamp(numberOr(rect.top, 0), 0, usableHeight - height),
+      top: clamp(numberOr(rect.top, 0), topInset, topInset + usableHeight - height),
       width, height,
     };
   }
@@ -241,7 +248,7 @@
           : deltaWidth;
       const requestedWidth = active.rect.width + delta;
       const chrome = happyChrome(active.module);
-      const availableHeight = Math.max(120, window.innerHeight - taskbarHeight - 5);
+      const availableHeight = Math.max(120, window.innerHeight - taskbarHeight - topInset - 5);
       const maxWidth = Math.min(window.innerWidth - 8,
         chrome.side + Math.max(1, availableHeight - chrome.height) * happyRatio(active.module));
       rect.width = clamp(requestedWidth, Math.min(190, maxWidth), maxWidth);
@@ -260,7 +267,7 @@
       let nextBottom = bottom;
       if (active.direction.includes('w')) rect.left = clamp(active.rect.left + dx, 0, right - minWidth);
       if (active.direction.includes('e')) nextRight = clamp(right + dx, rect.left + minWidth, window.innerWidth);
-      if (active.direction.includes('n')) rect.top = clamp(active.rect.top + dy, 0, bottom - minHeight);
+      if (active.direction.includes('n')) rect.top = clamp(active.rect.top + dy, topInset, bottom - minHeight);
       if (active.direction.includes('s')) nextBottom = clamp(bottom + dy, rect.top + minHeight, maxBottom);
       rect.width = nextRight - rect.left;
       rect.height = nextBottom - rect.top;
@@ -290,6 +297,7 @@
     doom: 'DOOM',
     'space-cadet-pinball': '3D Pinball',
     'control-panel': 'Control Panel',
+    'qube-manager': 'Qube Manager', 'linux-files': 'Home Folder',
     'media-player': 'Windows Media Player',
     'cmd-terminal': 'Command Prompt',
     'kali-terminal': 'Kali terminal',
@@ -385,6 +393,14 @@
   document.addEventListener('xp:happy-video-metadata', () => {
     const module = windows.find(item => isHappy(item));
     if (module && desktop.matches) setRect(module, currentRect(module));
+  });
+  document.addEventListener('desktop:style', () => {
+    panelBounds();
+    fitViewport();
+  });
+  document.addEventListener('xp:window-opened', event => {
+    const module = windows.find(w => w.dataset.window === event.detail.window);
+    if (desktop.matches && module && module.offsetWidth && !module.classList.contains('module-is-expanded')) setRect(module, currentRect(module));
   });
   fitViewport();
 })();

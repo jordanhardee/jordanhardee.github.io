@@ -28,6 +28,7 @@
       doom: 'DOOM',
       'space-cadet-pinball': '3D Pinball',
       'control-panel': 'Control Panel',
+      'qube-manager': 'Qube Manager', 'linux-files': 'Home Folder',
       'media-player': 'Windows Media Player',
       'cmd-terminal': 'Command Prompt',
       'kali-terminal': 'Kali terminal',

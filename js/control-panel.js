@@ -59,7 +59,9 @@
   fart.onclick = () => $('cp-fart').click();
   preference('cp-session', enabled => { if (!enabled) sessionAudio.pause(); });
   const properties = $('display-properties');
+  const style = $('cp-style');
   const theme = $('cp-theme');
+  const scheme = () => style.value === 'xp' ? theme.value : style.value;
   const effect = $('cp-effect');
   const delay = $('cp-delay');
   const fonts = $('cp-font');
@@ -82,7 +84,10 @@
   function select(input, value) {
     if ([...input.options].some(o => o.value === value)) input.value = value;
   }
-  select(theme, read('cp-theme', 'blue'));
+  // Earlier releases stored the desktop name in the XP color preference.
+  const previousScheme = read('cp-theme', 'blue');
+  select(style, read('cp-style', previousScheme));
+  select(theme, previousScheme);
   select(effect, read('cp-effect','xp'));
   select(fonts, read('cp-font','Normal'));
   delay.value = read('cp-delay','5');
@@ -94,14 +99,16 @@
   function apply(save) {
     if (!delay.reportValidity()) return false;
     saved = {
-      'cp-theme': theme.value, 'cp-delay': delay.value, 'cp-effect': effect.value,
+      'cp-style': style.value, 'cp-theme': theme.value, 'cp-delay': delay.value, 'cp-effect': effect.value,
       'cp-shortcuts': shortcuts.checked, 'cp-font': fonts.value, 'saver-options': JSON.stringify(draft),
     };
     const root = document.documentElement;
-    root.dataset.luna = theme.value;
+    root.dataset.luna = scheme();
+    root.dataset.desktop = style.value;
     root.style.setProperty('--luna-size', [11,13,15][fonts.selectedIndex] + 'px');
     document.body.classList.toggle('hide-shortcuts', !shortcuts.checked);
     if (save) {
+      document.dispatchEvent(new CustomEvent('desktop:style'));
       try { for (const [key, value] of Object.entries(saved)) localStorage.setItem('jordanhardee-' + key, value); } catch {}
     }
     $('dp-apply').disabled = true;
@@ -111,9 +118,9 @@
   const config = () => choices[effect.value.replace(/^98-/, '')];
   const saverOptions = () => draft[effect.value] || {};
   function refresh() {
-    sample.dataset.luna = theme.value;
-    $('cp-style').options[0].textContent = ['blue','olive','silver'].includes(theme.value)
-      ? 'Windows XP style' : theme.selectedOptions[0].textContent + ' style';
+    sample.dataset.luna = scheme();
+    theme.disabled = style.value !== 'xp';
+    theme.parentElement.hidden = theme.disabled;
     sample.style.fontSize = [11,13,15][fonts.selectedIndex] + 'px';
     $('cp-config').disabled = !config();
     $('cp-show').disabled = effect.value === 'none';
@@ -132,11 +139,12 @@
   }
   properties.querySelectorAll('[data-tab]').forEach(button => button.onclick = () => tab(button.dataset.tab));
   properties.addEventListener('input', () => { $('dp-apply').disabled = false; });
-  [effect,theme,fonts].forEach(input => input.onchange = refresh);
+  [effect,style,theme,fonts].forEach(input => input.onchange = refresh);
   $('dp-ok').onclick = () => { if (apply(true)) properties.close(); };
   $('dp-apply').onclick = () => apply(true);
   $('dp-close').onclick = $('dp-cancel').onclick = () => properties.close();
   properties.onclose = () => {
+    style.value = saved['cp-style'];
     theme.value = saved['cp-theme'];
     effect.value = saved['cp-effect'];
     delay.value = saved['cp-delay'];

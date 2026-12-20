@@ -1,52 +1,204 @@
-/* Shell palettes apply independently to the desktop and the preview. */
+/* Desktop-specific panel geometry and GTK palettes. The preview inherits
+   these tokens independently of the current desktop. */
 [data-luna=mate] {
-  --edge:#41443b;--link:#446024;--active:#577929;--face:#f1f0eb;
-  --panel:linear-gradient(#494c42,#282b26);--bar:linear-gradient(#56594f,#383933);
-  --accent:linear-gradient(#94bc57,#577929);--places:#e1e8d6;--radius:6px;
-}
-[data-luna=qubes] {
-  --edge:#232833;--link:#214a77;--active:#275fa3;--face:#eff1f4;
-  --panel:linear-gradient(#282e36,#15191f);--bar:linear-gradient(#2863a1,#28598c);
-  --accent:linear-gradient(#4280c0,#29578c);--places:#dde7f3;--radius:0px;
+  --wall:url('../assets/linux/mate.png'); --edge:#898989; --face:#f5f5f5; --link:#426221; --active:#799e4b;
+  --bar:linear-gradient(#ececec,#dcdcdc); --panel:#f7f7f7; --title:#373737; --ink:#242424; --radius:5px;
+  --top:30px; --bottom:28px;
 }
 [data-luna=trisquel] {
-  --edge:#346585;--link:#124e7b;--active:#1768a6;--face:#edf3f6;
-  --panel:linear-gradient(#659fc7,#216899 48%,#135689 49%,#377ead);
-  --bar:linear-gradient(#549cce,#1a6b9e 65%,#135a87);
-  --accent:linear-gradient(#64bde8,#207ab1);--places:#e0f1fc;--radius:9px;
+  --wall:url('../assets/linux/aramo.jpg'); --edge:#676f79; --face:#ececec; --link:#255381; --active:#3479bd;
+  --bar:linear-gradient(#fafafa,#d8d9da); --panel:#030303; --title:#202020; --ink:white; --radius:4px;
+  --top:0px; --bottom:40px;
 }
-:is([data-luna=mate],[data-luna=qubes],[data-luna=trisquel]) {
-  --ink:white;--title:white;--shadow:#0005;
-  --StartUserPanel:var(--bar);--StartPanelLogoffBackground:var(--panel);
-  --StartPanelPlacesBackground:linear-gradient(var(--places),var(--places));
-  --TaskbarBackground:var(--panel);--TaskbarTray:linear-gradient(#fff1,#0002),var(--panel);
-  --TaskBandButton-1:linear-gradient(#ffffff18,#0002);--TaskBandButton-3:var(--accent);
-  --CaptionButton-1:linear-gradient(#ffffff44,#0002);--CloseButton-1:linear-gradient(#e7795b,#b33329);
-  --FrameCaption-1:var(--bar);--FrameCaption-2:linear-gradient(#83888d,#656971);
-  --button-1:linear-gradient(#fff,#d4d6da);--button-2:linear-gradient(#fff,var(--places));
-  --button-3:linear-gradient(#bec1c4,#fff);--tabItem-1:var(--button-1);--tabItem-3:var(--button-2);
-  --combo-arrow:linear-gradient(transparent,transparent);--ComboButton-1:var(--button-1);
+[data-luna=qubes] {
+  --wall:linear-gradient(#424950,#424950); --edge:#646464; --face:#efefef; --link:#28527d; --active:#3d79b2;
+  --bar:linear-gradient(#f6f6f6,#cecece); --panel:linear-gradient(#fafafa,#ddd); --title:#141414; --ink:#202020; --radius:1px;
+  --top:30px; --bottom:0px;
 }
-html:is([data-luna=mate],[data-luna=qubes],[data-luna=trisquel]) {
-  & .xp-start {
-    background:var(--accent);border:none;border-radius:0;box-shadow:inset -1px 0 #0004;
-    font-style:normal;text-shadow:0 1px 1px #0006;
+:is([data-luna=mate],[data-luna=trisquel],[data-luna=qubes]) {
+  --shadow:transparent; --FrameCaption-1:var(--bar); --FrameCaption-2:linear-gradient(#eee,#ccc);
+  --CaptionButton-1:linear-gradient(#eee,#ccc); --CloseButton-1:linear-gradient(#afafaf,#888);
+  --button-1:linear-gradient(#fff,#ddd); --button-2:linear-gradient(#fff,#eee); --button-3:linear-gradient(#ccc,#eee);
+  --tabItem-1:var(--button-1); --tabItem-3:var(--button-2);
+}
+.dp-sample:is([data-luna=mate],[data-luna=trisquel],[data-luna=qubes]) {
+  background:var(--wall) center/cover;
+  & div {border-radius:var(--radius)}
+  & .dp-inactive {background:#ddd;color:#777}
+  & strong {text-align:center;background:var(--bar);border-image:none}
+}
+.dp-sample[data-luna=qubes] {
+  & .dp-active {border-color:#246ac5}
+  & .dp-active > strong {background:#246ac5;color:white}
+  & .dp-message {border-color:#c90000}
+  & .dp-message strong {background:#c90000;color:white}
+}
+html[data-desktop]:not([data-desktop=xp]) {
+  --xp-taskbar-height:var(--bottom);
+  --gtk: "Ubuntu", "DejaVu Sans", Arial, sans-serif;
+  cursor:default;
+  & body {background:#424950 var(--wall) center/cover fixed no-repeat}
+  & :is(.site-aquarium-background,.site-matrix-background,.aquarium-construction-controls,.site-visit-counter,
+    .desktop-site-title,.desktop-icon-museum,.xp-start,.xp-tray,.xp-start-menu,.other-workspace,.cursor-sparkle,div[id^="dots"]) {display:none!important}
+  & .xp-taskbar,#linux-panel,#linux-indicators {
+    background:var(--panel); border:0; box-shadow:0 0 3px #0005; color:var(--ink);
+    font:13px var(--gtk); gap:0;
   }
-  & .xp-start:hover {filter:brightness(1.14)}
-  & :is(.xp-start-menu,.xp-floating-window,.xp-app-window,.xp-app-header,.xp-menu-user,.dp-heading,#display-properties) {
-    border-radius:var(--radius) var(--radius) 0 0;
+  & .xp-taskbar {height:var(--bottom)}
+  & .xp-task-list {gap:1px;padding:1px 3px;overflow-x:auto;scrollbar-width:none}
+  & .xp-task-button {
+    flex:0 1 185px;min-width:44px;border:1px solid #8885;border-image:none;background:#8881;
+    border-radius:2px;box-shadow:none;font:12px var(--gtk);color:var(--ink);
   }
-  & .cp-main:not(.classic *) {background:linear-gradient(135deg,var(--active),var(--edge))}
-  & :is(#display-properties,#dp-config) select {appearance:auto;background:white;padding:0 2px}
-  & #display-properties .dp-pane {background:var(--face)}
+  & .xp-task-button.is-open {background:#7773;border-image:none;box-shadow:inset 0 1px 3px #0002}
+  & .xp-task-label {font:12px var(--gtk);color:inherit;text-shadow:none}
+  & :is(.xp-app-window,.hn-panel,.office-panel,.intel-panel,.apod-panel) {
+    border:1px solid var(--edge);border-radius:var(--radius);box-shadow:0 4px 15px #0006;
+    background:var(--face);padding:0;
+  }
+  & :is(.xp-app-header,.hn-header,.office-header,.intel-header,.apod-header,.dp-heading) {
+    box-sizing:border-box;border:0;border-image:none;background:var(--bar);border-bottom:1px solid #0003;
+    border-radius:0;min-height:27px;height:27px;padding:2px 5px;text-shadow:none;color:var(--title);
+  }
+  & :is(.xp-app-header,.hn-header,.office-header,.intel-header,.apod-header) h2 {
+    flex:1;justify-content:center;color:var(--title);font:bold 13px var(--gtk);text-shadow:none;
+    padding-left:min(7vw,56px);margin:0;line-height:21px;
+  }
+  & .xp-window-controls {gap:4px}
+  & :is(.xp-window-controls,.dp-heading) button {
+    display:grid;place-items:center;width:18px;height:18px;min-width:0;padding:0;
+    border:none;border-radius:50%;background:transparent;color:#484848;text-shadow:none;
+    font: bold 14px/1 Arial,sans-serif;
+  }
+  & .xp-window-controls button.xp-close,& #dp-close {color:white;background:#919191}
+  & .xp-window-controls button:hover {background:#777;color:white}
+  & .xp-window-controls .xp-minimize {padding-bottom:8px}
+  & .xp-resize-handle[data-direction=se] {background:none}
+  & :is(#display-properties,#dp-config,#dp-info) {font:12px var(--gtk);border:1px solid var(--edge);border-radius:var(--radius)}
+  & :is(#display-properties,#dp-config) select {appearance:auto;background:white;padding:0 2px;border:1px solid #aaa}
+  & #display-properties .dp-pane {background:var(--face);border-color:#aaa;box-shadow:none}
   & #display-properties .dp-tabs button[aria-selected=true] {box-shadow:0 -2px var(--active)}
-  & :is(.xp-start-menu .xp-menu-side,.xp-menu-side strong) {color:var(--link)}
+  & .cp-main:not(.classic *) {background:#fff;color:#242424}
+  & .cp-content aside {background:#e8e8e8}
+  & .cp-content aside :is(button,h3) {background:none;color:#262626}
+  & .xp-resize-handle[data-direction=ne] {width:6px;height:6px}
+  & .xp-window-controls {position:relative;z-index:6}
+  & :is(h2,.xp-task-button) img {margin:0}
+  & :is(#cp-title,#cp-categories button) {color:#232323;text-shadow:none}
+  & .cp-body {font:13px var(--gtk);border:0}
+  & .xp-app-footer {background:var(--face);color:#303030;border-top:1px solid #ccc}
 }
-html[data-luna=mate] :is(.xp-window-controls button,.dp-heading button) {border-radius:50%}
-html[data-luna=qubes] :is(.hn-panel,.intel-panel,.apod-panel,.office-panel,.xp-app-window) {
-  border-color:var(--domain,#2863a1);
-  --FrameCaption-1:linear-gradient(var(--domain,#2863a1),var(--domain,#2863a1));
+#linux-panel,#linux-indicators {display:flex;align-items:stretch;flex:none;user-select:none}
+#linux-panel[hidden],#linux-indicators[hidden],#linux-menu[hidden],#linux-desktop[hidden] {display:none}
+:is(#linux-panel,#linux-indicators,#linux-menu,#linux-desktop,.linux-body) button {
+  display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;white-space:nowrap;cursor:default;
+  font:inherit;color:inherit;background:transparent;border:0;border-radius:0;text-shadow:inherit;box-shadow:none;
 }
-html[data-luna=qubes] :is(.hn-panel,.intel-panel) {--domain:#b52b37}
-html[data-luna=qubes] :is(.office-panel,.apod-panel) {--domain:#654597}
-html[data-luna=qubes] :is(.media-panel,.control-panel) {--domain:#237753}
+:is(#linux-panel,#linux-indicators,#linux-menu,#linux-desktop,.linux-body) img {
+  margin:0;width:20px;height:20px;object-fit:contain;flex:none;pointer-events:none;
+}
+:is(#linux-panel,#linux-indicators) button:is(:hover,[aria-expanded=true]) {background:#8885}
+:is(#linux-panel,#linux-indicators) time {align-self:center;margin:0 8px;font-variant-numeric:tabular-nums}
+:is(#linux-panel,#linux-indicators) button[title="Toggle music"]::before {
+  content:'';width:17px;height:16px;background:currentColor;
+  mask:url('../assets/linux/volume.svg') center/contain no-repeat;
+}
+#linux-panel button[title="Network Servers"]::before,#linux-indicators button[title="Network Servers"]::before {
+  content:'';width:16px;height:16px;background:currentColor;
+  clip-path:polygon(0 40%,25% 10%,50% 40%,35% 40%,35% 90%,15% 90%,15% 40%,0 40%,50% 60%,65% 60%,65% 10%,85% 10%,85% 60%,100% 60%,75% 90%,50% 60%);
+}
+#linux-indicators button[title="Qubes Domains"] {gap:0}
+#linux-indicators .lx-qube {width:9px;height:10px;margin-inline:-1px}
+#linux-indicators .lx-qube:nth-child(2) {transform:translateY(-5px)}
+.lx-domains-title {display:block;padding:6px}
+.lx-domain-type {margin-left:auto;font-size:11px;opacity:.8}
+.lx-pager {display:flex;gap:1px;padding:2px}
+#linux-indicators .lx-pager button {width:34px;background:#b0b0b0;border:1px solid #999}
+#linux-indicators .lx-pager button[aria-pressed=true] {background:var(--active);box-shadow:inset 0 0 0 2px #fff6}
+#linux-desktop {
+  position:fixed;left:24px;top:calc(var(--top) + 20px);z-index:18;display:grid;gap:8px;
+  font:12px var(--gtk);color:#fff;text-shadow:1px 1px 2px black;user-select:none;
+}
+#linux-desktop button {width:120px;min-height:72px;flex-direction:column}
+#linux-desktop button:is(:hover,:focus-visible) {background:#497ab077;outline:1px solid #ffffff60}
+#linux-desktop img {width:48px;height:48px;filter:drop-shadow(0 1px 2px #0005)}
+#linux-menu {
+  position:fixed;top:var(--top);z-index:10020;display:flex;align-items:flex-start;
+  font:13px/1.2 var(--gtk);color:#1c1c1c;max-width:100vw;user-select:none;
+}
+#linux-menu > div {box-sizing:border-box;background:#f7f7f7;padding:3px;border:1px solid #aaa;box-shadow:1px 3px 9px #0004;max-height:calc(100dvh - var(--top) - var(--bottom));overflow:auto}
+#linux-menu .lx-items {position:fixed;max-width:min(56vw,280px)}
+#linux-menu button {justify-content:flex-start;text-align:left;gap:8px;width:100%;min-width:min(190px,43vw);padding:4px 8px;white-space:normal;min-height:28px}
+#linux-menu .branch::after {content:'▸';margin-left:auto}
+#linux-menu button:is(.chosen,:hover,:focus-visible) {background:var(--active);color:white}
+#linux-menu hr {border:0;border-top:1px solid #ccc;margin:4px}
+#linux-menu img {width:18px;height:18px}
+html[data-desktop=trisquel] {
+  & #linux-desktop img[src$="user-home.png"],& #linux-panel img[src$="system-file-manager.png"] {filter:sepia(.75) hue-rotate(173deg) saturate(2)}
+  & #linux-panel img,& #linux-indicators img {width:28px;height:28px}
+  & #linux-menu {top:auto;bottom:var(--bottom);align-items:flex-end}
+  & #linux-menu>div {background:#ededed}
+  & #linux-menu button {min-height:32px}
+  & #linux-indicators time {font-size:12px}
+}
+html[data-desktop=mate] {
+  & #linux-panel {position:fixed;top:0;left:0;right:0;height:var(--top);font-size:14px}
+  & #linux-indicators button[title="Show Desktop"] {position:fixed;left:0;bottom:0;height:var(--bottom)}
+  & .xp-task-list {margin-left:32px}
+  & #linux-panel button[title=Appearance] {margin-left:auto}
+  & .xp-window-controls button.xp-close,& #dp-close {background:#87a858}
+  & #linux-menu .chosen {background:#ddd;color:#222}
+  & #linux-menu button:hover {background:var(--active);color:white}
+}
+html[data-desktop=qubes][data-luna] {
+  & .xp-taskbar {top:0;bottom:auto;height:var(--top)}
+  & .xp-task-button {border-radius:0;box-shadow:inset 4px 0 var(--domain)}
+  & .xp-task-button.is-open {box-shadow:inset 4px 0 var(--domain),inset 0 1px 2px #0002}
+  & #linux-indicators button[title="Qube Manager"] {font-size:0;gap:0}
+  & section[data-qube] {border:2px solid var(--domain);border-radius:1px;box-shadow:0 2px 9px #0008}
+  & section[data-qube] :is(.xp-app-header,.hn-header,.office-header,.intel-header,.apod-header) {
+    height:23px;min-height:23px;background:linear-gradient(#ffffff33,transparent 45%,#0001),var(--domain);
+    padding:1px 3px;
+  }
+  & section[data-qube] h2[data-qube]::before,& .xp-task-label::before {content:'[' attr(data-qube) '] '}
+  & section[data-qube] :is(.xp-app-header,.hn-header,.office-header,.intel-header,.apod-header) h2 {font:bold 12px var(--gtk);color:#fff;text-shadow:0 1px 1px #0006}
+  & section:is([data-qube=dom0],[data-qube=personal]) .xp-app-header h2 {color:#171717;text-shadow:none}
+  & .xp-window-controls {gap:2px}
+  & .xp-window-controls button,& .xp-window-controls button.xp-close {
+    border-radius:2px;background:linear-gradient(#fff9,#aaa6);border:1px solid #0005;
+    width:16px;height:16px;color:#111;font:13px/1 Arial;
+  }
+  & .xp-window-controls button:hover {background:#fff}
+}
+.linux-body {display:flex;flex:1;min-height:0;flex-direction:column;color:#222;font:13px/1.35 var(--gtk);background:#eee}
+.lx-files-bar,.lx-tools,.lx-search {display:flex;align-items:center;gap:4px;padding:5px;flex:none;overflow:auto}
+.linux-body :is(.lx-files-bar,.lx-tools) button {min-height:28px;border:1px solid transparent;padding-inline:9px}
+.linux-body button:is(:hover,[aria-pressed=true]):enabled {background:#ddd;border-color:#aaa}
+.linux-body button:disabled {opacity:.45}
+.lx-files-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));align-content:start;gap:6px;overflow:auto;flex:1;background:white;padding:12px}
+.linux-body .lx-files-grid button {flex-direction:column;white-space:normal;padding:6px}
+.lx-files-grid img {width:42px;height:42px}
+.lx-tools button:first-child::before {content:'▶';color:#217832}
+.lx-tools button:nth-child(2)::before {content:'■';color:#b63d29}
+.lx-search input {flex:1;min-width:0;height:24px;border:1px solid #aaa;background:white}
+.lx-table {flex:1;overflow:auto;background:white;border:1px solid #aaa;margin:0 4px}
+.lx-table table {border-spacing:0;width:100%;color:#222;font:inherit;text-align:left;white-space:nowrap}
+.lx-table :is(th,td) {padding:5px 9px;border:0}
+.lx-table th {position:sticky;top:0;background:linear-gradient(#fafafa,#ddd);border-right:1px solid #bbb;font-weight:normal}
+.lx-table tr:nth-child(even) {background:#f1f1f1}
+.lx-table tr[aria-selected=true] {background:#336da6;color:white}
+.lx-table tr:not([aria-selected=true]) .lx-running {color:#247339}
+.lx-qube {display:inline-block;flex:none;vertical-align:-2px;width:13px;height:14px;background:var(--label);clip-path:polygon(50% 0,100% 25%,100% 77%,50% 100%,0 77%,0 25%);box-shadow:inset -5px -3px #0003}
+td .lx-qube {margin-right:7px}
+.lx-status {padding:5px 9px;font-size:12px}
+@media (max-width:1050px) {
+  html[data-desktop]:not([data-desktop=xp]) .xp-app-window:not(:fullscreen,.module-is-expanded) {top:calc(var(--top) + 4px)!important;bottom:calc(var(--bottom) + 4px)!important}
+}
+@media (max-width:600px) {
+  #linux-indicators .lx-pager button {width:17px;padding:0}
+  #linux-panel button,#linux-indicators button {padding:0 3px}
+  html[data-desktop=mate] #linux-panel {font-size:12px}
+  html[data-desktop=mate] #linux-panel button:is([title="Web Browser"],[title="Shut Down"],[title="Network Servers"]) {display:none}
+  #linux-menu button {padding-inline:5px;gap:4px;font-size:12px}
+  #linux-desktop {left:4px}
+}
