@@ -61,7 +61,7 @@ function page() {
 test('OpenSSH keeps Kali as a nostalgia-only Easter egg and offers an audio fallback', () => {
   assert.match(html, /id="openssh-shortcut" data-launch="kali-terminal"/);
   assert.match(html, /id="kali-sound-toggle"/);
-  assert.match(html, /js\/kali-soundtrack\.js\?v=20261104-voodoo-people/);
+  assert.match(html, /js\/kali-soundtrack\.js\?v=20261220-self-hosted-pinball/);
   assert.doesNotMatch(html.slice(html.indexOf('id="xp-program-list"'), html.indexOf('id="xp-task-list"')), /data-open-window="kali-terminal"/);
   assert.match(soundtrack, /audio\.preload = 'none'/);
   assert.match(soundtrack, /audio\.loop = false/);

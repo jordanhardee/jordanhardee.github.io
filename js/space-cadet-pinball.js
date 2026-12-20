@@ -1,19 +1,18 @@
-// 3D Pinball for Windows – Space Cadet, played from alula's hosted WebAssembly
-// build (https://pinball.alula.me/) of k4zmu2a's decompilation. The game files
-// stay on that site; nothing is copied into this repository.
+// 3D Pinball for Windows – Space Cadet, self-hosted: pinball.html runs alula's
+// WebAssembly build of k4zmu2a's decompilation from assets/pinball/, which the
+// Pages workflow fetches and checksum-verifies (see assets/pinball/SOURCES.md).
 //
-// That page draws the game on a 600 × 440 canvas at x = 10, y ≈ 29–30 (its small
-// title bar above varies a pixel with fonts). The XP window shows only the
-// canvas, cropped 2 px inside every edge so neither that title bar nor the
-// window border beside the canvas can bleed in when scaled, and scales it to fit
-// without distortion. Browsers map clicks and taps through the CSS transform.
+// The game draws a fixed 600 × 440 canvas and pinball.html is exactly that size
+// when embedded. The frame keeps that size and is scaled to fit the XP window
+// from outside, without distortion, so the game itself never sees a resize.
+// Browsers map clicks and taps through the CSS transform.
 (function () {
   const stage = document.getElementById('pinball-stage');
   const viewport = document.getElementById('pinball-viewport');
   const frame = document.getElementById('pinball-frame');
   if (!stage || !viewport || !frame) return;
-  const tableWidth = 596;
-  const tableHeight = 434;
+  const tableWidth = 600;
+  const tableHeight = 440;
 
   function fit() {
     const width = stage.clientWidth;

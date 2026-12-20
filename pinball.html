@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Pinball for Windows – Space Cadet</title>
+<link rel="icon" href="assets/nostalgia/xp/space-cadet-pinball.png">
+<!--
+  Self-hosted 3D Pinball for Windows – Space Cadet: alula's WebAssembly build
+  of k4zmu2a's decompilation, fetched and checksum-verified by the Pages
+  workflow into assets/pinball/ (see assets/pinball/SOURCES.md).
+
+  The game draws a fixed 600 × 440 canvas. Inside the XP window
+  (?embedded=1) the page is exactly that size and the window scales the
+  frame from outside, so the game never sees a resize. On its own, the
+  table is centred at its original size.
+-->
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#000; }
+  body { display:flex; align-items:center; justify-content:center; color:#d4d0c8; font:12px/1.4 Tahoma, Verdana, Geneva, sans-serif; }
+  body.embedded { display:block; }
+  #stage { position:relative; flex:none; width:600px; height:440px; background:#000; }
+  #canvas { display:block; width:600px; height:440px; border:0; outline:none; background:#000; visibility:hidden; }
+  #canvas.ready { visibility:visible; }
+  #status { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:0 48px; text-align:center; }
+  #status[hidden] { display:none; }
+  #progress { width:220px; height:14px; accent-color:#3a6ea5; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="canvas" width="600" height="440" tabindex="-1" aria-label="3D Pinball for Windows – Space Cadet. Z and slash work the flippers, Space the plunger, F2 starts a new game."></canvas>
+  <div id="status" role="status" aria-live="polite"><span id="status-text">Loading 3D Pinball…</span><progress id="progress" max="100" hidden></progress></div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  var build = 'a935472'; // alula/SpaceCadetPinball gh-pages commit; keep in step with the Pages workflow.
+  if (new URLSearchParams(window.location.search).get('embedded') === '1') document.body.classList.add('embedded');
+
+  var canvas = document.getElementById('canvas');
+  var status = document.getElementById('status');
+  var statusText = document.getElementById('status-text');
+  var progress = document.getElementById('progress');
+  var stopped = false;
+
+  function show(text, done, total) {
+    if (stopped) return;
+    status.hidden = false;
+    statusText.textContent = text;
+    progress.hidden = !total;
+    if (total) { progress.max = total; progress.value = done; }
+  }
+  function stop(text) {
+    show(text);
+    stopped = true;
+    canvas.classList.remove('ready');
+  }
+
+  // The Kali terminal's soundtrack asks embedded games to fall silent, as DOOM does.
+  var kaliMuted = false;
+  function syncAudioFocus() {
+    var context = window.Module && window.Module.SDL2 && window.Module.SDL2.audioContext;
+    if (!context) return;
+    if (kaliMuted && context.state !== 'suspended') context.suspend().catch(function () {});
+    if (!kaliMuted && context.state === 'suspended') context.resume().catch(function () {});
+  }
+  window.addEventListener('message', function (event) {
+    if (event.origin !== window.location.origin || event.source !== window.parent) return;
+    if (event.data && event.data.type === 'xp:audio-focus') {
+      kaliMuted = event.data.muted === true;
+      syncAudioFocus();
+    }
+  });
+  // If Pinball starts its audio after the Kali track began, suspend it too.
+  setInterval(function () { if (kaliMuted) syncAudioFocus(); }, 500);
+
+  canvas.addEventListener('contextmenu', function (event) { event.preventDefault(); });
+  canvas.addEventListener('webglcontextlost', function (event) {
+    event.preventDefault();
+    stop('The graphics context was lost. Close and reopen Pinball to keep playing.');
+  });
+
+  window.Module = {
+    canvas: canvas,
+    locateFile: function (path) { return 'assets/pinball/' + path + '?v=' + build; },
+    print: function (text) { console.log(text); },
+    printErr: function (text) { console.warn(text); },
+    setStatus: function (text) {
+      if (!text) {
+        if (stopped) return;
+        status.hidden = true;
+        canvas.classList.add('ready');
+        return;
+      }
+      var download = /\((\d+(?:\.\d+)?)\/(\d+)\)/.exec(text);
+      if (download) show('Loading 3D Pinball…', Number(download[1]), Number(download[2]));
+      else if (/^Running/.test(text)) show('Starting 3D Pinball…');
+    },
+    totalDependencies: 0,
+    monitorRunDependencies: function (left) {
+      this.totalDependencies = Math.max(this.totalDependencies, left);
+      if (left) show('Loading 3D Pinball…', this.totalDependencies - left, this.totalDependencies);
+    },
+    onAbort: function () { stop('3D Pinball stopped. Close and reopen it to try again.'); }
+  };
+
+  window.addEventListener('error', function () {
+    stop('3D Pinball stopped. Close and reopen it to try again.');
+  });
+  window.addEventListener('unhandledrejection', function () {
+    stop('3D Pinball could not load. Close and reopen it to try again.');
+  });
+})();
+</script>
+<script async src="assets/pinball/SpaceCadetPinball.js?v=a935472"></script>
+</body>
+</html>

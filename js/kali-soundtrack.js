@@ -18,12 +18,12 @@
   function tellEmbeddedGames(muted) {
     const origin = document.location?.origin;
     if (!origin) return;
-    for (const frame of document.querySelectorAll('#doom-frame, #club-penguin-frame')) {
+    for (const frame of document.querySelectorAll('#doom-frame, #club-penguin-frame, #pinball-frame')) {
       frame.contentWindow?.postMessage({ type: 'xp:audio-focus', muted }, origin);
     }
   }
   // Games lazy-load their iframes. Keep them muted if one opens mid-track.
-  for (const frame of document.querySelectorAll?.('#doom-frame, #club-penguin-frame') || []) {
+  for (const frame of document.querySelectorAll?.('#doom-frame, #club-penguin-frame, #pinball-frame') || []) {
     frame.addEventListener('load', () => { if (ownsAudio) tellEmbeddedGames(true); });
   }
 

@@ -5,6 +5,10 @@
 /assets/doom/websockets-doom.js
 /assets/doom/websockets-doom.wasm
 /assets/doom/doom1.wad
+# Pinned 3D Pinball WebAssembly build and game data fetched during the Pages build.
+/assets/pinball/SpaceCadetPinball.js
+/assets/pinball/SpaceCadetPinball.wasm
+/assets/pinball/SpaceCadetPinball.data
 # Local-only Cloudflare deployment configuration and state.
 /infrastructure/visitor-counter/wrangler.toml
 /infrastructure/visitor-counter/.wrangler/

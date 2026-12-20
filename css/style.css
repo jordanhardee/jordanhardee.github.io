@@ -2873,12 +2873,12 @@ body.solitaire-drag-active { cursor:grabbing !important; user-select:none; }
 .casino-gate :focus-visible { outline:3px solid #c86c00; outline-offset:3px; }
 @media(max-width:420px) { .casino-gate { padding:10px; }.casino-gate-dialog { max-height:calc(100dvh - 20px); }.casino-gate-content { padding:17px 14px; }.casino-gate-actions button { min-width:90px; } }
 
-/* 3D Pinball for Windows – Space Cadet: alula's hosted build, cropped to its
-   600 × 440 game canvas (see js/space-cadet-pinball.js) and scaled to fit. */
-.pinball-panel { width:min(612px,calc(100vw - 30px)); height:min(502px,calc(100dvh - 65px)); }
+/* 3D Pinball for Windows – Space Cadet: the self-hosted 600 × 440 game page
+   (pinball.html), scaled to fit from outside (see js/space-cadet-pinball.js). */
+.pinball-panel { width:min(614px,calc(100vw - 30px)); height:min(508px,calc(100dvh - 65px)); }
 .xp-app-window .pinball-body { overflow:hidden; margin:4px; border-color:#1b1b1b; background:#000; }
-.pinball-viewport { position:absolute; left:50%; top:50%; width:596px; height:434px; overflow:hidden; transform:translate(-50%,-50%); transform-origin:50% 50%; background:#000; }
-.pinball-viewport iframe { position:absolute; left:-12px; top:-32px; display:block; width:620px; height:500px; border:0; background:#3a6ea5; }
+.pinball-viewport { position:absolute; left:50%; top:50%; width:600px; height:440px; overflow:hidden; transform:translate(-50%,-50%); transform-origin:50% 50%; background:#000; }
+.pinball-viewport iframe { position:absolute; left:0; top:0; display:block; width:600px; height:440px; border:0; background:#000; }
 .xp-pinball-icon { width:16px; height:16px; object-fit:contain; }
 .nostalgia-icon-grid .pinball-shortcut { cursor:pointer; }
 .nostalgia-icon-grid .pinball-shortcut .xp-desktop-shortcut-label { white-space:normal; }

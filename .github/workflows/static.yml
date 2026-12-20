@@ -64,6 +64,21 @@ jobs:
           test -s assets/doom/default.cfg
           test -s assets/doom/COPYING
           test -s doom.html
+      - name: Bundle 3D Pinball for Windows - Space Cadet
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/pinball
+          PINBALL_REV=a93547299a2ed7bd602630c0be3a43648e25a886
+          for file in SpaceCadetPinball.js SpaceCadetPinball.wasm SpaceCadetPinball.data; do
+            curl --fail --location --silent --show-error --retry 3 "https://raw.githubusercontent.com/alula/SpaceCadetPinball/$PINBALL_REV/$file" -o "assets/pinball/$file"
+          done
+          printf '%s  %s\n' \
+            '7b79176a84fda4463f53d0bf3588aac57596d63715166904ad32dd3978db5610' assets/pinball/SpaceCadetPinball.js \
+            '842e7313bf64f22bf1b0214ced3d143a13e5b0f06113996a3b4a19e6f7c1c857' assets/pinball/SpaceCadetPinball.wasm \
+            '53eea8defa123fc74d602fb89fea87afdaedd93ab8d106f46c75130ce5afd902' assets/pinball/SpaceCadetPinball.data | sha256sum --check --status
+          test -s assets/pinball/LICENSE
+          test -s pinball.html
       - name: Restore CyberChef Mobile build
         id: cyberchef-cache
         uses: actions/cache@v4
@@ -114,7 +129,7 @@ jobs:
             --exclude='/assets/aquascape.png' --exclude='/assets/fish-atlas.png' \
             "$GITHUB_WORKSPACE/" "$SITE_DIR/"
           # Confirm the replacement media and bundled apps are present.
-          for file in index.html CNAME css/style.css js/release-cats.js assets/cats/happy.mp4 assets/cats/hands-transparent.webp assets/cats/feeding-transparent.webp assets/cats/giphy-transparent.webp assets/cats/hilarious-transparent.webp assets/cats/jump-transparent.webp assets/aquascape.webp assets/fish-atlas.webp assets/fish-atlas-clean.webp cyberchef-mobile/index.html ruffle/ruffle.js assets/doom/doom1.wad data/news.json; do
+          for file in index.html CNAME css/style.css js/release-cats.js assets/cats/happy.mp4 assets/cats/hands-transparent.webp assets/cats/feeding-transparent.webp assets/cats/giphy-transparent.webp assets/cats/hilarious-transparent.webp assets/cats/jump-transparent.webp assets/aquascape.webp assets/fish-atlas.webp assets/fish-atlas-clean.webp cyberchef-mobile/index.html ruffle/ruffle.js assets/doom/doom1.wad pinball.html assets/pinball/SpaceCadetPinball.wasm assets/pinball/SpaceCadetPinball.data data/news.json; do
             test -s "$SITE_DIR/$file"
           done
           echo "Published sizes (bytes, uncompressed):"

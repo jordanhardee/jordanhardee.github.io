@@ -59,7 +59,7 @@
         'cursor-phreak': [460, 615],
         'club-penguin': [875, 655],
         doom: [925, 720],
-        'space-cadet-pinball': [612, 502],
+        'space-cadet-pinball': [614, 508],
         'cmd-terminal': [630, 460],
         'kali-terminal': [780, 570],
         'patrick-stewart': [900, 660],
