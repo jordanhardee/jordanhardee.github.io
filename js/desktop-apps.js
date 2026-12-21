@@ -123,6 +123,16 @@
     const rows = Math.max(1, Math.floor(desk.clientHeight / row));
     const limit = Math.max(1, Math.floor(innerWidth * .57 / cell));
     const columns = Math.min(limit, Math.ceil(count / rows));
+    // When the icons don't all fit (phones), the To Do folder takes the last
+    // spot you can see without scrolling instead of hiding under the taskbar.
+    const folder = document.getElementById('todo-folder-shortcut');
+    if (folder) {
+      const items = [...desk.querySelectorAll(':scope > :not(#linux-desktop), #linux-desktop > button')]
+        .filter(el => el !== folder && getComputedStyle(el).display !== 'none' && getComputedStyle(el).position !== 'fixed');
+      const before = rows * columns < count ? items[Math.max(0, rows * columns - 1)] : null;
+      if (before) { if (folder.nextElementSibling !== before) before.before(folder); }
+      else if (desk.lastElementChild !== folder) desk.append(folder);
+    }
     // Fill across, row by row, so the working icons stay on top.
     desk.style.setProperty('--columns', columns);
     desk.style.setProperty('--rows', Math.ceil(count / columns));
