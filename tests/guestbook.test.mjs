@@ -147,17 +147,19 @@ test('the VPS service enforces the CAPTCHA, honeypot, limits and moderation', { 
     assert.equal((await call('', { name: 'A', message: 'none' })).status, 403);
 
     const [held, trap] = await Promise.all([solved('203.0.113.3'), solved('203.0.113.4')]).then(list => Promise.all(list.map(backdate)));
-    assert.equal((await call('', { name: 'B', message: 'see www.example.com', altcha: held }, '203.0.113.3')).data.status, 'pending');
+    assert.equal((await call('', { name: 'B', message: 'see www.example.com', altcha: held }, '203.0.113.3')).data.status, 'published');
     assert.equal((await call('', { name: 'C', message: 'bot text', website: 'http://spam', altcha: trap }, '203.0.113.4')).status, 200);
 
     const list = await call('');
-    assert.deepEqual(list.data.entries.map(e => [e.name, e.message]), [['A <b>', 'hi <script>x</script>']]);
+    assert.deepEqual(list.data.entries.map(e => [e.name, e.message]), [['B', 'see www.example.com'], ['A <b>', 'hi <script>x</script>']]);
 
     const admin = (...args) => spawnSync('python3', [serverPath, 'admin', ...args], { env, encoding: 'utf8' });
-    assert.match(admin('pending').stdout, /see www\.example\.com/);
+    assert.match(admin('pending').stdout, /\(nothing\)/);
     assert.doesNotMatch(admin('list').stdout, /bot text/);
-    assert.match(admin('approve', '2').stdout, /#2: published/);
+    assert.match(admin('hide', '2').stdout, /#2: hidden/);
     assert.match(admin('delete', '1').stdout, /#1: deleted/);
+    assert.deepEqual((await call('')).data.entries.map(e => e.id), []);
+    assert.match(admin('approve', '2').stdout, /#2: published/);
     assert.deepEqual((await call('')).data.entries.map(e => e.id), [2]);
     assert.match(admin('mode', 'review').stdout, /review/);
   } finally {

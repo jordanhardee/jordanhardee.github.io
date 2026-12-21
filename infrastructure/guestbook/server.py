@@ -14,8 +14,8 @@ Abuse protection, in the order a submission meets it:
   * Strict length limits, control/invisible character stripping, and duplicate
     rejection. Messages are stored and returned as plain text; the page renders
     them with textContent, so no HTML from a visitor is ever interpreted.
-  * Posts containing links are held for review instead of published, and the
-    whole guestbook can be switched to "review" mode so every post waits.
+  * Posts appear immediately. If ever needed, the guestbook can be switched to
+    "review" mode so every post waits for approval.
 
 Moderation from the Mac (see README.md):
     ssh root@100.96.43.17 guestbook list
@@ -71,7 +71,6 @@ CHALLENGE_LIMITS = [(600, 30)]
 GLOBAL_POST_LIMITS = [(3600, 30), (86400, 150)]
 GLOBAL_CHALLENGE_LIMITS = [(3600, 2000)]
 
-URLISH = re.compile(r'(https?:|www\.|\b[a-z0-9-]+\.(com|net|org|io|ru|cn|xyz|top|info|biz|co|me|ly|gg|link|click|shop|site|online)\b|\[url|<a\s)', re.I)
 # Bidi overrides, zero-width characters and other invisible format characters.
 INVISIBLE = re.compile('[\u00ad\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0]')
 
@@ -267,7 +266,7 @@ def store(name, message):
     with _lock:
         if db().execute('SELECT 1 FROM entries WHERE digest = ? LIMIT 1', (digest,)).fetchone():
             return 'duplicate'
-        review = setting('mode', 'open') == 'review' or URLISH.search(name + ' ' + message)
+        review = setting('mode', 'open') == 'review'
         status = 'pending' if review else 'published'
         if status == 'pending':
             pending = db().execute("SELECT COUNT(*) FROM entries WHERE status = 'pending'").fetchone()[0]
@@ -413,7 +412,7 @@ Commands:
   delete ID...    Delete entries for good
   purge-pending   Delete every held entry
   mode            Show whether new posts publish at once or wait
-  mode open       Publish new posts at once (posts with links still wait)
+  mode open       Publish new posts at once (the default)
   mode review     Hold every new post until you approve it
   export          Print every entry as JSON
 '''
@@ -465,7 +464,7 @@ def admin(args):
             db().execute('INSERT INTO settings (name, value) VALUES (?, ?) '
                          'ON CONFLICT(name) DO UPDATE SET value = excluded.value', ('mode', args[1]))
         mode = setting('mode', 'open')
-        print({'open': 'open: new posts appear at once (posts with links wait for approval)',
+        print({'open': 'open: new posts appear at once',
                'review': 'review: every new post waits for your approval'}[mode], file=out)
     elif command == 'export':
         rows = db().execute(f'SELECT {columns} FROM entries ORDER BY id').fetchall()
