@@ -31,8 +31,9 @@ ssh root@100.96.43.17 guestbook mode open     # publish new posts at once
 ssh root@100.96.43.17 guestbook export        # everything as JSON (a backup)
 ```
 
-In `open` mode (the default), posts appear at once except those containing a
-link or web address, which wait in `pending`.
+In `open` mode (the default), every post appears at once; remove anything you
+don't want with `hide` or `delete`. `review` mode is only there as an emergency
+switch if bots ever get through.
 
 ## How abuse is kept out
 
@@ -48,7 +49,7 @@ link or web address, which wait in `pending`.
   while being told it worked.
 - **Limits and cleanup**: name ≤ 40 characters, message ≤ 600 characters and
   < 12 lines, 4 KB request cap (8 KB at Caddy), control and invisible/bidi
-  characters stripped, duplicate messages refused, at most 200 held posts.
+  characters stripped, duplicate messages refused.
 - **No HTML ever**: entries are stored and served as plain text and the page
   inserts them with `textContent`. The API sends `Content-Security-Policy:
   default-src 'none'` and only allows the site's origins to post.
