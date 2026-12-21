@@ -1271,6 +1271,16 @@
       document.addEventListener('webkitfullscreenchange', onFullscreen);
       function onKey(event) {
         if (event.key === 'Escape' && stage.classList.contains('is-expanded')) { stage.classList.remove('is-expanded'); onFullscreen(); }
+        // Space plays and pauses the film, full screen or not, unless you are
+        // typing somewhere or pressing a button in another window.
+        if (event.key === ' ' && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey) {
+          const target = event.target instanceof Element ? event.target : null;
+          const typing = target?.closest('textarea, select, [contenteditable=""], [contenteditable="true"]')
+            || (target?.matches('input') && !['range', 'button', 'checkbox'].includes(target.type));
+          if (typing || (target?.closest('button, a, input') && !stage.contains(target))) return;
+          event.preventDefault();
+          toggle();
+        }
       }
       document.addEventListener('keydown', onKey);
 

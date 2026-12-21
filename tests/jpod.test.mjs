@@ -276,3 +276,11 @@ test('windows opened from the iPod never push it behind the site title', () => {
   assert.match(jpod, /floating\.style\.zIndex = String\(Math\.max\(52, layer - 1\)\);/);
   assert.match(read('js/window-manager.js'), /let highestLayer = 60;/);
 });
+
+test('Space plays and pauses the Movies film, full screen or not, but not while typing', () => {
+  const start = jpod.indexOf("if (event.key === 'Escape' && stage.classList.contains('is-expanded'))");
+  const onKey = jpod.slice(start, jpod.indexOf("document.addEventListener('keydown', onKey);", start));
+  assert.match(onKey, /event\.key === ' ' && !event\.repeat/);
+  assert.match(onKey, /textarea, select/);
+  assert.match(onKey, /event\.preventDefault\(\);\s*toggle\(\);/);
+});
