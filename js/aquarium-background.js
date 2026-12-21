@@ -126,6 +126,213 @@
     return true;
   }
 
+  // ---------- Tapping on the glass ----------
+  // A click on the empty desktop is a tap on the aquarium glass. The nearest
+  // fish takes it personally: a yellow "!" and a sharp piano ding, and he
+  // charges the spot. Keep tapping and he bites the mouse pointer and drags it
+  // off the screen while you tug back. (The real pointer is hidden and a
+  // stand-in arrow is drawn in his mouth; it comes back a moment later.)
+  const mouse = { x: 0, y: 0 };
+  const grudge = { fish: null, taps: 0, lastTap: 0, bangAt: -10, target: null, heist: null };
+  let audio = null;
+  function sound() {
+    if (!audio) {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return null;
+      audio = new Context();
+    }
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    return audio;
+  }
+  function knock() {
+    const ac = sound();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const thud = ac.createOscillator();
+    const thudGain = ac.createGain();
+    thud.frequency.setValueAtTime(240, now);
+    thud.frequency.exponentialRampToValueAtTime(90, now + .08);
+    thudGain.gain.setValueAtTime(.35, now);
+    thudGain.gain.exponentialRampToValueAtTime(.001, now + .12);
+    thud.connect(thudGain).connect(ac.destination);
+    thud.start(now); thud.stop(now + .13);
+    const length = Math.floor(ac.sampleRate * .03);
+    const buffer = ac.createBuffer(1, length, ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3);
+    const click = ac.createBufferSource();
+    const band = ac.createBiquadFilter();
+    const clickGain = ac.createGain();
+    band.type = 'bandpass'; band.frequency.value = 2600; band.Q.value = 2.5;
+    clickGain.gain.value = .5;
+    click.buffer = buffer;
+    click.connect(band).connect(clickGain).connect(ac.destination);
+    click.start(now);
+  }
+  function ding() {
+    const ac = sound();
+    if (!ac) return;
+    const now = ac.currentTime;
+    // A high piano key (C7) with a quick hammer attack and a ringing decay.
+    for (const [freq, level] of [[2093, .22], [4186, .07], [6279, .03]]) {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq * (1 + (Math.random() - .5) * .002);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(level, now + .004);
+      gain.gain.exponentialRampToValueAtTime(.0008, now + .9);
+      osc.connect(gain).connect(ac.destination);
+      osc.start(now); osc.stop(now + .95);
+    }
+  }
+
+  // The stand-in pointer he carries off, made the first time a fish bites.
+  let fakeCursor = null;
+  function cursorArt() {
+    if (fakeCursor) return fakeCursor;
+    const style = document.createElement('style');
+    style.textContent = 'html.fish-has-cursor, html.fish-has-cursor * { cursor: none !important; }'
+      + '.fish-stolen-cursor { position: fixed; left: 0; top: 0; z-index: 2147483000; width: 22px; height: 32px; pointer-events: none; filter: drop-shadow(1px 1px 1px #0007); }';
+    document.head.append(style);
+    fakeCursor = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    fakeCursor.setAttribute('viewBox', '0 0 22 32');
+    fakeCursor.setAttribute('class', 'fish-stolen-cursor');
+    fakeCursor.setAttribute('aria-hidden', 'true');
+    fakeCursor.innerHTML = '<path d="M1 1v24l6-6 4 10 4-2-4-9h8z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>';
+    fakeCursor.style.display = 'none';
+    document.body.append(fakeCursor);
+    return fakeCursor;
+  }
+
+  function fishGeometry(f) {
+    const nominalWidth = Math.max(80, Math.min(width * .135, height * .26, 210));
+    const [, , cropW, cropH] = regions[f.sprite];
+    const w = nominalWidth * f.size;
+    return { w, h: w * cropH / cropW };
+  }
+  function mouthOf(f) {
+    const { w } = fishGeometry(f);
+    const facing = Math.cos(f.yaw ?? (f.vx < 0 ? Math.PI : 0)) < 0 ? -1 : 1;
+    return { x: f.x * width + facing * w * .46, y: f.y * height + Math.sin(elapsed * 1.4 + f.phase) * 7 };
+  }
+
+  function tapGlass(event) {
+    if (scene === 'off' || drain.stage !== 0 || grudge.heist) return;
+    knock();
+    mouse.x = event.clientX; mouse.y = event.clientY;
+    const now = performance.now() / 1000;
+    const px = event.clientX / width, py = event.clientY / height;
+    if (now - grudge.lastTap > 4) grudge.taps = 0;
+    grudge.lastTap = now;
+    grudge.taps++;
+    if (!grudge.fish || grudge.fish.removed) {
+      grudge.fish = fish.filter(f => !f.removed && !f.pose)
+        .sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py))[0] || null;
+    }
+    if (!grudge.fish) return;
+    grudge.bangAt = now;
+    grudge.target = { x: px, y: py, until: now + 2.4 };
+    ding();
+    if (grudge.taps >= 4 && event.pointerType === 'mouse' && !reducedMotion) {
+      grudge.heist = { phase: 'charge', started: now, pull: 0, tug: 0, lastX: event.clientX, lastY: event.clientY };
+      grudge.taps = 0;
+    }
+    startLoop();
+  }
+  document.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !event.isTrusted) return;
+    if (!event.target.matches?.('body, html, .page-wrapper, .content, .sidebar-left, .sidebar-right, .desktop-icon-museum, .desktop-app-icons, #site-aquarium-canvas')) return;
+    tapGlass(event);
+  });
+
+  window.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') { mouse.x = event.clientX; mouse.y = event.clientY; } }, { passive: true });
+  function endHeist() {
+    const heist = grudge.heist;
+    grudge.heist = null;
+    if (fakeCursor) fakeCursor.style.display = 'none';
+    document.documentElement.classList.remove('fish-has-cursor');
+    if (heist?.fish) {
+      // He swims back in from the side he left by, pleased with himself.
+      heist.fish.x = heist.side > 0 ? .95 : .05;
+      heist.fish.vx = -heist.side * .02;
+    }
+  }
+  window.addEventListener('keydown', event => { if (event.key === 'Escape' && grudge.heist) endHeist(); });
+  window.addEventListener('blur', () => { if (grudge.heist) endHeist(); });
+
+  function turn(f, dt) {
+    f.facing = f.vx < 0 ? -1 : 1;
+    const goal = f.facing < 0 ? Math.PI : 0;
+    if (f.yaw === undefined) f.yaw = goal;
+    const step = dt * Math.PI / .35;
+    f.yaw += Math.max(-step, Math.min(step, goal - f.yaw));
+  }
+  // Returns true when this fish's movement was handled here.
+  function updateGrudge(f, dt) {
+    if (f !== grudge.fish) return false;
+    if (grudge.heist || grudge.target) turn(f, dt);
+    const now = elapsed;
+    const heist = grudge.heist;
+    if (heist) {
+      heist.fish = f;
+      const mouth = mouthOf(f);
+      if (heist.phase === 'charge') {
+        // Dash to the pointer.
+        // Aim his mouth, not his middle, at the pointer.
+        const facing = mouse.x >= f.x * width ? 1 : -1;
+        const tx = (mouse.x - facing * fishGeometry(f).w * .46) / width, ty = mouse.y / height;
+        const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx * width, dy * height);
+        const step = Math.min(1, (900 * dt) / Math.max(1, d));
+        f.x += dx * step; f.y += dy * step;
+        f.vx = facing * .03; // always face the pointer, so the mouth leads
+        if (Math.hypot(mouth.x - mouse.x, mouth.y - mouse.y) < 30 || (heist.at0 !== undefined && now - heist.at0 > 3)) {
+          heist.phase = 'drag';
+          heist.side = mouse.x < width / 2 ? -1 : 1; // out through the nearer edge
+          heist.lastX = mouse.x; heist.lastY = mouse.y;
+          document.documentElement.classList.add('fish-has-cursor');
+          cursorArt().style.display = '';
+          ding();
+        }
+        heist.at0 ??= now;
+      } else if (heist.phase === 'drag') {
+        // He pulls toward the edge; moving the mouse the other way tugs back,
+        // but he gets stronger every second and always wins.
+        const tug = (mouse.x - heist.lastX) * -heist.side;
+        heist.lastX = mouse.x; heist.lastY = mouse.y;
+        heist.pull += dt;
+        const strength = 160 + heist.pull * 140;
+        const resist = Math.max(0, Math.min(tug, 30)) * Math.max(.15, 1 - heist.pull * .25);
+        f.x += (heist.side * strength * dt - resist) / width;
+        f.y += (Math.sin(now * 9) * 40 * dt) / height;
+        f.vx = heist.side * .03;
+        const m = mouthOf(f);
+        const shake = Math.sin(now * 40) * 3;
+        cursorArt().style.transform = `translate(${m.x - 2}px, ${m.y - 4 + shake}px) rotate(${heist.side * -20 + shake * 2}deg)`;
+        if ((heist.side > 0 && f.x > 1.15) || (heist.side < 0 && f.x < -.15)) { heist.phase = 'gone'; heist.goneAt = now; cursorArt().style.display = 'none'; }
+      } else if (heist.phase === 'gone') {
+        if (now - heist.goneAt > 1.3) endHeist();
+      }
+      if (now - (heist.at0 ?? now) > 14) endHeist(); // never keep the pointer for long
+      return true;
+    }
+    const wall = performance.now() / 1000;
+    if (grudge.target && wall < grudge.target.until) {
+      const dx = grudge.target.x - f.x, dy = grudge.target.y - f.y;
+      f.vx += dx * 3 * dt;
+      f.vy += dy * 2 * dt;
+      f.vx = Math.max(-.12, Math.min(.12, f.vx));
+      f.x += f.vx * dt;
+      f.y += f.vy * dt;
+      f.vy *= Math.max(0, 1 - dt * 1.5);
+      f.x = Math.max(.05, Math.min(.95, f.x));
+      f.y = Math.max(.1, Math.min(.86, f.y));
+      return true;
+    }
+    if (grudge.target && wall >= grudge.target.until) { grudge.target = null; f.vx = Math.sign(f.vx || 1) * .02; }
+    return false;
+  }
+
   function updateRestock(f) {
     if (!f.restock) return false;
     const p = Math.max(0, Math.min(1, (drain.progress - f.restock.delay) / f.restock.duration));
@@ -309,6 +516,26 @@
         }
         context.restore();
       }
+      const angry = grudge.fish;
+      const since = performance.now() / 1000 - grudge.bangAt;
+      if (angry && !angry.removed && (since < 1.6 || grudge.heist?.phase === 'charge')) {
+        const { h } = fishGeometry(angry);
+        const pop = Math.min(1, since / .12);
+        const x = angry.x * width;
+        const y = angry.y * height + Math.sin(elapsed * 1.4 + angry.phase) * 7 - h * .55 - 26 - Math.sin(Math.min(1, since * 6) * Math.PI) * 8;
+        context.save();
+        context.translate(x, y);
+        context.scale(pop, pop);
+        context.font = '900 46px Impact, "Arial Black", sans-serif';
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.lineWidth = 6;
+        context.strokeStyle = '#1b1100';
+        context.strokeText('!', 0, 0);
+        context.fillStyle = '#ffd90f';
+        context.fillText('!', 0, 0);
+        context.restore();
+      }
     }
 
     // Fine glassy bubbles; keep these subtle so the original stars read through.
@@ -341,6 +568,7 @@
 
     for (const f of fish) {
       if (f.removed || (drain.stage === 7 && updateRestock(f)) || updateSuction(f, dt)) continue;
+      if (drain.stage === 0 && updateGrudge(f, dt)) continue;
       if (pointer.active) {
         const dx = pointer.x - f.x;
         const dy = pointer.y - f.y;

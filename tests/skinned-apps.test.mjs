@@ -53,3 +53,15 @@ test('the desktop collapses with the aquarium and the sign calls you a FISH MURD
   assert.match(collapse, /3 \* GRAVITY \/ \(2 \* swing\.length\)/);
   assert.match(tank, /const gravity = 2600 \/ Math\.max\(300, height\);/);
 });
+
+test('tapping the glass annoys a fish, who dings, glares and eventually steals the pointer', () => {
+  const tank = read('js/aquarium-background.js');
+  assert.match(tank, /function knock\(\)/);
+  assert.match(tank, /\[\[2093, \.22\], \[4186, \.07\], \[6279, \.03\]\]/); // high piano C7 ding
+  assert.match(tank, /context\.fillStyle = '#ffd90f';\n\s+context\.fillText\('!', 0, 0\);/);
+  assert.match(tank, /grudge\.taps >= 4 && event\.pointerType === 'mouse' && !reducedMotion/);
+  assert.match(tank, /'html\.fish-has-cursor, html\.fish-has-cursor \* \{ cursor: none !important; \}'/);
+  assert.match(tank, /if \(now - \(heist\.at0 \?\? now\) > 14\) endHeist\(\);/); // never keeps the pointer for long
+  assert.match(tank, /event\.key === 'Escape' && grudge\.heist/);
+  assert.doesNotMatch(tank, /window\.__grudge/);
+});
