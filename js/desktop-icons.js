@@ -98,7 +98,11 @@
     box = null;
   }
   document.addEventListener('pointerdown', event => {
-    if (event.button || !event.isPrimary || event.pointerType === 'touch' || drag) return;
+    if (event.button || !event.isPrimary || drag) return;
+    if (event.pointerType === 'touch') {
+      if (!event.target.closest('#linux-desktop > button')) select(null);
+      return;
+    }
     if (!event.target.matches('body, html, .page-wrapper, .content, .sidebar-left, .sidebar-right, .desktop-icon-museum, .desktop-app-icons')) return;
     event.preventDefault();
     event.target.setPointerCapture(event.pointerId);

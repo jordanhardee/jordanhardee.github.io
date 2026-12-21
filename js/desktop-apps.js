@@ -23,7 +23,7 @@
     const short = {
       'wikipedia-featured': 'Wikipedia', 'patrick-stewart': 'Stewart Memorial', 'threat-intel': 'Threat Wire',
       'brainrot-slots': 'Brainrot Bonanza', 'graph-calculator': 'Graphing Calc', 'release-cats': 'Release the Cats',
-      guestbook: 'Guestbook', 'xp-hack-planet': 'Hack the Planet', 'unit-converter': 'Unit Converter',
+      guestbook: 'Guestbook', 'xp-hack-planet': 'HACK THE PLANET', 'unit-converter': 'Unit Converter',
       stellarium: 'Stellarium', 'mitre-attack': 'MITRE ATT&CK', doom: 'DOOM',
     };
     const label = short[key] || item.querySelector('strong')?.textContent.trim().replace(/\.exe$/, '') || key;
@@ -90,22 +90,24 @@
     if (status) status.textContent = total;
     for (const icon of decorative) {
       icon.setAttribute('role', 'listitem');
-      if (icon.matches('button, a')) { todoGrid.append(icon); continue; } // works: leave it alone
-      icon.tabIndex = 0;
-      const label = icon.textContent.trim();
-      const pick = () => {
-        todoGrid.querySelectorAll('.is-selected').forEach(other => other.classList.remove('is-selected'));
-        icon.classList.add('is-selected');
-        if (status) status.textContent = `${label}: not built yet. It's on the to-do list.`;
-      };
-      icon.addEventListener('click', pick);
-      icon.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(); } });
+      if (!icon.matches('button, a')) {
+        icon.tabIndex = 0;
+        icon.addEventListener('keydown', event => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          icon.click();
+        });
+      }
       todoGrid.append(icon);
     }
     todoGrid.addEventListener('click', event => {
-      if (event.target !== todoGrid) return;
-      todoGrid.querySelectorAll('.is-selected').forEach(other => other.classList.remove('is-selected'));
-      if (status) status.textContent = total;
+      const selected = event.target.closest('.nostalgia-desktop-icon');
+      for (const icon of decorative) icon.classList.toggle('is-selected', icon === selected);
+      if (status) {
+        status.textContent = selected && !selected.matches('button, a')
+          ? `${selected.textContent.trim()}: not built yet. It's on the to-do list.`
+          : total;
+      }
     });
   } else {
     desk.append(...decorative);
