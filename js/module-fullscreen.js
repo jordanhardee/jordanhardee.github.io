@@ -37,6 +37,7 @@
       'contact': 'Contact',
       'blackjack': 'Blackjack',
       'brainrot-slots': 'Brainrot Bonanza',
+      'todo-folder': 'To Do',
       'solitaire': 'Solitaire',
       'chess': 'Chess',
       'unit-converter': 'Unit Converter',

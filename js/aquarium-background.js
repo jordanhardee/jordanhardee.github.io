@@ -108,7 +108,7 @@
     if (!p) return true;
     f.removed = false;
     if (p >= 1) {
-      Object.assign(f, f.initial, { vy: 0, pose: null, restock: null });
+      Object.assign(f, f.initial, { vy: 0, pose: null, restock: null, facing: undefined, yaw: undefined });
       return true;
     }
     // Fish arrive from above the new pane, gently pitching as they enter the
@@ -149,7 +149,7 @@
       repair: state.repair || '',
     };
     if (state.stage === 0 || state.stage === 3) {
-      for (const f of fish) Object.assign(f, f.initial, { vy: 0, removed: false, flight: null, restock: null, pose: null });
+      for (const f of fish) Object.assign(f, f.initial, { vy: 0, removed: false, flight: null, restock: null, pose: null, facing: undefined, yaw: undefined });
     } else if (state.stage === 6 && changed) {
       // Lock in which fish actually escaped when repair begins. Survivors stay
       // in the pool while the pane descends and the water rises around them.
@@ -262,7 +262,12 @@
         const pose = f.pose;
         context.translate((pose?.x ?? f.x) * width, (pose?.y ?? f.y) * height + (pose ? 0 : Math.sin(elapsed * 1.4 + f.phase) * 7));
         if (pose) { context.rotate(pose.rotation); context.scale(pose.scale, pose.scale); }
-        else if (f.vx < 0) context.scale(-1, 1);
+        else {
+          const yaw = f.yaw ?? (f.vx < 0 ? Math.PI : 0);
+          const side = Math.cos(yaw);
+          // Never quite a zero-width line: edge-on, a fish is a thin sliver.
+          context.scale((side < 0 ? -1 : 1) * Math.max(.07, Math.abs(side)), 1 + Math.abs(Math.sin(yaw)) * .05);
+        }
         context.scale(1 + Math.sin(elapsed * 6.5 + f.phase) * .016, 1);
         if (showCatfish < 1) {
           const sx = sprites.naturalWidth / 1536;
@@ -325,7 +330,18 @@
       f.vx = Math.max(-.035, Math.min(.035, f.vx));
       f.vy *= Math.max(0, 1 - dt * 1.4);
       const panic = [4, 5].includes(drain.stage) ? 12 : 1;
-      f.x += f.vx * dt * panic;
+      // Turning: rather than mirroring in one frame, the fish yaws round over
+      // about half a second (drawn as a horizontal squeeze through edge-on),
+      // easing off while it turns. A small dead zone stops a fish dithering
+      // when the pointer holds its speed near zero.
+      if (f.facing === undefined) f.facing = f.vx < 0 ? -1 : 1;
+      if (f.vx < -.003) f.facing = -1; else if (f.vx > .003) f.facing = 1;
+      const goal = f.facing < 0 ? Math.PI : 0;
+      if (f.yaw === undefined) f.yaw = goal;
+      const step = dt * Math.PI / .55;
+      f.yaw += Math.max(-step, Math.min(step, goal - f.yaw));
+      const cruising = panic > 1 ? 1 : .3 + .7 * Math.abs(Math.cos(f.yaw));
+      f.x += f.vx * dt * panic * cruising;
       f.y += f.vy * dt * panic;
       if (panic > 1) f.y += Math.sin(elapsed * 13 + f.phase) * dt * .075;
       const edge = Math.min(.16, Math.max(.075, 60 / width));

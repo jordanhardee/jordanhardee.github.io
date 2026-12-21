@@ -58,15 +58,55 @@
   const apps = [...desk.children];
   desk.classList.add('nostalgia-icon-grid');
   museum.replaceChildren(desk);
-  // Icons that open something come first; the purely nostalgic ones that do
-  // nothing when clicked (plain <div> icons) go to the bottom rows.
+  // Icons that open something stay on the desktop. The purely nostalgic ones
+  // that don't do anything yet (plain <div> icons) go in a To Do folder, so
+  // nobody clicks Publisher and wonders why nothing happens.
   const working = vintage.filter(el => el.matches('button, a'));
   const decorative = vintage.filter(el => !el.matches('button, a'));
   for (let i = 0; i < Math.max(working.length, apps.length); i++) {
     if (working[i]) desk.append(working[i]);
     if (apps[i]) desk.append(apps[i]);
   }
-  desk.append(...decorative);
+  const todoGrid = document.getElementById('todo-folder-grid');
+  if (todoGrid && decorative.length) {
+    const folder = document.createElement('button');
+    folder.type = 'button';
+    folder.className = 'nostalgia-desktop-icon nostalgia-launcher todo-folder-shortcut';
+    folder.id = 'todo-folder-shortcut';
+    folder.dataset.launch = 'todo-folder';
+    folder.title = 'Open the To Do folder: programs not built yet';
+    const art = document.createElement('img');
+    art.src = 'assets/xp-icons/folder-todo.svg';
+    art.alt = '';
+    const name = document.createElement('span');
+    name.textContent = 'To Do';
+    folder.append(art, name);
+    folder.addEventListener('click', () => document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: 'todo-folder' } })));
+    desk.append(folder);
+    const status = document.getElementById('todo-folder-status');
+    const total = `${decorative.length} object${decorative.length === 1 ? '' : 's'}`;
+    if (status) status.textContent = total;
+    for (const icon of decorative) {
+      icon.setAttribute('role', 'listitem');
+      icon.tabIndex = 0;
+      const label = icon.textContent.trim();
+      const pick = () => {
+        todoGrid.querySelectorAll('.is-selected').forEach(other => other.classList.remove('is-selected'));
+        icon.classList.add('is-selected');
+        if (status) status.textContent = `${label}: not built yet. It's on the to-do list.`;
+      };
+      icon.addEventListener('click', pick);
+      icon.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); pick(); } });
+      todoGrid.append(icon);
+    }
+    todoGrid.addEventListener('click', event => {
+      if (event.target !== todoGrid) return;
+      todoGrid.querySelectorAll('.is-selected').forEach(other => other.classList.remove('is-selected'));
+      if (status) status.textContent = total;
+    });
+  } else {
+    desk.append(...decorative);
+  }
 
   // Use as few columns as fit the height, filled row by row. When there is
   // too little horizontal space, scroll the left grid vertically and leave

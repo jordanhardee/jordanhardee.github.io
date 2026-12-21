@@ -18,3 +18,26 @@ test('Brainrot Bonanza and Windows Media Player draw their own window frames', (
   assert.match(css, /html section\.skinned-window\.media-panel\[data-window\] \.xp-app-header \{[^}]*border-image: none;/);
   assert.match(read('js/window-manager.js'), /'brainrot-slots': \[640, 690\],/);
 });
+
+test('icons that do nothing yet live in a To Do folder instead of on the desktop', () => {
+  const apps = read('js/desktop-apps.js');
+  assert.match(html, /<section class="xp-app-window todo-folder-panel module-closed" data-window="todo-folder"/);
+  assert.match(html, /id="todo-folder-grid"/);
+  assert.match(apps, /const decorative = vintage\.filter\(el => !el\.matches\('button, a'\)\);/);
+  assert.match(apps, /todoGrid\.append\(icon\);/);
+  assert.match(apps, /folder\.dataset\.launch = 'todo-folder';/);
+});
+
+test('the startup chime is unlocked on the first key or click during the boot', () => {
+  const panel = read('js/control-panel.js');
+  assert.match(panel, /const SILENCE = 'data:audio\/wav;base64,/);
+  assert.match(panel, /for \(const type of \['keydown', 'pointerdown', 'touchend', 'click'\]\) window\.addEventListener\(type, unlockAudio, true\);/);
+  assert.match(panel, /document\.addEventListener\('libreboot:booted', \(\) => sound\('Startup'\)\);/);
+});
+
+test('fish turn round smoothly instead of flipping in one frame', () => {
+  const tank = read('js/aquarium-background.js');
+  assert.match(tank, /const step = dt \* Math\.PI \/ \.55;/);
+  assert.match(tank, /context\.scale\(\(side < 0 \? -1 : 1\) \* Math\.max\(\.07, Math\.abs\(side\)\)/);
+  assert.doesNotMatch(tank, /else if \(f\.vx < 0\) context\.scale\(-1, 1\);/);
+});

@@ -95,7 +95,7 @@ test('Biblio carries the MyWebSearch toolbar with a working Cursor Mania button'
 });
 
 test('The Bitcoin v0.1 desktop icon rickrolls in a new tab', () => {
-  assert.match(html, /<a class="nostalgia-desktop-icon bitcoin-wallet-shortcut"[^>]+href="https:\/\/www\.youtube\.com\/watch\?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer"[^>]*><img src="assets\/xp-icons\/bitcoin-0\.1\.png" alt=""><span>Bitcoin<\/span><\/a>/);
+  assert.match(html, /<a class="nostalgia-desktop-icon bitcoin-wallet-shortcut"[^>]+href="https:\/\/www\.youtube\.com\/watch\?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer"[^>]*><img src="assets\/xp-icons\/bitcoin-0\.1\.png" alt=""><span>Bitcoin Wallet<\/span><\/a>/);
   const icon = readFileSync(new URL('../assets/xp-icons/bitcoin-0.1.png', import.meta.url));
   assert.equal(icon.toString('hex', 0, 4), '89504e47');
   assert.equal(icon.readUInt32BE(16), 48);

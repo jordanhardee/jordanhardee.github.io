@@ -3527,3 +3527,23 @@ a.bitcoin-wallet-shortcut:focus-visible { outline:2px solid #fff15c; outline-off
 .ie-info-bar a { flex:none; color:#0033cc; }
 .ie-info-bar button { flex:none; width:16px; height:16px; padding:0; border:0; background:none; color:#444; font:bold 12px Tahoma,Arial,sans-serif; cursor:pointer; }
 @media (max-width:600px) { .ie-tab { flex-basis:120px; } .ie-info-text { white-space:normal; } }
+
+/* ---------- To Do folder: an XP Explorer window for programs not built yet ---------- */
+.todo-folder-panel { width:min(640px,calc(100vw - 30px)); height:min(430px,calc(100dvh - 65px)); }
+.todo-folder-chrome { flex:none; background:#ece9d8; border-bottom:1px solid #aca899; }
+.todo-folder-address { display:flex; align-items:center; gap:6px; padding:3px 6px; border-top:1px solid #fff; font:11px Tahoma,sans-serif; color:#444; }
+.todo-folder-path { display:flex; align-items:center; gap:5px; flex:1; min-width:0; height:20px; padding:0 5px; border:1px solid #7f9db9; background:#fff; color:#000; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.todo-folder-path img { width:16px; height:16px; margin:0; }
+.xp-app-window .todo-folder-body { display:flex; margin:0; border:0; background:#fff; overflow:hidden; }
+.todo-folder-tasks { flex:none; width:176px; padding:10px; box-sizing:border-box; background:linear-gradient(#7ba2e7,#6375d6); overflow-y:auto; }
+.todo-folder-box { margin-bottom:10px; border-radius:3px 3px 0 0; background:#d6dff7; overflow:hidden; font:11px Tahoma,sans-serif; color:#21347a; }
+.todo-folder-box h3 { margin:0; padding:5px 9px; background:linear-gradient(90deg,#fff,#c6d3f7); color:#215dc6; font:bold 11px Tahoma,sans-serif; }
+.todo-folder-box p { margin:0; padding:8px 9px; line-height:1.4; font:11px/1.4 Tahoma,Verdana,sans-serif; color:#21347a; }
+.todo-folder-grid.nostalgia-icon-grid { display:grid; flex:1; grid-template-columns:repeat(auto-fill,minmax(82px,1fr)); grid-auto-rows:min-content; align-content:start; gap:10px 4px; width:auto; height:auto; padding:12px; overflow-y:auto; }
+.todo-folder-grid .nostalgia-desktop-icon { position:static; transform:none !important; width:auto; min-height:70px; color:#000; text-shadow:none; cursor:default; }
+.todo-folder-grid .nostalgia-desktop-icon span { color:#000; text-shadow:none; }
+.todo-folder-grid .nostalgia-desktop-icon img { width:40px; height:40px; }
+.todo-folder-grid .nostalgia-desktop-icon.is-selected span { background:#316ac5; color:#fff; }
+.todo-folder-grid .nostalgia-desktop-icon.is-selected img { filter:brightness(.75) sepia(1) hue-rotate(185deg) saturate(3); }
+.todo-folder-grid .nostalgia-desktop-icon:focus-visible span { outline:1px dotted #000; }
+@media (max-width:560px) { .todo-folder-tasks { display:none; } }

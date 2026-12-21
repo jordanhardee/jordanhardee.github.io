@@ -225,6 +225,27 @@
     });
   }
   window.xpSound = sound;
+  // Browsers only let sound play once the visitor has pressed a key or clicked,
+  // and Safari only for an audio element first started during that press. The
+  // boot screen's passwords are typed for visitors who don't touch anything, so
+  // unlock the chime's audio element on the first key or click instead (with a
+  // twentieth of a second of silence): the startup sound then plays the moment
+  // Windows finishes booting, not on the next click on the desktop.
+  const SILENCE = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+  let audioUnlocked = false;
+  function unlockAudio(event) {
+    if (audioUnlocked || !event.isTrusted) return;
+    if (event.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'Escape', 'Tab', 'CapsLock'].includes(event.key)) return;
+    audioUnlocked = true;
+    for (const type of ['keydown', 'pointerdown', 'touchend', 'click']) window.removeEventListener(type, unlockAudio, true);
+    if (sessionAudio.src && !sessionAudio.paused) return; // already playing: nothing to unlock
+    sessionAudio.src = SILENCE;
+    sessionAudio.play().catch(() => { audioUnlocked = false; listenForUnlock(); });
+  }
+  function listenForUnlock() {
+    for (const type of ['keydown', 'pointerdown', 'touchend', 'click']) window.addEventListener(type, unlockAudio, true);
+  }
+  listenForUnlock();
   $('cp-play').onclick = () => sound($('cp-event').value, true);
   document.addEventListener('libreboot:booted', () => sound('Startup'));
 })();
