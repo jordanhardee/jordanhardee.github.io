@@ -84,3 +84,78 @@
   });
   updateBack();
 })();
+
+// Biblio gets its own Internet Explorer window, pointed at biblio.jordanhardee.com.
+(function () {
+  const frame = document.getElementById('biblio-frame');
+  const form = document.getElementById('biblio-address-form');
+  const address = document.getElementById('biblio-address');
+  const message = document.getElementById('biblio-message');
+  const backButton = document.getElementById('biblio-back');
+  const homeButton = document.getElementById('biblio-home');
+  const refreshButton = document.getElementById('biblio-refresh');
+  if (!frame || !form || !address || !message) return;
+
+  const home = 'https://biblio.jordanhardee.com/';
+  let loadedEntries = 0;
+  let goingBack = false;
+
+  function updateBack() {
+    if (backButton) backButton.disabled = loadedEntries < 2;
+  }
+
+  frame.addEventListener('load', () => {
+    if (!frame.getAttribute('src')) {
+      loadedEntries = 0;
+      goingBack = false;
+    } else if (goingBack) {
+      loadedEntries = Math.max(1, loadedEntries - 1);
+      goingBack = false;
+    } else {
+      loadedEntries += 1;
+    }
+    updateBack();
+  });
+
+  // Only Biblio's own pages open here; a bare path is taken as a Biblio page.
+  function biblioUrl(value) {
+    try {
+      const url = new URL(value.trim(), home);
+      if (url.username || url.password) return null;
+      if (url.protocol === 'https:' && url.hostname === 'biblio.jordanhardee.com') return url.href;
+    } catch { /* Invalid URL. */ }
+    return null;
+  }
+
+  function navigate(url) {
+    address.value = url;
+    frame.src = url;
+    message.hidden = true;
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const url = biblioUrl(address.value);
+    if (url) navigate(url);
+    else {
+      message.textContent = 'This window only opens pages on https://biblio.jordanhardee.com/. Use the Internet Explorer window for everything else.';
+      message.hidden = false;
+    }
+  });
+  homeButton?.addEventListener('click', () => navigate(home));
+  backButton?.addEventListener('click', () => {
+    if (loadedEntries < 2 || goingBack) return;
+    goingBack = true;
+    window.history.back();
+  });
+  refreshButton?.addEventListener('click', () => navigate(frame.getAttribute('src') || home));
+  document.addEventListener('xp:closed', event => {
+    if (event.detail?.window !== 'biblio') return;
+    address.value = home;
+    message.hidden = true;
+    loadedEntries = 0;
+    goingBack = false;
+    updateBack();
+  });
+  updateBack();
+})();

@@ -23,6 +23,7 @@
       'daily-office': 'Daily Office',
       'cyberchef': 'CyberChef',
       'internet-explorer': 'Internet Explorer',
+      biblio: 'Biblio',
       'cursor-phreak': 'CursorPhreak',
       'club-penguin': 'Club Penguin',
       doom: 'DOOM',

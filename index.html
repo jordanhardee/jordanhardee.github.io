@@ -12,13 +12,14 @@
     <link rel="stylesheet" href="css/linux-themes.css?v=tank-1">
     <link rel="stylesheet" href="css/jpod.css?v=photos-1">
     <script>
-      // Libreboot boot screen (js/libreboot-boot.js): once per browser, on ?boot, or from Start > Restart.
+      // Libreboot boot screen (js/libreboot-boot.js): in every new tab or window, on ?boot, or from Start > Restart.
+      // The seen flag lives in sessionStorage, which each new tab/window starts empty; a refresh keeps it.
       // Deciding here, before the body renders, keeps the desktop from flashing up first.
       (function () {
         try {
           var root = document.documentElement;
           var forced = /[?&]boot(=|&|$)/.test(window.location.search);
-          var seen = window.localStorage.getItem('jordanhardee-libreboot-seen') === '1';
+          var seen = window.sessionStorage.getItem('jordanhardee-libreboot-seen') === '1';
           var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           var robot = /bot|crawl|spider|slurp|lighthouse|headlesschrome/i.test(navigator.userAgent);
           if (forced || (!seen && !calm && !robot)) {
@@ -39,7 +40,7 @@
     <script type="text/javascript" src="js/sparklecursor.js?v=desktop-2"></script>
   </head>
   <body>
-    <script src="js/libreboot-boot.js?v=mixed-1" async></script>
+    <script src="js/libreboot-boot.js?v=tab-boot-1" async></script>
     <div class="site-matrix-background" aria-hidden="true">
       <canvas id="site-matrix-canvas"></canvas>
     </div>
@@ -329,6 +330,28 @@
           <div class="ie-browser-message" id="ie-browser-message" role="status" hidden></div>
         </div>
         <div class="xp-app-footer"><span>SMOLNET PORTAL · CURSOR MANIA OPENS CURSORPHREAK · EXTERNAL PAGES KEEP THEIR OWN CURSORS</span><a href="https://portal.mozz.us/" target="_blank" rel="noopener noreferrer">OPEN IN NEW TAB</a></div>
+      </section>
+      <section class="xp-app-window internet-explorer-panel biblio-panel module-closed" data-window="biblio" aria-labelledby="biblio-heading">
+        <div class="xp-app-header">
+          <h2 id="biblio-heading"><img class="xp-ie-image xp-ie-title-icon" src="assets/nostalgia/xp/internet-explorer-6.png" alt=""> Biblio - Microsoft Internet Explorer</h2>
+          <span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize Biblio">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize Biblio">□</button><button class="xp-close module-close-button" type="button" aria-label="Close Biblio">×</button></span>
+        </div>
+        <div class="ie-browser-chrome">
+          <div class="ie-menu-row" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Tools</span><span>Help</span></div>
+          <form class="ie-address-row" id="biblio-address-form" autocomplete="off">
+            <button id="biblio-back" type="button" title="Back to the previous Biblio page" disabled><span class="ie-back-icon" aria-hidden="true">◀</span> <span>Back</span></button>
+            <button id="biblio-home" type="button" title="Biblio home"><span class="ie-home-icon" aria-hidden="true"></span> <span>Home</span></button>
+            <button id="biblio-refresh" type="button" title="Reload the current Biblio page">↻ <span>Refresh</span></button>
+            <label for="biblio-address">Address</label>
+            <input id="biblio-address" type="text" value="https://biblio.jordanhardee.com/" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Biblio address">
+            <button type="submit" title="Go to this Biblio address">Go <span aria-hidden="true">➜</span></button>
+          </form>
+        </div>
+        <div class="xp-app-body ie-browser-body">
+          <iframe id="biblio-frame" title="Biblio" data-src="https://biblio.jordanhardee.com/" referrerpolicy="no-referrer" loading="lazy"></iframe>
+          <div class="ie-browser-message" id="biblio-message" role="status" hidden></div>
+        </div>
+        <div class="xp-app-footer"><span>BIBLIO · BIBLIO.JORDANHARDEE.COM</span><a href="https://biblio.jordanhardee.com/" target="_blank" rel="noopener noreferrer">OPEN IN NEW TAB</a></div>
       </section>
       <section class="xp-app-window cursor-phreak-panel module-closed" data-window="cursor-phreak" aria-labelledby="cursor-phreak-heading">
         <div class="xp-app-header">
@@ -987,14 +1010,14 @@
         <div class="xp-menu-folder">
           <button class="xp-menu-item xp-folder-toggle" type="button" data-folder-toggle aria-expanded="false" aria-controls="xp-folder-reading"><span class="xp-folder-icon" aria-hidden="true"></span><span class="xp-menu-label"><strong>News &amp; Reading</strong></span><span class="xp-folder-caret" aria-hidden="true">▸</span></button>
           <div class="xp-folder-contents" id="xp-folder-reading" hidden>
-            <a class="xp-menu-item xp-external-link" href="https://biblio.jordanhardee.com/" target="_blank" rel="noopener noreferrer">
+            <button class="xp-menu-item" type="button" data-open-window="biblio">
               <svg class="xp-menu-image-icon" viewBox="0 0 30 20" aria-hidden="true">
                 <rect width="30" height="20" fill="#009900"/>
                 <rect width="10" height="10" fill="white"/>
                 <path fill="#009900" d="M5 1 6 4H9.2L6.6 6 7.6 9 5 7.1 2.4 9 3.4 6 .8 4H4Z"/>
               </svg>
-              <span class="xp-menu-label"><strong>Biblio</strong></span>
-            </a>
+              <span class="xp-menu-label"><strong>Biblio</strong><small>in Internet Explorer</small></span>
+            </button>
             <button class="xp-menu-item" type="button" data-open-window="news"><img class="xp-app-icon xp-art" src="assets/xp-icons/news.svg" alt=""><span class="xp-menu-label"><strong>News</strong></span></button>
             <button class="xp-menu-item" type="button" data-open-window="internet-explorer"><img class="xp-menu-image-icon xp-ie-image" src="assets/nostalgia/xp/internet-explorer-6.png" alt=""><span class="xp-menu-label"><strong>Internet Explorer</strong><small>SmolNet · Gemini &amp; Gopher</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="wikipedia-featured"><img class="xp-app-icon xp-art" src="assets/xp-icons/wikipedia.svg" alt=""><span class="xp-menu-label"><strong>Wikipedia Article of the Day</strong></span></button>
@@ -1061,14 +1084,14 @@
           </div>
           <div class="xp-menu-side-group">
             <a class="xp-menu-item xp-external-link" href="https://github.com/jordanhardee" target="_blank" rel="noopener noreferrer"><img class="xp-app-icon xp-art" src="assets/xp-icons/github.svg" alt=""><span class="xp-menu-label"><strong>GitHub</strong></span></a>
-            <a class="xp-menu-item xp-external-link" href="https://biblio.jordanhardee.com/" target="_blank" rel="noopener noreferrer">
+            <button class="xp-menu-item" type="button" data-open-window="biblio">
               <svg class="xp-menu-image-icon" viewBox="0 0 30 20" aria-hidden="true">
                 <rect width="30" height="20" fill="#009900"/>
                 <rect width="10" height="10" fill="white"/>
                 <path fill="#009900" d="M5 1 6 4H9.2L6.6 6 7.6 9 5 7.1 2.4 9 3.4 6 .8 4H4Z"/>
               </svg>
-              <span class="xp-menu-label"><strong>Biblio</strong></span>
-            </a>
+              <span class="xp-menu-label"><strong>Biblio</strong><small>in Internet Explorer</small></span>
+            </button>
           </div>
           <div class="xp-menu-side-group">
             <button class="xp-menu-item" type="button" data-open-window="wikipedia-featured"><img class="xp-app-icon xp-art" src="assets/xp-icons/wikipedia.svg" alt=""><span class="xp-menu-label"><strong>Search Wikipedia</strong></span></button>
@@ -1215,6 +1238,7 @@
         <button class="xp-task-button module-task-hidden" type="button" data-window="daily-office" aria-label="Restore Daily Office" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/office.svg" alt=""><span class="xp-task-label">Daily Office</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="cyberchef" aria-label="Restore CyberChef" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/chef.svg" alt=""><span class="xp-task-label">CyberChef</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="internet-explorer" aria-label="Restore Internet Explorer" aria-pressed="false"><img class="xp-task-image-icon xp-ie-image" src="assets/nostalgia/xp/internet-explorer-6.png" alt=""><span class="xp-task-label">Internet Explorer</span></button>
+        <button class="xp-task-button module-task-hidden" type="button" data-window="biblio" aria-label="Restore Biblio" aria-pressed="false"><img class="xp-task-image-icon xp-ie-image" src="assets/nostalgia/xp/internet-explorer-6.png" alt=""><span class="xp-task-label">Biblio</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="cursor-phreak" aria-label="Restore CursorPhreak" aria-pressed="false"><img class="xp-task-image-icon" src="assets/cursors/arrow-2.png" alt=""><span class="xp-task-label">CursorPhreak</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="club-penguin" aria-label="Restore Club Penguin" aria-pressed="false"><img class="xp-task-image-icon" src="assets/nostalgia/club-penguin/orange-penguin.png" alt=""><span class="xp-task-label">Club Penguin.exe</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="doom" aria-label="Restore DOOM" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/doom.svg" alt=""><span class="xp-task-label">DOOM.exe</span></button>
@@ -1254,10 +1278,10 @@
     <script src="js/hacker-news.js?v=20261029-three-panels"></script>
     <script src="js/apod.js?v=20261029-apod-scroll"></script>
     <script src="js/daily-office.js?v=20261029-xp-lazy-offices"></script>
-    <script src="js/module-fullscreen.js?v=desktop-2"></script>
+    <script src="js/module-fullscreen.js?v=biblio-1"></script>
     <script src="js/window-text-size.js?v=20261029-first-launch"></script>
-    <script src="js/window-manager.js?v=tank-1"></script>
-    <script src="js/internet-explorer.js?v=20261104-ie6-back"></script>
+    <script src="js/window-manager.js?v=biblio-1"></script>
+    <script src="js/internet-explorer.js?v=20261221-biblio"></script>
     <script src="js/cursor-phreak.js?v=20261104-fixed-toolbar-icon"></script>
     <script src="js/visitor-counter.js?v=20261104-visitor-counter"></script>
     <script src="js/nostalgia-apps.js?v=20261103-kali-sana"></script>
@@ -1286,7 +1310,7 @@
     <script src="js/xp-session.js?v=20261220-sounds"></script>
     <script src="js/desktop-apps.js?v=tank-1"></script>
     <script src="js/desktop-icons.js?v=tank-1"></script>
-    <script src="js/linux-desktop.js?v=tank-1"></script>
+    <script src="js/linux-desktop.js?v=biblio-1"></script>
     <script src="js/jpod.js?v=photos-1"></script>
     <script src="js/music.js?v=20261219-space-cadet-pinball"></script>
     <script src="assets/era/visualizations.js"></script>

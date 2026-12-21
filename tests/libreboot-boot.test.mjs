@@ -16,7 +16,7 @@ function runHead({ search = '', seen = null, calm = false, ua = 'Mozilla/5.0 Chr
   const timers = [];
   const window = {
     location: { search },
-    localStorage: { getItem: () => { if (storageThrows) throw new Error('denied'); return seen; } },
+    sessionStorage: { getItem: () => { if (storageThrows) throw new Error('denied'); return seen; } },
     matchMedia: () => ({ matches: calm }),
     setTimeout: (fn, ms) => timers.push({ fn, ms }),
   };
@@ -25,7 +25,7 @@ function runHead({ search = '', seen = null, calm = false, ua = 'Mozilla/5.0 Chr
   return { booting: classes.has('libreboot-booting'), timers, window, classes };
 }
 
-test('the boot plays once per browser, on ?boot, and never for crawlers or reduced motion', () => {
+test('the boot plays in every new tab or window, on ?boot, and never for crawlers or reduced motion', () => {
   assert.equal(runHead().booting, true);
   assert.equal(runHead({ seen: '1' }).booting, false);
   assert.equal(runHead({ seen: '1', search: '?boot' }).booting, true);
@@ -37,6 +37,8 @@ test('the boot plays once per browser, on ?boot, and never for crawlers or reduc
   assert.equal(runHead({ ua: 'Mozilla/5.0 (compatible; Googlebot/2.1)' }).booting, false);
   assert.equal(runHead({ ua: 'Mozilla/5.0 HeadlessChrome/131' }).booting, false);
   assert.equal(runHead({ storageThrows: true }).booting, false);
+  assert.match(site, /window\.sessionStorage\.getItem\('jordanhardee-libreboot-seen'\)/);
+  assert.doesNotMatch(site + boot, /localStorage[^\n]*libreboot-seen|localStorage\.setItem\(SEEN_KEY/, 'a new tab must not inherit a seen boot');
   // If the boot script never runs, the desktop appears anyway.
   const stuck = runHead();
   assert.equal(stuck.timers[0].ms, 8000);
@@ -179,7 +181,7 @@ test('the USB search finds a TempleOS drive that boots TempleOS Tribute until a 
   assert.match(boot, /const USB_MENU = \[\{ title: 'USB drive \(usb0\): TempleOS', action: 'templeos' \}\];/);
   assert.match(boot, /grub\.print\('Boot TempleOS from \(usb0\)\? \[y\/n\] '\);/);
   assert.match(boot, /const TEMPLEOS = 'assets\/templeos\/index\.html';/);
-  assert.match(boot, /window\.localStorage\.setItem\(SEEN_KEY, '1'\)[^\n]*\n[^\n]*removeEventListener\('keydown', onKey, true\)/);
+  assert.match(boot, /window\.sessionStorage\.setItem\(SEEN_KEY, '1'\)[^\n]*\n[^\n]*removeEventListener\('keydown', onKey, true\)/);
   assert.match(css, /\.templeos-screen \{ position:absolute;[^}]*width:960px; height:780px;/);
   assert.match(load('assets/templeos/LICENSE'), /MIT License[\s\S]*Alberto del Real/);
   assert.match(load('assets/templeos/index.html'), /<link rel="stylesheet" href="css\/styles\.css" \/>/);

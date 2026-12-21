@@ -37,7 +37,7 @@ test('The browser uses a real IE6-era icon in the title bar, Start menu and task
   assert.equal(ieIcon.subarray(1, 4).toString(), 'PNG');
   assert.equal(ieIcon.readUInt32BE(16), 48);
   assert.equal(ieIcon.readUInt32BE(20), 48);
-  assert.equal((html.match(/src="assets\/nostalgia\/xp\/internet-explorer-6\.png"/g) || []).length, 4);
+  assert.equal((html.match(/src="assets\/nostalgia\/xp\/internet-explorer-6\.png"/g) || []).length, 6); // IE: title, 2 Start entries, taskbar. Biblio: title, taskbar.
 });
 
 test('Address, Back and Home navigate the gateway without leaving the XP desktop on first launch', () => {
@@ -108,4 +108,17 @@ test('Address, Back and Home navigate the gateway without leaving the XP desktop
   events.get('document:xp:closed')({ detail: { window: 'internet-explorer' } });
   assert.equal(address.value, 'https://portal.mozz.us/');
   assert.equal(back.disabled, true);
+});
+
+test('Biblio opens in its own Internet Explorer window instead of a new tab', () => {
+  assert.match(html, /class="xp-app-window internet-explorer-panel biblio-panel module-closed" data-window="biblio"/);
+  assert.match(html, /id="biblio-heading"[^>]*><img class="xp-ie-image[^"]*" src="assets\/nostalgia\/xp\/internet-explorer-6\.png" alt=""> Biblio - Microsoft Internet Explorer<\/h2>/);
+  assert.match(html, /id="biblio-frame"[^>]+data-src="https:\/\/biblio\.jordanhardee\.com\/"/);
+  assert.doesNotMatch(html.match(/<iframe id="biblio-frame"[^>]+>/)?.[0] || '', /\ssrc=/);
+  assert.match(html, /data-window="biblio" aria-label="Restore Biblio"/);
+  assert.equal((html.match(/data-open-window="biblio"/g) || []).length, 2, 'both Start menu entries open the window');
+  assert.doesNotMatch(html, /<a class="xp-menu-item xp-external-link" href="https:\/\/biblio\.jordanhardee\.com\/"/);
+  assert.notEqual(html.indexOf('id="ie-portal-frame"'), html.indexOf('id="biblio-frame"'), 'separate from the SmolNet window');
+  assert.match(script, /const home = 'https:\/\/biblio\.jordanhardee\.com\/';/);
+  assert.match(script, /event\.detail\?\.window !== 'biblio'/);
 });

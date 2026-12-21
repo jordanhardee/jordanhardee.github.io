@@ -44,7 +44,7 @@
   };
   function owner(id) {
     if (['control-panel','qube-manager','linux-files','visitor-stats'].includes(id)) return 'dom0';
-    if (['internet-explorer','guestbook','hacker-news','news','threat-intel','wikipedia-featured','cursor-phreak'].includes(id)) return 'untrusted';
+    if (['internet-explorer','biblio','guestbook','hacker-news','news','threat-intel','wikipedia-featured','cursor-phreak'].includes(id)) return 'untrusted';
     if (['cmd-terminal','unit-converter','graph-calculator','fractal-explorer'].includes(id)) return 'vault';
     if (inGroup({id}, 'Games')) return 'games';
     if (inGroup({id}, 'System Tools') || ['contact','nasa-apod','stellarium'].includes(id)) return 'work';

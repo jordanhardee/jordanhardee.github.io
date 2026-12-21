@@ -12,8 +12,8 @@
 // * Trisquel 7.0 "Belenos" (trisquelgnulinux/package-helpers, belenos): its
 //   GRUB entry names, and the Plymouth "trisquel-logo" splash (script.script,
 //   background and triskelion) with Plymouth 0.8.8's password dialog images.
-// The head of index.html decides whether to boot (first visit, ?boot, or
-// Restart); this script draws it on one canvas and then reveals the site.
+// The head of index.html decides whether to boot (new tab or window, ?boot,
+// or Restart); this script draws it on one canvas and then reveals the site.
 (function () {
   'use strict';
 
@@ -121,7 +121,7 @@
     for (const job of pending) { clearTimeout(job.timer); clearInterval(job.interval); job.reject(STOPPED); }
     pending.clear();
     clearInterval(blinkTimer);
-    try { window.localStorage.setItem(SEEN_KEY, '1'); } catch { /* Private modes may refuse; it simply boots again. */ }
+    try { window.sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* Private modes may refuse; it simply boots again. */ }
     window.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', onResize);
     overlay.classList.add('is-done');
@@ -593,7 +593,7 @@
     for (const job of pending) { clearTimeout(job.timer); clearInterval(job.interval); }
     pending.clear();
     clearInterval(blinkTimer);
-    try { window.localStorage.setItem(SEEN_KEY, '1'); } catch { /* it simply boots again */ }
+    try { window.sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* it simply boots again */ }
     window.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', onResize);
     canvas.remove();

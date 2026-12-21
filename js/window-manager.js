@@ -63,6 +63,7 @@
       const sizes = {
         cyberchef: [1250, 790],
         'internet-explorer': [1010, 745],
+        biblio: [1010, 745],
         'cursor-phreak': [460, 615],
         'club-penguin': [875, 655],
         doom: [925, 720],
@@ -328,6 +329,7 @@
     'daily-office': 'Daily Office',
     'cyberchef': 'CyberChef',
     'internet-explorer': 'Internet Explorer',
+    biblio: 'Biblio',
     'cursor-phreak': 'CursorPhreak',
     'club-penguin': 'Club Penguin',
     doom: 'DOOM',
