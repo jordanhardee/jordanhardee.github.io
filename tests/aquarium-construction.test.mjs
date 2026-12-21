@@ -135,6 +135,36 @@ function harness({ noAudio = false, brokenAudio = false, blockedResume = false, 
   };
 }
 
+test('the third rapid tap makes the other fish turn and follow the mouse', () => {
+  const h = harness({ withFish: true, noAudio: true });
+  const tapGlass = () => {
+    const pointer = {
+      target: { matches: () => true }, button: 0, isTrusted: true,
+      pointerId: 1, pointerType: 'mouse', clientX: 1250, clientY: 410,
+    };
+    h.document.dispatchEvent({ type: 'pointerdown', ...pointer });
+    h.document.dispatchEvent({ type: 'pointerup', ...pointer });
+  };
+  const fishX = () => h.painted.find(fish => fish.id.endsWith(':555,55')).x;
+  const swim = () => { for (let i = 0; i < 10; i++) h.advance(40, true); };
+
+  const startX = fishX();
+  tapGlass();
+  tapGlass();
+  swim();
+  assert.ok(fishX() < startX, 'two taps leave the left-swimming fish alone');
+
+  const beforeWarning = fishX();
+  tapGlass();
+  swim();
+  assert.ok(fishX() > beforeWarning + 20, 'the warning draws another fish toward the glass tap');
+
+  const beforeMove = fishX();
+  h.window.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', clientX: 450, clientY: 450 });
+  swim();
+  assert.ok(fishX() < beforeMove - 20, 'the fish changes direction when the mouse moves');
+});
+
 test('three taps break the glass and the separate repair button stops the waterfall and allows replay', () => {
   const h = harness();
   assert.equal(h.audioContexts.length, 0, 'visiting the page must not start audio');

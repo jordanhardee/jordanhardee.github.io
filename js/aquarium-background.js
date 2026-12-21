@@ -132,7 +132,8 @@
   // ---------- Tapping on the glass ----------
   // A click on the empty desktop is a tap on the aquarium glass. The nearest
   // fish takes it personally: a yellow "!" and a sharp piano ding, and he
-  // charges the spot. Keep tapping and he bites the mouse pointer and drags it
+  // charges the spot while the other fish turn and swim toward the pointer.
+  // Keep tapping and he bites the mouse pointer and drags it
   // off the screen while you tug back. (The real pointer is hidden and a
   // stand-in arrow is drawn in his mouth; it comes back a moment later.)
   const mouse = { x: 0, y: 0 };
@@ -543,6 +544,27 @@
     const step = dt * Math.PI / .35;
     f.yaw += Math.max(-step, Math.min(step, goal - f.yaw));
   }
+  function updateAnnoyedSchool(f, dt, wall) {
+    if (f === grudge.fish || f.pose || !grudge.target || wall >= grudge.target.until) return false;
+    if (grudge.heist && grudge.heist.phase !== 'charge') return false;
+
+    const dx = Math.max(.05, Math.min(.95, mouse.x / width)) - f.x;
+    const dy = Math.max(.1, Math.min(.86, mouse.y / height)) - f.y;
+    const distance = Math.hypot(dx * width, dy * height);
+    const standOff = fishGeometry(f).w * .65 + 28;
+    if (Math.abs(dx * width) > 3) f.vx = Math.sign(dx) * .025;
+    f.vy = 0;
+    turn(f, dt);
+
+    // Let the fish turn before accelerating, and keep them from piling up.
+    const forward = Math.max(0, Math.cos(f.yaw) * f.facing);
+    const travel = Math.min(Math.max(0, distance - standOff), 420 * dt * (.2 + .8 * forward));
+    const step = travel / Math.max(1, distance);
+    f.x += dx * step;
+    f.y += dy * step;
+    return true;
+  }
+
   // Returns true when this fish's movement was handled here.
   function updateGrudge(f, dt) {
     if (f !== grudge.fish) return false;
@@ -959,9 +981,10 @@
     const target = catfishSprites.naturalWidth ? catfishTarget : 0;
     catfishBlend += Math.sign(target - catfishBlend) * Math.min(Math.abs(target - catfishBlend), dt / .65);
 
+    const wall = now / 1000;
     for (const f of fish) {
       if (f.removed || (drain.stage === 7 && updateRestock(f)) || updateSuction(f, dt)) continue;
-      if (drain.stage === 0 && updateGrudge(f, dt)) continue;
+      if (drain.stage === 0 && (updateGrudge(f, dt) || updateAnnoyedSchool(f, dt, wall))) continue;
       if (pointer.active) {
         const dx = pointer.x - f.x;
         const dy = pointer.y - f.y;
