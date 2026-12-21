@@ -132,7 +132,10 @@ test('Biblio carries the MyWebSearch toolbar with a working Cursor Mania button'
   assert.match(cursor, /querySelectorAll\('\.ie-cursor-phreak-hotspot'\)/);
 });
 
-test('The Bitcoin Wallet desktop icon rickrolls in a new tab', () => {
-  assert.match(html, /<a class="nostalgia-desktop-icon bitcoin-wallet-shortcut"[^>]+href="https:\/\/www\.youtube\.com\/watch\?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer"[^>]*><img src="assets\/xp-icons\/bitcoin-wallet\.svg" alt=""><span>Bitcoin Wallet<\/span><\/a>/);
-  assert.match(readFileSync(new URL('../assets/xp-icons/bitcoin-wallet.svg', import.meta.url), 'utf8'), /^<svg /);
+test('The Bitcoin v0.1 desktop icon rickrolls in a new tab', () => {
+  assert.match(html, /<a class="nostalgia-desktop-icon bitcoin-wallet-shortcut"[^>]+href="https:\/\/www\.youtube\.com\/watch\?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer"[^>]*><img src="assets\/xp-icons\/bitcoin-0\.1\.png" alt=""><span>Bitcoin<\/span><\/a>/);
+  const icon = readFileSync(new URL('../assets/xp-icons/bitcoin-0.1.png', import.meta.url));
+  assert.equal(icon.toString('hex', 0, 4), '89504e47');
+  assert.equal(icon.readUInt32BE(16), 48);
+  assert.match(html, /<h3>Bitcoin desktop icon<\/h3>[\s\S]*?Satoshi Nakamoto[\s\S]*?MIT License/);
 });
