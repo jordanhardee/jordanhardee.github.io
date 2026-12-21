@@ -1,4 +1,4 @@
-/* JH Instant Messenger: the 2004-era Sign On and Instant Message windows.
+/* AIM-style local chat: the classic Sign On and Instant Message windows.
    Standard XP frames (as the real thing used), XP "button face" bodies. */
 
 .aim-signon-panel { width: min(300px, calc(100vw - 20px)); height: min(590px, calc(100dvh - 60px)); }
@@ -136,3 +136,44 @@
 .aim-version { font: 11px Tahoma, Verdana, sans-serif !important; }
 .aim-safety { font: 10px/1.3 Tahoma, Verdana, sans-serif !important; }
 .aim-banner p { font: 20px/1.1 "Trebuchet MS", Tahoma, sans-serif !important; }
+
+/* AIM 5.x Luna-era artwork and proportions, matched to the reference.
+   Keep the independent service notice legible in the sign-on window. */
+.aim-signon-panel { width: min(292px, calc(100vw - 20px)); height: min(565px, calc(100dvh - 60px)); }
+.aim-im-panel { width: min(570px, calc(100vw - 20px)); height: min(405px, calc(100dvh - 60px)); }
+.xp-app-window .aim-signon-body { padding: 5px 6px 6px; overflow-y: auto; background: #ece9d8; }
+.aim-banner { height: 217px; margin: 0; border: 2px inset #fff; box-shadow: none; background: #08619e; }
+.aim-banner img { top: 15px; width: 157px; height: 157px; margin-left: -78.5px; filter: none; }
+.aim-banner p { bottom: 13px; color: #f3f8ff; font: bold 17px/1.1 Arial, sans-serif !important; white-space: nowrap; text-shadow: 0 1px #366e9f; }
+.aim-unofficial { flex: none; padding: 3px 0; text-align: center; font: 10px/1.2 Tahoma, sans-serif; color: #333; }
+.aim-signon-form { margin-top: 1px; padding-top: 5px; gap: 2px; }
+.aim-combo input, #aim-password { height: 25px; border: 1px solid #7f9db9; box-shadow: inset 1px 1px #fff; }
+.aim-combo-arrow { width: 20px; border-radius: 0; }
+.aim-safety { background: #ffffe1; }
+.aim-signon-buttons { justify-content: space-between; margin: 3px 4px 0; }
+.aim-signon-button { margin-left: auto; }
+.aim-signon-button img { width: 34px; height: 30px; }
+.aim-im-panel .aim-im-menu { border-top: 1px solid #fff; border-bottom: 2px groove #fff; }
+.aim-im-body { padding: 5px 4px 4px; }
+.aim-transcript { font-size: var(--aim-size); border: 2px inset #b8b5a8; padding: 4px 6px; }
+.aim-format-bar { gap: 1px; padding: 2px 3px; margin-top: 5px; background: #ece9d8; border: 2px groove #f5f2e7; }
+.aim-fmt { min-width: 24px; height: 22px; }
+.aim-fmt-sep { margin: 0 3px; }
+.aim-compose { height: 70px; border: 2px inset #b8b5a8; }
+.aim-im-actions { background: #ece9d8; border: 2px groove #f5f2e7; margin-top: 9px; padding: 5px 4px; gap: 3px; }
+.aim-im-actions .aim-tool { min-width: 44px; padding: 2px 3px; }
+.aim-im-actions .aim-tool-wide { min-width: 77px; }
+.aim-im-actions .aim-send { min-width: 60px; border: 0; background: transparent; }
+.aim-send-meter { width: 53px; }
+@media (max-width: 420px) {
+  .aim-format-bar { gap: 0; padding-inline: 1px; }
+  .aim-fmt { min-width: 18px; padding-inline: 2px; }
+  .aim-fmt-sep { margin-inline: 1px; }
+  .aim-im-actions { gap: 0; padding-inline: 1px; }
+  .aim-im-actions .aim-tool { min-width: 35px; padding-inline: 1px; font-size: 10px; }
+  .aim-im-actions .aim-tool-wide { min-width: 64px; }
+  .aim-im-actions .aim-send { min-width: 44px; }
+  .aim-actions-sep { margin-inline: 2px; }
+  .aim-send-meter { width: 38px; }
+  #aim-smiley-popup { left: auto; right: 0; }
+}

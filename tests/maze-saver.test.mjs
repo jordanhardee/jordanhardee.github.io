@@ -12,3 +12,12 @@ test('3D Maze is in the Windows 98 screen savers and loads after the classic sav
   // Original textures drawn in code: no image files are loaded.
   assert.doesNotMatch(saver, /new Image\(|\.src\s*=/);
 });
+
+test('3D Maze uses the hosted original-texture recreation with isolated frame and local fallback', () => {
+  const mount = readFileSync(new URL('../js/screensaver.js', import.meta.url), 'utf8');
+  assert.match(mount, /kind === 'maze' && webglAvailable\(\) && !options.localMaze/);
+  assert.match(mount, /https:\/\/ibid-11962\.github\.io\/Windows-95-3D-Maze-Screensaver\/maze\.html/);
+  assert.match(mount, /sandbox', 'allow-scripts allow-same-origin'/);
+  assert.match(mount, /pointerEvents: 'none'/);
+  assert.match(mount, /localMaze: true/);
+});

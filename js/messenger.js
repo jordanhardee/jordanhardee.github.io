@@ -1,4 +1,4 @@
-// JH Instant Messenger: a 2004-style chat client for the site's own IRC server.
+// Unofficial AIM-style client for the site's own IRC server.
 //
 // It speaks IRC over a WebSocket (the IRCv3 "text.ircv3.net" subprotocol) to
 // wss://irc.jordanhardee.com/, an Ergo server on the VPS that only accepts
@@ -109,7 +109,7 @@
       setConnecting('Verifying screen name...');
       if (password) send('CAP REQ :sasl');
       send(`NICK ${nick}`);
-      send(`USER ${nick.toLowerCase().slice(0, 20)} 0 * :JH Messenger visitor`);
+      send(`USER ${nick.toLowerCase().slice(0, 20)} 0 * :AIM-style local chat visitor`);
     });
     socket.addEventListener('message', event => {
       for (const line of String(event.data).split(/\r?\n/)) if (line) receive(line, password);

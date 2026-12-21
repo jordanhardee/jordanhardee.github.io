@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Classic AIM running man">
+  <!-- Vector recreation of the yellow running-man emblem in the supplied AIM screenshot. -->
+  <defs><linearGradient id="gold" x1=".18" y1="0" x2=".72" y2="1"><stop stop-color="#fffca0"/><stop offset=".36" stop-color="#fff24b"/><stop offset="1" stop-color="#ffc51a"/></linearGradient><radialGradient id="head" cx=".32" cy=".2" r=".86"><stop stop-color="#ffffcd"/><stop offset=".43" stop-color="#fff36b"/><stop offset="1" stop-color="#e9b50b"/></radialGradient></defs>
+  <g stroke="#100f0c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="url(#gold)" d="M82 48C69 47 60 55 55 69L43 99C35 112 23 117 8 122L14 140C17 145 32 143 47 136C58 131 69 121 80 111L104 130L116 151L136 143C139 141 134 124 123 109C117 100 108 92 101 85L139 78C146 77 148 74 147 68L144 59C143 54 139 54 133 56L104 61C95 59 90 55 82 48Z"/>
+    <circle fill="url(#head)" cx="99" cy="28" r="24"/>
+  </g>
+</svg>

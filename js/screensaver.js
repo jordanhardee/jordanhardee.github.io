@@ -31,6 +31,23 @@
     host.replaceChildren();
     host.classList.toggle('dp-wall', name === 'none');
     if (name === 'none' || name === 'blank') return () => {};
+    // The original Windows 95/98 visual assets and OpenGL-style behavior are
+    // reproduced by ibid-11962's hosted WebGL recreation. Keep the existing
+    // local software renderer as a fallback on devices without WebGL.
+    if (kind === 'maze' && webglAvailable() && !options.localMaze) {
+      const frame = document.createElement('iframe');
+      frame.title = 'Windows 95/98 3D Maze';
+      frame.tabIndex = -1;
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+      frame.setAttribute('referrerpolicy', 'no-referrer');
+      frame.setAttribute('aria-hidden', 'true');
+      Object.assign(frame.style, { display: 'block', width: '100%', height: '100%', border: '0', pointerEvents: 'none' });
+      let fallback = null;
+      frame.onerror = () => { if (frame.isConnected) fallback = mount(host, name, { ...options, localMaze: true }); };
+      frame.src = 'https://ibid-11962.github.io/Windows-95-3D-Maze-Screensaver/maze.html';
+      host.append(frame);
+      return () => { frame.onerror = null; frame.remove(); fallback?.(); };
+    }
     if (Object.hasOwn(frames,kind) && webglAvailable()) {
       const [folder,apply] = frames[kind];
       const frame = document.createElement('iframe');
