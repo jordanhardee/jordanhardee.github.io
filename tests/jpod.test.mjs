@@ -23,7 +23,8 @@ test('the iOS folder opens a free-standing iPod touch, not an XP window', () => 
   }
   // No earpiece ridge or camera: those were iPhone things.
   assert.doesNotMatch(jpodCss, /\.jpod-speaker/);
-  assert.match(html, /Property of Henry Jordan Hardee/);
+  assert.match(html, /Property of Jordan Hardee</);
+  assert.doesNotMatch(html + jpod, /Henry Jordan Hardee/);
   // Sleep/Wake turns it off and puts it away.
   assert.match(jpod, /sleepButton\?\.addEventListener\('click', putAway\)/);
   assert.match(jpod, /floating\.hidden = true;/);
@@ -184,7 +185,9 @@ test('iPod uses the supplied wallpapers and a full-width, navigable Camera Roll'
     assert.ok(existsSync(new URL(name, root)));
     assert.ok(jpod.includes(name) && jpodCss.includes(name));
   }
-  assert.match(jpod, /storage.get\('wallpaper', 'galaxy'\)/);
+  assert.match(jpod, /storage.get\('wallpaper-2010', 'futurama'\)/);
+  assert.ok(existsSync(new URL('assets/jpod/futurama.jpg', root)));
+  assert.ok(jpodCss.includes('assets/jpod/futurama.jpg'));
   assert.match(jpodCss, /\.jpod-lock\s*\{[^}]*black-ops\.jpg/);
   assert.match(jpodCss, /\.jpod-photo-full img\s*\{[^}]*width: 100%; height: 100%;[^}]*object-fit: contain/);
   assert.match(jpod, /stage\.onpointermove/);
@@ -195,4 +198,18 @@ test('iPod uses the supplied wallpapers and a full-width, navigable Camera Roll'
 test('the screenshot page keeps its first three rows and compacts the last row', () => {
   assert.doesNotMatch(jpod, /ghostradar|horoscopes/i);
   assert.match(jpod, /\['iteleport', 'installous', 'parkour', 'pockettanks', 'freemouse', 'onn', 'buzzer', 'labyrinth', 'redegeneration', 're4', 'iemoji', 'pocketgod', 'papijump', 'crazytanks', 'funnypro'\]/);
+});
+
+test('one icon layout for every theme, Cydia in the dock, Holy Bible opens Biblio, 2010 calendar', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const catalog = jpod.slice(jpod.indexOf('  const IPOD ='), jpod.indexOf('  const deleted ='));
+  const { APPS, LAYOUTS } = runInNewContext(catalog + '\n({ APPS, LAYOUTS })');
+  assert.equal(LAYOUTS.theme, LAYOUTS.stock);
+  assert.ok(!('appstore' in APPS));
+  assert.equal(LAYOUTS.stock.dock.join(), 'music,videos,safari,cydia');
+  assert.equal(APPS.holybible.xp, 'biblio');
+  assert.match(html, /data-open-window="biblio"/);
+  assert.match(jpod, /now\.setFullYear\(2010, 8, 10\)/);
+  // Only the status bar opens SBSettings; the metal bezel above it just drags.
+  assert.doesNotMatch(jpod, /topTap/);
 });

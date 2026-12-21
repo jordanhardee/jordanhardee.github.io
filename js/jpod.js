@@ -36,16 +36,24 @@
     ['assets/aquascape.webp', 'The aquarium'],
     ['assets/cats/jump.gif', 'Cat, mid-jump'],
   ];
-  const wallpaperChoices = ['galaxy', 'black', 'floppa', 'aurora'];
+  const wallpaperChoices = ['futurama', 'galaxy', 'black', 'floppa', 'aurora', 'felt'];
   const settings = {
     airplane: storage.get('airplane', 'off') === 'on',
     sounds: storage.get('sounds', 'on') === 'on',
     bluetooth: storage.get('bluetooth', storage.get('wifi', 'on')) === 'on',
     wifi: storage.get('wifi', 'on') === 'on',
     brightness: Number(storage.get('brightness', '1')) || 1,
-    wallpaper: storage.get('wallpaper', 'galaxy'),
+    // A new key, so everyone lands on the Futurama wallpaper once.
+    wallpaper: storage.get('wallpaper-2010', 'futurama'),
     theme: storage.get('theme', 'stock') === 'theme' ? 'theme' : 'stock',
   };
+
+  // The iPod thinks it is Friday, September 10, 2010. The time of day stays real.
+  function ipodNow() {
+    const now = new Date();
+    now.setFullYear(2010, 8, 10);
+    return now;
+  }
 
   // ---------- The apps on Jordan's iPod (icons cropped from his own screenshots) ----------
   const IPOD = 'assets/jpod/ipod/';
@@ -69,10 +77,9 @@
     music: { label: 'Music', icon: both('music'), xp: 'media-player' },
     videos: { label: 'Videos', icon: both('videos') },
     safari: { label: 'Safari', icon: both('safari'), xp: 'internet-explorer' },
-    appstore: { label: 'App Store', icon: both('appstore'), badge: { theme: 4 } },
     clock: { label: 'Clock', icon: { stock: `${IPOD}theme-clock.png`, theme: `${IPOD}theme-clock.png` }, app: 'clock' },
     calculator: { label: 'Calculator', icon: { stock: `${IPOD}theme-calculator.png`, theme: `${IPOD}theme-calculator.png` }, app: 'calculator' },
-    cydia: { label: 'Cydia', icon: { stock: `${JB}cydia.png`, theme: `${IPOD}theme-cydia.png` }, badge: { theme: 2 } },
+    cydia: { label: 'Cydia', icon: { stock: `${JB}cydia.png`, theme: `${IPOD}theme-cydia.png` }, badge: { stock: 2, theme: 2 } },
     rock: { label: 'Rock', icon: { stock: `${JB}rock.png`, theme: `${IPOD}theme-rock.png` } },
     icy: { label: 'Icy', icon: { stock: `${JB}icy.png`, theme: `${IPOD}theme-icy.png` } },
     winterboard: { label: 'WinterBoard', icon: jb('winterboard'), app: 'winterboard' },
@@ -122,7 +129,7 @@
     mim: { label: 'MIM', icon: game('mim'), deletable: true },
     visiontest: { label: 'Vision Test', icon: game('visiontest'), deletable: true },
     moviequizzle: { label: 'Movie Quizzle', icon: game('moviequizzle'), deletable: true },
-    holybible: { label: 'Holy Bible', icon: game('holybible'), deletable: true },
+    holybible: { label: 'Holy Bible', icon: game('holybible'), xp: 'biblio', deletable: true },
   };
   const JAILBREAK_PAGE = ['winterboard', 'installer', 'redsn0w', 'ifile', 'terminal', 'openssh', 'snes4iphone', 'checkra1n'];
   const GAMES_PAGE = ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'ibeer', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun'];
@@ -130,27 +137,19 @@
     ['iteleport', 'installous', 'parkour', 'pockettanks', 'freemouse', 'onn', 'buzzer', 'labyrinth', 'redegeneration', 're4', 'iemoji', 'pocketgod', 'papijump', 'crazytanks', 'funnypro'],
     ['netflix', 'pgcomics', 'uno', 'spavatar', 'icover', 'crazymouth', 'liquid', 'mim', 'visiontest', 'moviequizzle', 'holybible'],
   ];
-  // Stock layout is his first screenshot; the WinterBoard layout is the third.
-  const LAYOUTS = {
-    stock: {
-      pages: [
-        ['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes'],
-        ['cydia', 'rock', 'icy', ...JAILBREAK_PAGE],
-        GAMES_PAGE,
-        ...EXTRA_PAGES,
-      ],
-      dock: ['music', 'videos', 'safari', 'appstore'],
-    },
-    theme: {
-      pages: [
-        ['safari', 'calendar', 'mail', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'clock', 'calculator', 'notes', 'settings', 'appstore', 'cydia', 'rock', 'icy'],
-        JAILBREAK_PAGE,
-        GAMES_PAGE,
-        ...EXTRA_PAGES,
-      ],
-      dock: ['music', 'videos', 'photos', 'itunes'],
-    },
+  // One layout, from his first screenshot. WinterBoard only changes the look
+  // (icons, dock, status bar), never where the icons sit. Cydia takes the App
+  // Store's place in the dock.
+  const LAYOUT = {
+    pages: [
+      ['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes'],
+      ['rock', 'icy', ...JAILBREAK_PAGE],
+      GAMES_PAGE,
+      ...EXTRA_PAGES,
+    ],
+    dock: ['music', 'videos', 'safari', 'cydia'],
   };
+  const LAYOUTS = { stock: LAYOUT, theme: LAYOUT };
 
   const deleted = new Set();
   let page = 1;
@@ -180,7 +179,7 @@
     img.draggable = false;
     icon.append(img);
     if (spec.calendar) {
-      const now = new Date();
+      const now = ipodNow();
       if (settings.theme === 'stock') {
         const weekday = document.createElement('span');
         weekday.className = 'jpod-cal-weekday';
@@ -361,21 +360,17 @@
     if (event.button > 0 || event.target.closest('.jpod-screen, button')) return;
     event.preventDefault();
     const rect = floating.getBoundingClientRect();
-    move = { id: event.pointerId, topTap: event.clientY < screen.getBoundingClientRect().top,
-      x: event.clientX, y: event.clientY, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
+    move = { id: event.pointerId, dx: event.clientX - rect.left, dy: event.clientY - rect.top };
     device.classList.add('is-moving');
     try { device.setPointerCapture(event.pointerId); } catch { /* window listeners also work */ }
   });
   device.addEventListener('pointermove', event => {
     if (!move || event.pointerId !== move.id) return;
-    if (Math.hypot(event.clientX - move.x, event.clientY - move.y) > 5) move.topTap = false;
-    if (move.topTap) return;
     pos = { x: event.clientX - move.dx, y: event.clientY - move.dy };
     place();
   });
   function endMove(event) {
     if (!move || event.pointerId !== move.id) return;
-    if (move.topTap && event.type === 'pointerup') statusBar.click();
     move = null;
     device.classList.remove('is-moving');
     const rect = floating.getBoundingClientRect();
@@ -387,7 +382,7 @@
 
   // ---------- Status bar, clock and battery ----------
   function tick() {
-    const now = new Date();
+    const now = ipodNow();
     const lockTime = $('jpod-lock-time');
     const lockDate = $('jpod-lock-date');
     if (lockTime) lockTime.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/, '');
@@ -470,7 +465,7 @@
     });
     screen.classList.toggle('is-airplane', settings.airplane);
     screen.classList.toggle('is-bt-off', !settings.bluetooth);
-    screen.dataset.wallpaper = wallpaperChoices.includes(settings.wallpaper) ? settings.wallpaper : 'galaxy';
+    screen.dataset.wallpaper = wallpaperChoices.includes(settings.wallpaper) ? settings.wallpaper : 'futurama';
     dim?.style.setProperty('--jpod-dim', String(Math.min(.75, Math.max(0, 1 - settings.brightness))));
   }
   applySettings();
@@ -938,7 +933,7 @@
     notes(root) {
       const area = el('textarea', { 'aria-label': 'Note', spellcheck: 'true' });
       area.value = storage.get('note', 'Things to do:\n- jailbreak with redsn0w\n- install WinterBoard theme\n- beat Space Cadet high score\n- feed Floppa');
-      const meta = el('div', { class: 'jpod-notes-meta', text: new Date().toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) });
+      const meta = el('div', { class: 'jpod-notes-meta', text: ipodNow().toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) });
       area.addEventListener('input', () => storage.set('note', area.value));
       root.append(el('div', { class: 'jpod-notes' },
         nav('Notes', { right: () => { area.value = ''; storage.set('note', ''); area.focus(); }, rightLabel: 'Clear' }),
@@ -1046,7 +1041,7 @@
     },
 
     calendar(root) {
-      const today = new Date();
+      const today = ipodNow();
       let shown = new Date(today.getFullYear(), today.getMonth(), 1);
       const title = el('span');
       const grid = el('div', { class: 'jpod-cal-grid' });
@@ -1113,7 +1108,7 @@
           type: 'button', class: `wp-${name}${settings.wallpaper === name ? ' is-current' : ''}`, 'aria-label': `${name} wallpaper`,
           onclick: event => {
             settings.wallpaper = name;
-            storage.set('wallpaper', name);
+            storage.set('wallpaper-2010', name);
             applySettings();
             choices.querySelectorAll('button').forEach(b => b.classList.toggle('is-current', b === event.currentTarget));
           },
@@ -1121,7 +1116,7 @@
         wrap.replaceChildren(nav('Wallpaper', { back: main, backLabel: 'Settings' }), el('div', { class: 'jpod-view-scroll' }, choices));
       }
       function about() {
-        const rows = [['Name', 'Henry Jordan Hardee'], ['Songs', '1,337'], ['Videos', '42'], ['Photos', String(shots.length)], ['Applications', String(Object.keys(APPS).length - deleted.size)], ['Capacity', '32 GB'], ['Available', '1.3 GB'], ['Version', '4.2.1 (8C148)'], ['Jailbroken', 'Yes ✓']];
+        const rows = [['Name', 'Jordan Hardee'], ['Songs', '1,337'], ['Videos', '42'], ['Photos', String(shots.length)], ['Applications', String(Object.keys(APPS).length - deleted.size)], ['Capacity', '32 GB'], ['Available', '1.3 GB'], ['Version', '4.2.1 (8C148)'], ['Jailbroken', 'Yes ✓']];
         wrap.replaceChildren(nav('About', { back: main, backLabel: 'Settings' }), el('div', { class: 'jpod-view-scroll' },
           el('div', { class: 'jpod-group jpod-about' }, rows.map(([k, v]) => el('div', { class: 'jpod-row' }, el('span', { text: k }), el('small', { text: v }))))));
       }
@@ -1153,7 +1148,7 @@
       root.append(el('div', { class: 'jpod-contact' },
         nav('Info'),
         el('div', { class: 'jpod-view-scroll' },
-          el('div', { class: 'jpod-contact-head' }, el('img', { src: 'floppa.jpeg', alt: '' }), el('strong', { text: 'Henry Jordan Hardee' })),
+          el('div', { class: 'jpod-contact-head' }, el('img', { src: 'floppa.jpeg', alt: '' }), el('strong', { text: 'Jordan Hardee' })),
           el('div', { class: 'jpod-group' },
             el('a', { class: 'jpod-row', href: 'https://jordanhardee.com/', target: '_blank', rel: 'noopener noreferrer' }, el('b', { text: 'home page' }), el('span', { text: 'jordanhardee.com' })),
             el('a', { class: 'jpod-row', href: 'https://github.com/jordanhardee', target: '_blank', rel: 'noopener noreferrer' }, el('b', { text: 'GitHub' }), el('span', { text: 'github.com/jordanhardee' }))),
@@ -1211,7 +1206,7 @@
         cd: arg => { if (!arg || arg === '~') cwd = '~'; else if (['Documents', 'Library', 'Media'].includes(arg.replace(/\/$/, ''))) cwd = `~/${arg.replace(/\/$/, '')}`; else if (arg === '..') cwd = '~'; else return `cd: ${arg}: No such file or directory`; return ''; },
         whoami: () => 'mobile',
         uname: arg => (arg === '-a' ? 'Darwin iTouch 10.4.0 Darwin Kernel Version 10.4.0 (toy) armv6' : 'Darwin'),
-        date: () => new Date().toString(),
+        date: () => ipodNow().toString(),
         uptime: () => `up ${Math.floor(performance.now() / 60000)} mins, 1 user, load averages: 0.13 0.37 0.42`,
         echo: (_, rest) => rest,
         'apt-get': arg => (arg === 'update' ? 'Hit http://apt.saurik.com ios/675.00 Release\nReading package lists... Done (pretend)' : arg === 'upgrade' ? '0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.' : 'Usage: apt-get update | upgrade'),

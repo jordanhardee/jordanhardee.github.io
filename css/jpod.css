@@ -126,12 +126,14 @@
     radial-gradient(ellipse 90% 70% at 85% 35%, #9a55ffaa 0%, transparent 60%),
     linear-gradient(#040a1e, #0a1c3c 60%, #082a3a);
 }
-/* WinterBoard theme: charcoal felt like the 2010 theme in the screenshot. */
-.jpod[data-theme="theme"] .jpod-screen::before {
+/* Futurama, the 2010 home-screen wallpaper. */
+.jpod-screen[data-wallpaper="futurama"]::before, .jpod-wallpapers .wp-futurama { background: #2a0b47 url('../assets/jpod/futurama.jpg') center / cover no-repeat; }
+/* Charcoal felt, from the 2010 WinterBoard theme in the screenshot. */
+.jpod-screen[data-wallpaper="felt"]::before, .jpod-wallpapers .wp-felt {
   background:
     radial-gradient(ellipse 90% 70% at 50% 42%, #5a5c60 0%, #3d3f43 55%, #2a2b2e 100%);
 }
-.jpod[data-theme="theme"] .jpod-screen::after {
+.jpod-screen[data-wallpaper="felt"]::after {
   content: '';
   position: absolute;
   inset: 0;
