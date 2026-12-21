@@ -10,15 +10,15 @@ html.cursorphreak-active, html.cursorphreak-active body, html.cursorphreak-activ
   cursor: var(--cursorphreak-cursor) !important;
 }
 html, body { height: 100%; overflow: hidden; }
-/* A real, privacy-conscious GeoCities-era hit counter. Hidden until its
-   Cloudflare endpoint is configured, so no invented numbers appear. */
-.site-visit-counter { position:fixed; right:12px; bottom:calc(var(--xp-taskbar-height) + 12px); z-index:24; display:flex; flex-direction:column; align-items:center; gap:4px; padding:7px 9px 8px; border:2px ridge #b5cbdc; border-radius:3px; background:linear-gradient(#232c38,#080d12); box-shadow:2px 3px 0 #0008,0 0 8px #b4ecff4d; color:#c8e6ec; cursor:pointer; }
+/* Visitor counter: plain XP desktop text (Tahoma, white, soft black shadow),
+   no box. Hidden until its GoatCounter endpoint answers, so no invented numbers appear. */
+.site-visit-counter { position:fixed; right:12px; bottom:calc(var(--xp-taskbar-height) + 12px); z-index:24; display:flex; flex-direction:column; align-items:flex-end; gap:1px; padding:2px 4px; border:0; border-radius:0; background:none; box-shadow:none; color:#fff; font-family:Tahoma,Verdana,sans-serif; text-align:right; text-shadow:1px 1px 1px #000,0 0 3px #0009; cursor:pointer; }
 .site-visit-counter[hidden] { display:none; }
-.site-visit-counter:hover { border-color:#e1f1ff; }
-.site-visit-counter:focus-visible { outline:2px solid #ffff82; outline-offset:3px; }
-.site-visit-caption { font:700 9px/1 Tahoma,Verdana,sans-serif; letter-spacing:.55px; text-shadow:0 1px #000; }
-.site-visit-digits { display:block; padding:3px 5px; border:1px inset #4a6067; background:repeating-linear-gradient(90deg,#0b130d 0 23px,#233228 23px 24px); color:#45f476; font:700 21px/1.15 'Courier New',monospace; letter-spacing:3px; font-variant-numeric:tabular-nums; text-shadow:0 0 6px #14a443; }
-@media (max-width:600px) { .site-visit-counter { right:5px; bottom:calc(var(--xp-taskbar-height) + 7px); padding:5px; } .site-visit-caption { font-size:8px; } .site-visit-digits { font-size:16px; letter-spacing:2px; } }
+.site-visit-counter:hover .site-visit-digits, .site-visit-counter:focus-visible .site-visit-digits { background:#316ac5; text-shadow:none; }
+.site-visit-counter:focus-visible { outline:1px dotted #fff; outline-offset:0; }
+.site-visit-caption { font:11px/1.2 Tahoma,Verdana,sans-serif; }
+.site-visit-digits { display:block; padding:0 2px; font:bold 20px/1.15 "Trebuchet MS",Tahoma,sans-serif; letter-spacing:.5px; font-variant-numeric:tabular-nums; }
+@media (max-width:600px) { .site-visit-counter { right:5px; bottom:calc(var(--xp-taskbar-height) + 6px); } .site-visit-caption { font-size:10px; } .site-visit-digits { font-size:16px; } }
 /* Cursor sparkles are decorative and must not swallow clicks on page controls. */
 div[id^="dots"] { pointer-events: none; }
 body {
@@ -3317,14 +3317,13 @@ html.libreboot-booting body { overflow:hidden; visibility:hidden; }
   --caption:11px;
   position:fixed;
   left:7px;
-  top:56px;
-  height:calc(100dvh - var(--xp-taskbar-height) - 60px);
+  top:8px;
+  height:calc(100dvh - var(--xp-taskbar-height) - 12px);
   z-index:18;
   display:grid;
-  grid-auto-flow:column;
-  grid-template-columns:none;
+  grid-auto-flow:row;
+  grid-template-columns:repeat(var(--columns,6),var(--cell));
   grid-template-rows:repeat(var(--rows,8),var(--row));
-  grid-auto-columns:var(--cell);
   gap:0;
   overflow:auto;
   scrollbar-width:none;
@@ -3387,17 +3386,19 @@ html.desktop-dragging *,html.ipod-swiping * {user-select:none!important;-webkit-
 .xp-app-shortcut:focus-visible { outline: 1px dotted #fff; outline-offset: -1px; }
 body .desktop-app-icons [data-app="space-cadet-pinball"] { display: none; }
 /* Guestbook sits on its own in the top-right corner of the XP desktop. */
-html:is(:not([data-desktop]),[data-desktop=xp]) .desktop-icon-museum .desktop-app-icons > [data-app="guestbook"] {
-  position: fixed;
-  top: 56px;
-  right: 10px;
+@media (min-width: 651px) {
+  html:is(:not([data-desktop]),[data-desktop=xp]) .desktop-icon-museum .desktop-app-icons > [data-app="guestbook"] {
+    position: fixed;
+    top: 8px;
+    right: 10px;
+  }
 }
 @media (max-width: 1060px), (max-height: 730px) {
   .desktop-icon-museum .desktop-app-icons {--cell:74px;--row:70px;--art:40px;--caption:10px}
   .desktop-icon-museum .xp-draggable-icon {gap:2px;touch-action:pan-y}
 }
 @media (max-width: 650px) {
-  .desktop-icon-museum .desktop-app-icons {left:3px;--cell:70px;--row:64px;--art:36px;--caption:9px}
+  .desktop-icon-museum .desktop-app-icons {left:3px;top:46px;height:calc(100dvh - var(--xp-taskbar-height) - 50px);--cell:70px;--row:64px;--art:36px;--caption:9px}
 }
 @media (pointer:fine) {
   .desktop-icon-museum .desktop-app-icons .xp-draggable-icon {pointer-events:none}

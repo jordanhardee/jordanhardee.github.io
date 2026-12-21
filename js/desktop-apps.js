@@ -58,13 +58,19 @@
   const apps = [...desk.children];
   desk.classList.add('nostalgia-icon-grid');
   museum.replaceChildren(desk);
-  for (let i = 0; i < Math.max(vintage.length, apps.length); i++) {
-    if (vintage[i]) desk.append(vintage[i]);
+  // Icons that open something come first; the purely nostalgic ones that do
+  // nothing when clicked (plain <div> icons) go to the bottom rows.
+  const working = vintage.filter(el => el.matches('button, a'));
+  const decorative = vintage.filter(el => !el.matches('button, a'));
+  for (let i = 0; i < Math.max(working.length, apps.length); i++) {
+    if (working[i]) desk.append(working[i]);
     if (apps[i]) desk.append(apps[i]);
   }
+  desk.append(...decorative);
 
-  // Fill down like XP Auto Arrange. When there is too little horizontal
-  // space, scroll the left grid vertically and leave the glass accessible.
+  // Use as few columns as fit the height, filled row by row. When there is
+  // too little horizontal space, scroll the left grid vertically and leave
+  // the glass accessible.
   function arrange() {
     const style = getComputedStyle(desk);
     const cell = parseFloat(style.getPropertyValue('--cell'));
@@ -74,17 +80,31 @@
     const rows = Math.max(1, Math.floor(desk.clientHeight / row));
     const limit = Math.max(1, Math.floor(innerWidth * .57 / cell));
     const columns = Math.min(limit, Math.ceil(count / rows));
-    desk.style.setProperty('--rows', Math.max(rows, Math.ceil(count / columns)));
+    // Fill across, row by row, so the working icons stay on top.
+    desk.style.setProperty('--columns', columns);
+    desk.style.setProperty('--rows', Math.ceil(count / columns));
     desk.style.overflow = rows * columns < count ? 'auto' : 'visible';
     desk.style.width = columns * cell + 'px';
     const free = innerWidth - columns * cell - 25;
     const width = Math.min(Math.max(150, innerWidth * .23), 315, Math.max(50, free));
     const right = Math.min(free - width + 7, Math.max(14, innerWidth * .13));
+    // If the centred site title would sit on top of the icons, centre it in
+    // the open desktop to the right of them instead.
+    const title = document.querySelector('.desktop-site-title');
+    if (title) {
+      title.style.paddingLeft = '';
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const text = range.getBoundingClientRect();
+      const edge = desk.getBoundingClientRect().left + columns * cell + 12;
+      if (innerWidth > 650 && text.width && text.left < edge) title.style.paddingLeft = edge + 'px';
+    }
     document.documentElement.style.setProperty('--glass-width', width + 'px');
     document.documentElement.style.setProperty('--glass-right', right + 'px');
   }
   arrange();
   window.addEventListener('resize', arrange);
+  document.fonts?.ready.then(arrange);
   new MutationObserver(arrange).observe(desk, { childList:true, subtree:true });
   new MutationObserver(arrange).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
