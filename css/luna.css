@@ -83,8 +83,8 @@ html[data-luna]:not([data-luna=blue]) .cp-content aside :is(h3,button) {color:va
 .dp-message {width:54%;top:68px;left:29%;text-align:center;padding-bottom:6px}
 .dp-message strong {text-align:left}
 .dp-message span {display:block;margin:9px}
-.dp-pane [data-view="themes appearance"] label {display:block;margin-top:9px}
-#display-properties [data-view="themes appearance"] select {display:block;width:72%;margin-top:3px}
+.dp-pane [data-view="themes"] label {display:block;margin-top:9px}
+#display-properties [data-view="themes"] select {display:block;width:72%;margin-top:3px}
 #dp-config,#dp-info {width:min(324px,94vw)}
 #dp-fields,#dp-info {padding:16px}
 #dp-info {border-top:2px solid var(--edge);text-align:center}
@@ -104,4 +104,25 @@ dialog.xp-screensaver {padding:0;border:none;margin:0;width:100vw;height:100dvh;
 @media(max-width:450px) {
   .cp-toolbar {gap:2px}
   #cp-up {display:none}
+}
+
+#display-properties {
+  position:fixed; inset:auto; margin:0; max-height:calc(100dvh - var(--top,0px) - var(--xp-taskbar-height) - 6px);
+}
+#display-properties .dp-heading {position:sticky;top:0;z-index:2;cursor:move;touch-action:none;user-select:none}
+#display-properties .dp-heading button {cursor:default}
+#display-properties [data-view="aquarium"] fieldset {padding:12px}
+#cp-aquarium {display:block;width:100%;margin-top:5px}
+#dp-scene {margin:12px 0 0;font:inherit;line-height:1.4}
+.cp-tank-icon {background:#105579;object-fit:cover;border-radius:4px}
+html[data-aquarium=temple],.dp-tank[data-scene=temple] {--tank-image:url('../assets/aquarium/temple.png')}
+html[data-aquarium=crystals],.dp-tank[data-scene=crystals] {--tank-image:url('../assets/aquarium/qubes.png')}
+html:is([data-aquarium=temple],[data-aquarium=crystals]) .site-aquarium-background,
+.dp-tank:is([data-scene=temple],[data-scene=crystals]) {background:#073b3a var(--tank-image) 67% center/cover no-repeat}
+.dp-tank[data-scene=classic] {background:#07226b url('../assets/aquascape-solid.webp') center/cover}
+.dp-tank[data-scene=off] {background:var(--wall,url('bg.jpg')) center/cover}
+html[data-aquarium=off] :is(.site-aquarium-background,.aquarium-construction-controls,.aquarium-burst-canvas) {display:none}
+@media(max-width:1050px) {
+  .control-panel .xp-app-header {touch-action:none;cursor:move}
+  .xp-taskbar {z-index:10001}
 }

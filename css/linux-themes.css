@@ -38,8 +38,8 @@ html[data-desktop]:not([data-desktop=xp]) {
   --gtk: "Ubuntu", "DejaVu Sans", Arial, sans-serif;
   cursor:default;
   & body {background:#424950 var(--wall) center/cover fixed no-repeat}
-  & :is(.site-aquarium-background,.site-matrix-background,.aquarium-construction-controls,.site-visit-counter,
-    .desktop-site-title,.desktop-icon-museum,.xp-start,.xp-tray,.xp-start-menu,.other-workspace,.cursor-sparkle,div[id^="dots"]) {display:none!important}
+  & :is(.aquarium-construction,.site-matrix-background,.aquarium-construction-controls,.site-visit-counter,
+    .desktop-site-title,.xp-start,.xp-tray,.xp-start-menu,.other-workspace,.cursor-sparkle,div[id^="dots"]) {display:none!important}
   & .xp-taskbar,#linux-panel,#linux-indicators {
     background:var(--panel); border:0; box-shadow:0 0 3px #0005; color:var(--ink);
     font:13px var(--gtk); gap:0;
@@ -115,13 +115,18 @@ html[data-desktop]:not([data-desktop=xp]) {
 .lx-pager {display:flex;gap:1px;padding:2px}
 #linux-indicators .lx-pager button {width:34px;background:#b0b0b0;border:1px solid #999}
 #linux-indicators .lx-pager button[aria-pressed=true] {background:var(--active);box-shadow:inset 0 0 0 2px #fff6}
-#linux-desktop {
-  position:fixed;left:24px;top:calc(var(--top) + 20px);z-index:18;display:grid;gap:8px;
-  font:12px var(--gtk);color:#fff;text-shadow:1px 1px 2px black;user-select:none;
+#linux-desktop {display:contents}
+html[data-desktop]:not([data-desktop=xp]) .desktop-icon-museum .desktop-app-icons {
+  top:calc(var(--top) + 8px);
+  height:calc(100dvh - var(--top) - var(--bottom) - 12px);
+  color:white;text-shadow:1px 1px 2px #000,0 0 3px #000;
 }
-#linux-desktop button {width:120px;min-height:72px;flex-direction:column}
+#linux-desktop .xp-draggable-icon {
+  width:var(--cell);min-height:0;justify-content:flex-start;flex-direction:column;gap:4px;
+  padding:2px;font:var(--caption)/1.13 var(--gtk);white-space:normal;
+}
 #linux-desktop button:is(:hover,:focus-visible) {background:#497ab077;outline:1px solid #ffffff60}
-#linux-desktop img {width:48px;height:48px;filter:drop-shadow(0 1px 2px #0005)}
+#linux-desktop .xp-draggable-icon img {width:var(--art);height:var(--art);filter:drop-shadow(0 1px 2px #0005);pointer-events:auto}
 #linux-menu {
   position:fixed;top:var(--top);z-index:10020;display:flex;align-items:flex-start;
   font:13px/1.2 var(--gtk);color:#1c1c1c;max-width:100vw;user-select:none;
@@ -145,7 +150,7 @@ html[data-desktop=mate] {
   & #linux-panel {position:fixed;top:0;left:0;right:0;height:var(--top);font-size:14px}
   & #linux-indicators button[title="Show Desktop"] {position:fixed;left:0;bottom:0;height:var(--bottom)}
   & .xp-task-list {margin-left:32px}
-  & #linux-panel button[title=Appearance] {margin-left:auto}
+  & #linux-panel button[title=Themes] {margin-left:auto}
   & .xp-window-controls button.xp-close,& #dp-close {background:#87a858}
   & #linux-menu .chosen {background:#ddd;color:#222}
   & #linux-menu button:hover {background:var(--active);color:white}
@@ -160,7 +165,7 @@ html[data-desktop=qubes][data-luna] {
     height:23px;min-height:23px;background:linear-gradient(#ffffff33,transparent 45%,#0001),var(--domain);
     padding:1px 3px;
   }
-  & section[data-qube] h2[data-qube]::before,& .xp-task-label::before {content:'[' attr(data-qube) '] '}
+  & section[data-qube] h2[data-qube]::before,& .xp-task-label[data-qube]::before {content:'[' attr(data-qube) '] '}
   & section[data-qube] :is(.xp-app-header,.hn-header,.office-header,.intel-header,.apod-header) h2 {font:bold 12px var(--gtk);color:#fff;text-shadow:0 1px 1px #0006}
   & section:is([data-qube=dom0],[data-qube=personal]) .xp-app-header h2 {color:#171717;text-shadow:none}
   & .xp-window-controls {gap:2px}
@@ -200,5 +205,8 @@ td .lx-qube {margin-right:7px}
   html[data-desktop=mate] #linux-panel {font-size:12px}
   html[data-desktop=mate] #linux-panel button:is([title="Web Browser"],[title="Shut Down"],[title="Network Servers"]) {display:none}
   #linux-menu button {padding-inline:5px;gap:4px;font-size:12px}
-  #linux-desktop {left:4px}
+}
+
+@media(min-width:1061px) and (min-height:731px) {
+  html[data-desktop]:not([data-desktop=xp]) .desktop-icon-museum .desktop-app-icons {--row:81px;--art:48px}
 }

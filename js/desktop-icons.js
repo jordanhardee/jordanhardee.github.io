@@ -16,8 +16,12 @@
     icon.querySelectorAll('img').forEach(img => { img.draggable = false; });
   });
 
+  function currentIcons() {
+    return [...icons, ...document.querySelectorAll('#linux-desktop > button')];
+  }
+
   function select(icon) {
-    icons.forEach(item => {
+    currentIcons().forEach(item => {
       // Floppa.exe manages its own selected state (and aria-pressed).
       if (item !== floppa) item.classList.toggle('is-selected', item === icon);
     });
@@ -118,7 +122,7 @@
       left: left + 'px', top: top + 'px', width: right - left + 'px', height: bottom - top + 'px'
     });
     const floor = desktops[0].getBoundingClientRect().bottom;
-    for (const icon of icons) {
+    for (const icon of currentIcons()) {
       const hit = [...icon.children].some(part => {
         const r = part.getBoundingClientRect();
         return r.width && r.right > left && r.left < right && r.bottom > top && r.top < Math.min(bottom, floor);

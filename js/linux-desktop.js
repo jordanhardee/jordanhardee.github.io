@@ -6,7 +6,7 @@
   const $ = id => document.getElementById(id);
   const panel = $('linux-panel'), tray = $('linux-indicators'), menu = $('linux-menu');
   const desktop = $('linux-desktop'), files = $('linux-files'), manager = $('qube-manager');
-  const tasks = [...document.querySelectorAll('.xp-task-button')];
+  const tasks = [...document.querySelectorAll('.xp-task-button[data-window]')];
   const windows = [...document.querySelectorAll('section[data-window]')];
   const app = id => windows.find(w => w.dataset.window === id);
   const send = (action, id) => document.dispatchEvent(new CustomEvent('xp:' + action, {detail:{window:id}}));
@@ -21,6 +21,8 @@
       ? item.dispatchEvent(new MouseEvent('dblclick', {bubbles:true})) : item.click(),
   }));
   entries.push({id:'kali-terminal', name:'Kali Terminal', icon:asset('utilities-terminal'), launch:()=>open('kali-terminal')});
+  // Native desktop shortcuts lead the same grid as the site's apps.
+  $('desktop-app-icons').prepend(desktop);
   const groups = {
     Accessories: ['accessories','unit-converter graph-calculator cmd-terminal cursor-phreak ios-device'],
     Games: ['games','chess solitaire blackjack brainrot-slots club-penguin doom space-cadet-pinball pet-the-cat release-cats floppa-exe-shortcut'],
@@ -72,10 +74,11 @@
     return b;
   }
   const shortcut = item => button(item.name,item.icon,item.launch);
-  const appearance = () => document.querySelector('[data-page="cp-display"]').click();
+  const themes = () => document.querySelector('[data-page="cp-display"]').click();
   const managerButton = () => button('Qube Manager', asset('qubes-logo'), () => open('qube-manager'));
   const system = () => [
-    button('Appearance',asset('preferences-desktop-theme'),appearance),
+    button('Themes',asset('preferences-desktop-theme'),themes),
+    button('Aquarium',asset('web-browser'),()=>document.querySelector('[data-page="cp-aquarium"]').click()),
     button('Control Panel',asset('applications-system'),() => open('control-panel')),
     button('Log Out…',asset('system-log-out'),() => $('xp-menu-logoff').click()),
     button('Shut Down…',asset('system-shutdown'),() => $('xp-menu-turnoff').click()),
@@ -157,7 +160,7 @@
   });
   const tools = node('div','lx-tools');
   tools.append(startButton,stopButton,button('Applications',asset('applications-system'),()=>popup(panel.firstElementChild,selected)),
-    button('Appearance',asset('preferences-desktop-theme'),appearance));
+    button('Themes',asset('preferences-desktop-theme'),themes));
   const search = node('label','lx-search','Search: ');
   search.append(managerSearch);
   const scroll = node('div','lx-table');
@@ -338,9 +341,14 @@
       panel.append(button('Web Browser',asset('web-browser'),()=>open('internet-explorer'),true));
       if (mate) tray.append(pager(),button('Trash',asset('user-trash'),()=>folder('Trash'),true));
     }
+    for (const item of desktop.children) {
+      item.classList.add('xp-draggable-icon');
+      item.lastChild.replaceWith(node('span','',item.title));
+      item.querySelector('img').draggable = false;
+    }
     const indicators = mate ? panel : tray;
     if (!q) indicators.append(button('Network Servers',null,()=>folder('Network Servers'),true));
-    indicators.append(button('Appearance',asset('preferences-desktop-theme'),appearance,true),
+    indicators.append(button('Themes',asset('preferences-desktop-theme'),themes,true),
       button('Toggle music',null,()=>$('xp-music-toggle').click(),true),clock);
     if (mate) {
       const show = button('Show Desktop',asset('user-desktop'),showDesktop,true);

@@ -9,7 +9,8 @@
 
   let previous;
   function show(button) {
-    if (button?.dataset.page === 'cp-display') return display('appearance');
+    if (button?.dataset.page === 'cp-display') return display('themes');
+    if (button?.dataset.page === 'cp-aquarium') return display('aquarium');
     if (button?.dataset.page === 'cp-saver') return display('saver');
     if (button) previous = button;
     $('cp-forward').disabled = !!button || !previous;
@@ -63,6 +64,11 @@
   const theme = $('cp-theme');
   const scheme = () => style.value === 'xp' ? theme.value : style.value;
   const effect = $('cp-effect');
+  const tank = $('cp-aquarium');
+  function scene() {
+    if (tank.value !== 'auto') return tank.value;
+    return { mate:'temple', qubes:'crystals' }[style.value] || 'classic';
+  }
   const delay = $('cp-delay');
   const fonts = $('cp-font');
   const shortcuts = $('cp-shortcuts');
@@ -88,6 +94,7 @@
   const previousScheme = read('cp-theme', 'blue');
   select(style, read('cp-style', previousScheme));
   select(theme, previousScheme);
+  select(tank, read('cp-aquarium','auto'));
   select(effect, read('cp-effect','xp'));
   select(fonts, read('cp-font','Normal'));
   delay.value = read('cp-delay','5');
@@ -99,12 +106,14 @@
   function apply(save) {
     if (!delay.reportValidity()) return false;
     saved = {
-      'cp-style': style.value, 'cp-theme': theme.value, 'cp-delay': delay.value, 'cp-effect': effect.value,
+      'cp-aquarium': tank.value, 'cp-style': style.value, 'cp-theme': theme.value, 'cp-delay': delay.value, 'cp-effect': effect.value,
       'cp-shortcuts': shortcuts.checked, 'cp-font': fonts.value, 'saver-options': JSON.stringify(draft),
     };
     const root = document.documentElement;
     root.dataset.luna = scheme();
     root.dataset.desktop = style.value;
+    root.dataset.aquarium = scene();
+    document.dispatchEvent(new CustomEvent('aquarium:scene', { detail: scene() }));
     root.style.setProperty('--luna-size', [11,13,15][fonts.selectedIndex] + 'px');
     document.body.classList.toggle('hide-shortcuts', !shortcuts.checked);
     if (save) {
@@ -119,6 +128,11 @@
   const saverOptions = () => draft[effect.value] || {};
   function refresh() {
     sample.dataset.luna = scheme();
+    $('dp-tank').dataset.scene = scene();
+    $('dp-tank').dataset.luna = scheme();
+    $('dp-scene').textContent = tank.value === 'auto'
+      ? style.selectedOptions[0].text + ' — ' + tank.querySelector('[value="' + scene() + '"]').text
+      : tank.value === 'off' ? 'Show the original desktop background.' : 'Keep this scene when changing themes.';
     theme.disabled = style.value !== 'xp';
     theme.parentElement.hidden = theme.disabled;
     sample.style.fontSize = [11,13,15][fonts.selectedIndex] + 'px';
@@ -134,16 +148,25 @@
     refresh();
   }
   function display(name) {
-    properties.showModal();
+    if (!properties.open) properties.show();
+    $('dp-task').classList.remove('module-task-hidden');
     tab(name);
+    focusProperties();
   }
+  function focusProperties() {
+    document.dispatchEvent(new CustomEvent('desktop:properties'));
+    properties.querySelector('[aria-selected="true"]').focus({preventScroll:true});
+  }
+  $('dp-task').onclick = focusProperties;
   properties.querySelectorAll('[data-tab]').forEach(button => button.onclick = () => tab(button.dataset.tab));
   properties.addEventListener('input', () => { $('dp-apply').disabled = false; });
-  [effect,style,theme,fonts].forEach(input => input.onchange = refresh);
+  [effect,style,theme,fonts,tank].forEach(input => input.onchange = refresh);
   $('dp-ok').onclick = () => { if (apply(true)) properties.close(); };
   $('dp-apply').onclick = () => apply(true);
   $('dp-close').onclick = $('dp-cancel').onclick = () => properties.close();
   properties.onclose = () => {
+    $('dp-task').classList.add('module-task-hidden');
+    tank.value = saved['cp-aquarium'];
     style.value = saved['cp-style'];
     theme.value = saved['cp-theme'];
     effect.value = saved['cp-effect'];
@@ -181,7 +204,7 @@
     $('dp-info').querySelector('p').textContent = text;
     $('dp-info').showModal();
   }
-  $('dp-help').onclick = () => info('Select a screen saver and click Preview. Press any key or click to return. Apply saves the settings in this browser.');
+  $('dp-help').onclick = () => info('Choose a desktop style in Themes. In Aquarium, choose a scene or match the current theme. Apply saves your settings in this browser.');
   $('dp-power').onclick = () => info('Monitor power is managed by your operating system. This desktop controls only the screen saver wait time.');
   $('cp-preview').onclick = () => display('saver');
   $('cp-show').onclick = () => document.dispatchEvent(new CustomEvent('xp:preview-saver', {detail:{options:saverOptions()}}));

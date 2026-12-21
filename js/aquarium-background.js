@@ -31,6 +31,18 @@
     initial: { x, y, vx }, removed: false, flight: null, restock: null, pose: null,
   }));
 
+  let scene = 'classic';
+  document.addEventListener('aquarium:scene', event => {
+    scene = event.detail;
+    if (scene === 'off') {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else {
+      resize();
+      startLoop();
+    }
+  });
+
   let width = 1;
   let height = 1;
   let elapsed = 0;
@@ -44,7 +56,7 @@
   const pointer = { active: false, x: 0, y: 0, speed: 0, lastAt: 0 };
 
   function startLoop() {
-    if (!frame && !reducedMotion && !document.hidden && !(drain.stage === 5 && drain.progress >= 1)) {
+    if (scene !== 'off' && !frame && !reducedMotion && !document.hidden && !(drain.stage === 5 && drain.progress >= 1)) {
       previous = performance.now();
       frame = requestAnimationFrame(tick);
     }
@@ -188,7 +200,7 @@
 
   function draw() {
     context.clearRect(0, 0, width, height);
-    if (plants.naturalWidth) {
+    if (scene === 'classic' && plants.naturalWidth) {
       // The aquascape already has a transparent water column. Preserve its
       // alpha instead of filling the starry sky with a solid blue rectangle.
       // Keep the image's proportions on portrait phones, anchoring it to the

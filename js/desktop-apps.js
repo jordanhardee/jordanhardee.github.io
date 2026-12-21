@@ -69,7 +69,8 @@
     const style = getComputedStyle(desk);
     const cell = parseFloat(style.getPropertyValue('--cell'));
     const row = parseFloat(style.getPropertyValue('--row'));
-    const count = [...desk.children].filter(el => getComputedStyle(el).display !== 'none').length;
+    const count = [...desk.querySelectorAll(':scope > :not(#linux-desktop), #linux-desktop > button')]
+      .filter(el => getComputedStyle(el).display !== 'none').length;
     const rows = Math.max(1, Math.floor(desk.clientHeight / row));
     const limit = Math.max(1, Math.floor(innerWidth * .57 / cell));
     const columns = Math.min(limit, Math.ceil(count / rows));
@@ -84,5 +85,6 @@
   }
   arrange();
   window.addEventListener('resize', arrange);
+  new MutationObserver(arrange).observe(desk, { childList:true, subtree:true });
   new MutationObserver(arrange).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();

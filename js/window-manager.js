@@ -4,6 +4,7 @@
   const windows = [...document.querySelectorAll('.hn-panel, .intel-panel, .apod-panel, .office-panel, .xp-app-window')];
   if (!windows.length) return;
 
+  const properties = document.getElementById('display-properties');
   const desktop = window.matchMedia('(min-width: 1051px)');
   const storageKey = 'jordanhardee-xp-windows-v1';
   const headerSelector = '.hn-header, .intel-header, .apod-header, .office-header, .xp-app-header';
@@ -166,7 +167,10 @@
   }
 
   function front(module) {
-    if (desktop.matches && module.classList.contains('xp-floating-window')) {
+    if (!desktop.matches) {
+      // Compact windows share a fixed layer just below the panels.
+      properties.style.zIndex = module === properties ? '10000' : '9998';
+    } else if (module === properties || module.classList.contains('xp-floating-window')) {
       module.style.zIndex = String(++highestLayer);
     }
   }
@@ -198,6 +202,7 @@
   }
 
   function fitViewport() {
+    document.querySelector('.control-panel').style.translate = '';
     if (!desktop.matches) {
       disableDesktop();
       return;
@@ -214,8 +219,33 @@
     }
   }
 
+  // Display Properties participates in normal stacking but keeps its
+  // content-driven dimensions. Leave the taskbar and top panel reachable.
+  function placeProperties(rect = currentRect(properties)) {
+    if (!properties.open) return;
+    properties.style.left = clamp(rect.left, 0, innerWidth - rect.width) + 'px';
+    properties.style.top = clamp(rect.top, topInset, innerHeight - taskbarHeight - rect.height) + 'px';
+  }
+  document.addEventListener('desktop:properties', () => {
+    const rect = currentRect(properties);
+    if (!properties.style.left) {
+      rect.left = (innerWidth - rect.width) / 2;
+      rect.top = (innerHeight - rect.height + topInset - taskbarHeight) / 2;
+    }
+    placeProperties(rect);
+    front(properties);
+  });
+  properties.addEventListener('pointerdown', () => front(properties));
+  properties.querySelector('.dp-heading').addEventListener('pointerdown', event =>
+    begin(event, properties, 'move', event.currentTarget));
+  properties.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented) properties.close();
+  });
+  window.addEventListener('resize', () => placeProperties());
+
   function begin(event, module, kind, handle, direction = '') {
-    if (!desktop.matches || event.button !== 0 || document.fullscreenElement === module || module.classList.contains('module-is-expanded')) return;
+    if (!desktop.matches && module !== properties && module.dataset.window !== 'control-panel') return;
+    if (event.button !== 0 || document.fullscreenElement === module || module.classList.contains('module-is-expanded')) return;
     if (kind === 'move' && event.target.closest('button, a, .xp-window-controls')) return;
     event.preventDefault();
     front(module);
@@ -272,7 +302,13 @@
       rect.width = nextRight - rect.left;
       rect.height = nextBottom - rect.top;
     }
-    setRect(active.module, rect);
+    if (active.module === properties) placeProperties(rect);
+    else if (!desktop.matches) {
+      // The compact Control Panel fills most of the screen. Let its title
+      // bar move aside far enough to reach the icons underneath.
+      active.module.style.translate = clamp(rect.left - 10, 52 - rect.width, innerWidth - 72) + 'px ' +
+        clamp(rect.top - topInset - 10, -6, innerHeight - taskbarHeight - topInset - 44) + 'px';
+    } else setRect(active.module, rect);
   }
 
   function finish(event) {
@@ -282,7 +318,7 @@
     module.classList.remove('xp-is-dragging');
     try { if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId); }
     catch { /* Already released. */ }
-    remember(module);
+    if (module !== properties && desktop.matches) remember(module);
   }
 
   const names = {
@@ -397,6 +433,7 @@
   document.addEventListener('desktop:style', () => {
     panelBounds();
     fitViewport();
+    placeProperties();
   });
   document.addEventListener('xp:window-opened', event => {
     const module = windows.find(w => w.dataset.window === event.detail.window);

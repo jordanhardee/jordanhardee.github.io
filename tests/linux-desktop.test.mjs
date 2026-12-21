@@ -43,3 +43,25 @@ test('the simulated AppVMs have distinct labels and respect network dependencies
   vm.start('work');
   assert.deepEqual([...vm.running],['vault','sys-net','sys-firewall','work']);
 });
+
+test('Themes and Aquarium share a modeless window with its own taskbar entry', () => {
+  assert.match(html, /data-page="cp-display"[^>]*>.*>Themes<\/button>/);
+  assert.match(html, /data-page="cp-aquarium"[^>]*>.*>Aquarium<\/button>/);
+  assert.match(html, /id="dp-task"[^>]*aria-controls="display-properties"/);
+  assert.match(settings, /properties\.show\(\)/);
+  assert.doesNotMatch(settings, /properties\.showModal/);
+  assert.match(read('js/window-manager.js'), /begin\(event, properties, 'move'/);
+});
+
+test('automatic aquarium scenes follow the desktop and explicit choices override them', () => {
+  const scene = settings.slice(settings.indexOf('  function scene()'),settings.indexOf('  const delay ='));
+  const pick = (desktop, value) => runInNewContext(scene+'scene()', {style:{value:desktop},tank:{value}});
+  for (const [key, automatic] of Object.entries({xp:'classic',trisquel:'classic',mate:'temple',qubes:'crystals'})) {
+    assert.equal(pick(key,'auto'),automatic);
+    for (const option of ['off','classic','temple','crystals']) assert.equal(pick(key,option),option);
+  }
+  for (const name of ['temple','qubes']) {
+    const image = readFileSync(new URL('../assets/aquarium/'+name+'.png',import.meta.url));
+    assert.ok(image.readUInt32BE(16) >= 1280 && image.readUInt32BE(20) >= 720);
+  }
+});
