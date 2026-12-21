@@ -61,3 +61,17 @@ test('the VPS service validates scores and needs a solved puzzle', () => {
   const compiled = spawnSync('python3', ['-m', 'py_compile', new URL('../infrastructure/pinball-scores/server.py', import.meta.url).pathname]);
   if (!compiled.error) assert.equal(compiled.status, 0, String(compiled.stderr));
 });
+
+test('both VPS services are network- and syscall-sandboxed and can be pinned to a commit', () => {
+  for (const service of ['guestbook', 'pinball-scores']) {
+    const setup = read(`infrastructure/${service}/setup-vps.sh`);
+    assert.match(setup, /IPAddressDeny=any\nIPAddressAllow=localhost\n/, service);
+    assert.match(setup, /SystemCallFilter=@system-service\nSystemCallFilter=~@privileged @resources\n/, service);
+    assert.match(setup, /NoNewPrivileges=yes/, service);
+    assert.match(setup, /CapabilityBoundingSet=\n/, service);
+    assert.match(setup, /ProtectSystem=strict/, service);
+    assert.match(setup, /REF="\$\{1:-master\}"/, service);
+    assert.match(setup, /case "\$REF" in \*\[!A-Za-z0-9\._\/-\]\*\|""\)/, service);
+    assert.match(setup, new RegExp(`RAW="https://raw\\.githubusercontent\\.com/jordanhardee/jordanhardee\\.github\\.io/\\$REF/infrastructure/${service}/server\\.py"`), service);
+  }
+});

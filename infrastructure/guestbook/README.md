@@ -13,6 +13,19 @@ From the Mac (safe to re-run; entries are kept):
 curl -fsSL https://raw.githubusercontent.com/jordanhardee/jordanhardee.github.io/master/infrastructure/guestbook/setup-vps.sh | ssh root@100.96.43.17 'bash -s'
 ```
 
+To install exactly a commit you've reviewed (so a later push to `master` can't
+change what runs as root on the VPS), fetch the script from that commit and pass
+it along:
+
+```sh
+C=<commit>; curl -fsSL https://raw.githubusercontent.com/jordanhardee/jordanhardee.github.io/$C/infrastructure/guestbook/setup-vps.sh | ssh root@100.96.43.17 "bash -s -- $C"
+```
+
+The service runs as its own unprivileged account in a systemd sandbox: no
+capabilities, read-only system, only its own data folder writable, a syscall
+allow-list, and no network except Caddy on localhost (it can't open outside
+connections). `systemd-analyze security` rates it 1.1 out of 10 (lower is safer).
+
 It creates the unprivileged `jordanhardee-guestbook` account and a hardened
 systemd service, adds one marked block to the `biblio.jordanhardee.com` site in
 the Caddyfile (first original kept as `Caddyfile.before-guestbook`), and puts
