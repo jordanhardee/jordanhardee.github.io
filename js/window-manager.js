@@ -76,7 +76,7 @@
         'kali-terminal': [780, 570],
         'patrick-stewart': [900, 660],
         blackjack: [850, 760],
-        'brainrot-slots': [900, 800],
+        'brainrot-slots': [640, 690],
         solitaire: [1030, 710],
         chess: [940, 750],
         'unit-converter': [620, 500],

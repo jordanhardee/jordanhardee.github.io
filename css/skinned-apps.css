@@ -1,0 +1,132 @@
+/* Apps that drew their own windows instead of using the Windows XP frame:
+   Brainrot Bonanza (a 2000s shareware casino cabinet) and Windows Media
+   Player 8/9 (its rounded blue full-mode skin). Loaded after the theme
+   stylesheets, with high-specificity selectors, so XP colour schemes and the
+   Linux desktops leave these skins alone. The headers stay .xp-app-header so
+   the window manager still drags them, and the buttons keep their classes so
+   minimize and close still work. */
+
+/* ---------- Brainrot Bonanza: gold cabinet, bulb marquee, arcade buttons ---------- */
+html section.skinned-window.slots-panel[data-window] {
+  width: min(640px, calc(100vw - 30px));
+  height: min(690px, calc(100dvh - 65px));
+  padding: 7px;
+  border: 0;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fff4ad 0%, #f0b934 18%, #a8640a 46%, #f4c94e 74%, #fff1a3 100%);
+  box-shadow: 0 0 0 2px #3a1c00, inset 0 0 0 2px #fff7c9, inset 0 0 0 4px #b97710, 0 14px 32px #000c, 0 0 26px #ff3fbf55;
+  overflow: visible;
+}
+html section.skinned-window.slots-panel[data-window] .xp-app-header {
+  position: relative;
+  min-height: 36px;
+  padding: 3px 7px 3px 12px;
+  border: 2px solid #3a1c00;
+  border-radius: 15px 15px 5px 5px;
+  border-image: none;
+  background:
+    radial-gradient(circle, #fff6b0 0 2px, #ffcf3d 3px, transparent 4px) 0 1px / 14px 7px repeat-x,
+    radial-gradient(circle, #fff6b0 0 2px, #ffcf3d 3px, transparent 4px) 7px calc(100% - 1px) / 14px 7px repeat-x,
+    linear-gradient(#ff3b6b, #b3002f 48%, #7a0021 52%, #c3123f);
+  box-shadow: inset 0 1px #ffb3c4, inset 0 -1px #4d0016;
+  cursor: move;
+  animation: brainrot-bulbs 1.2s steps(2) infinite;
+}
+@keyframes brainrot-bulbs { 50% { background-position: 7px 1px, 0 calc(100% - 1px), 0 0; } }
+html section.skinned-window.slots-panel[data-window] .xp-app-header h2 {
+  gap: 7px;
+  color: #ffe76c;
+  font: 900 18px/1 Impact, "Arial Black", sans-serif;
+  letter-spacing: .04em;
+  text-shadow: 0 2px #6d0021, 0 0 9px #ffcf3d;
+}
+html section.skinned-window.slots-panel[data-window] .xp-app-header .xp-app-icon { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px #4d0016); }
+html section.skinned-window.slots-panel[data-window] :is(.xp-text-decrease, .xp-text-increase, .xp-maximize) { display: none; }
+html section.skinned-window.slots-panel[data-window] .xp-window-controls { gap: 6px; }
+html section.skinned-window.slots-panel[data-window] .xp-window-controls button {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #3a1c00;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff9c8, #ffd23a 45%, #c98a00 100%);
+  box-shadow: inset 0 -2px 2px #0005, 0 2px 0 #3a1c00;
+  color: #3a1c00;
+  font: 900 14px/1 Arial, sans-serif;
+  text-shadow: none;
+  filter: none;
+}
+html section.skinned-window.slots-panel[data-window] .xp-window-controls .xp-minimize { align-items: center; line-height: 1; padding-bottom: 6px; }
+html section.skinned-window.slots-panel[data-window] .xp-window-controls .xp-close {
+  background: radial-gradient(circle at 38% 30%, #ffd0d0, #ff3434 45%, #9c0000 100%);
+  color: #fff;
+  font-size: 19px;
+  text-shadow: 0 1px #5a0000;
+}
+html section.skinned-window.slots-panel[data-window] .xp-window-controls button:hover { filter: brightness(1.12); }
+html section.skinned-window.slots-panel[data-window] .xp-window-controls button:active { transform: translateY(2px); box-shadow: inset 0 -1px 2px #0005, 0 0 0 #3a1c00; }
+html section.skinned-window.slots-panel[data-window] .xp-app-body {
+  margin: 6px 0 0;
+  border: 2px solid #3a1c00;
+  border-radius: 5px 5px 15px 15px;
+  box-shadow: inset 0 0 0 2px #ffcf3d55;
+}
+html section.skinned-window.slots-panel[data-window] .xp-app-footer { display: none; }
+/* Everything inside keeps its layout, just smaller, like an 800 × 600-era window. */
+@media (min-width: 701px) and (min-height: 560px) {
+  html section.skinned-window.slots-panel[data-window] .slots-body { zoom: .72; }
+}
+html section.skinned-window.slots-panel[data-window] .xp-resize-handle { border-radius: 50%; }
+
+/* ---------- Windows Media Player 8/9: its own rounded blue frame ---------- */
+html section.skinned-window.media-panel[data-window] {
+  padding: 0;
+  border: 0;
+  border-radius: 14px 14px 9px 9px;
+  background: linear-gradient(#5a7cc6, #2e4f9b 40px, #1d3a80);
+  box-shadow: 0 0 0 1px #0d2256, inset 0 0 0 1px #9db7ee, 0 10px 26px #000a;
+}
+html section.skinned-window.media-panel[data-window] .xp-app-header {
+  min-height: 26px;
+  padding: 2px 6px 0 10px;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  border-image: none;
+  background: linear-gradient(#7d9de0, #4c6fbe 45%, #33559f 55%, #2d4e98);
+  box-shadow: inset 0 1px #c9d9ff;
+  cursor: move;
+}
+html section.skinned-window.media-panel[data-window] .xp-app-header h2 {
+  gap: 5px;
+  color: #fff;
+  font: bold 11px Tahoma, Verdana, sans-serif;
+  text-shadow: 0 1px #12306e;
+}
+html section.skinned-window.media-panel[data-window] .xp-app-header .xp-task-icon { width: 16px; height: 16px; border: 0; }
+html section.skinned-window.media-panel[data-window] .xp-window-controls { gap: 3px; margin-top: -2px; }
+html section.skinned-window.media-panel[data-window] .xp-window-controls button {
+  width: 21px;
+  height: 15px;
+  border: 1px solid #0f2a66;
+  border-radius: 7px;
+  background: linear-gradient(#b8cdf7, #6f91d8 48%, #4467b6 52%, #5f84d4);
+  box-shadow: inset 0 1px #e8f0ff;
+  color: #fff;
+  font: bold 11px/1 Tahoma, Arial, sans-serif;
+  text-shadow: 0 1px #183a7c;
+  filter: none;
+}
+html section.skinned-window.media-panel[data-window] .xp-window-controls .xp-minimize { align-items: end; padding-bottom: 3px; line-height: 1; }
+html section.skinned-window.media-panel[data-window] .xp-window-controls .xp-maximize { font-size: 10px; }
+html section.skinned-window.media-panel[data-window] .xp-window-controls .xp-close { background: linear-gradient(#f3b6a6, #d9694d 48%, #bb3f22 52%, #d45e3f); border-color: #5e1606; }
+html section.skinned-window.media-panel[data-window] .xp-window-controls button:hover { filter: brightness(1.12); }
+html section.skinned-window.media-panel[data-window] .xp-app-body { margin: 0; border: 0; border-radius: 0 0 9px 9px; overflow: hidden; background: #1d3a80; }
+html section.skinned-window.media-panel[data-window] .media-menu { background: linear-gradient(#33559f, #26478e); color: #fff; border-bottom: 1px solid #12306e; }
+html section.skinned-window.media-panel[data-window] .media-menu summary { color: #fff; text-shadow: 0 1px #12306e; }
+html section.skinned-window.media-panel[data-window] .media-menu summary:hover,
+html section.skinned-window.media-panel[data-window] .media-menu details[open] summary { background: #6f91d8; }
+html section.skinned-window.media-panel[data-window] .media-menu details div { color: #000; }
+html section.skinned-window.media-panel[data-window] .xp-app-footer { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html section.skinned-window.slots-panel[data-window] .xp-app-header { animation: none; }
+}
