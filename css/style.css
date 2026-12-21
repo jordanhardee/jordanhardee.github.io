@@ -1492,6 +1492,9 @@ blockquote {
 .xp-task-button:hover { background: linear-gradient(#84b9fa, #3d86e6 60%, #2566cf); }
 .xp-task-button:focus-visible { outline: 2px solid #ffed94; outline-offset: -3px; }
 .xp-task-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* XP taskbar buttons: icon flush left, label right beside it (the global img rule centres images with auto margins). */
+.xp-task-button > :is(img, .xp-task-icon) { margin: 0; }
+.xp-task-button > .xp-task-label { flex: 1 1 auto; min-width: 0; text-align: left; }
 .xp-task-icon { display: grid; place-items: center; flex: none; width: 15px; height: 15px; border: 1px solid #eee; border-radius: 2px; font: bold 11px Arial, sans-serif; }
 .xp-fish-icon { position: relative; background: linear-gradient(135deg, #9ceeff, #0e66b0); }
 .xp-fish-icon::after { content: ''; width: 8px; height: 5px; border-radius: 50%; background: #ffbe59; }
