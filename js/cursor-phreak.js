@@ -224,6 +224,9 @@
     animationTimer = null;
   }
   function useCursor(cursor) {
+    // The page's cursor engine (js/seasonal-cursor.js) also runs the holiday
+    // cursors; a pick here takes over from it until refresh.
+    if (window.XPCursor) { window.XPCursor.override(cursor); return; }
     stopAnimation();
     const { frames, delays, hx, hy } = cursor;
     document.documentElement.classList.add('cursorphreak-active');
@@ -258,7 +261,7 @@
       const cursor = await readCursor(id);
       if (thisGeneration !== generation) return;
       const nextSnippets = makeSnippets(cursor);
-      selectedId = id; pendingId = null; snippets = nextSnippets;
+      selectedId = id; pendingId = null; snippets = nextSnippets; pickedByVisitor = true;
       useCursor(cursor);
       image.hidden = false; image.removeAttribute('src');
       previewUrl(id).then(url => {
@@ -280,10 +283,26 @@
     ++generation; stopAnimation(); selectedId = null; pendingId = null; snippets = null;
     image.hidden = true; image.removeAttribute('src');
     for (const button of launchers) button.title = 'Cursor Mania — choose a cursor';
+    if (window.XPCursor) {
+      // "Default" is today's cursor from the site's calendar.
+      window.XPCursor.restore().then(cursor => { if (cursor) showToday(cursor, 'restored'); else { updateSelection(); say('Default cursor restored.'); } });
+      return;
+    }
     document.documentElement.classList.remove('cursorphreak-active');
     document.documentElement.style.removeProperty('--cursorphreak-cursor');
     updateSelection(); say('Default cursor restored.');
   }
+  // Today's cursor (js/seasonal-cursor.js) shows as the current one, with its
+  // copy-ready CSS and JS, until a visitor picks another.
+  let pickedByVisitor = false;
+  function showToday(cursor, how = 'today') {
+    selectedId = cursor.id; pendingId = null; snippets = makeSnippets(cursor);
+    image.hidden = false; image.src = cursor.frames[0];
+    for (const button of launchers) button.title = `Cursor Mania — today's cursor #${cursor.id}`;
+    updateSelection();
+    say(`${how === 'restored' ? "Today's cursor restored" : "Today's cursor"}: #${cursor.id}${cursor.frames.length > 1 ? ` · ${cursor.frames.length} animated frames` : ''}`);
+  }
+  document.addEventListener('cursor:seasonal', event => { if (!pickedByVisitor && event.detail) showToday(event.detail); });
   // The legacy selection method can report success without changing the
   // clipboard. Start the modern write during the click gesture, and run the
   // selection fallback before awaiting it (Safari may consume the gesture if
@@ -354,7 +373,8 @@
       favorites = new Set([...favorites].filter(id => entries[id]));
       favoriteNode.i = [...favorites]; cats = [favoriteNode, ...data.cats];
       buildTree(); selectCategory('most-popular');
-      say(`${Object.keys(entries).length.toLocaleString()} cursors · selection lasts until refresh`);
+      if (!pickedByVisitor && window.XPCursor?.today()) showToday(window.XPCursor.today());
+      else say(`${Object.keys(entries).length.toLocaleString()} cursors · selection lasts until refresh`);
     }).catch(error => {
       loading = null; tree.textContent = 'Could not load categories.';
       say(`Archive unavailable: ${error.message}. Click CursorPhreak to retry.`);
@@ -383,7 +403,8 @@
     }
     event.preventDefault();
   });
-  $('cursor-phreak-reset').addEventListener('click', resetCursor);
+  $('cursor-phreak-reset').addEventListener('click', () => { pickedByVisitor = false; resetCursor(); });
+  if (window.XPCursor?.today()) showToday(window.XPCursor.today());
   cssButton.addEventListener('click', () => copyFormat('css'));
   jsButton.addEventListener('click', () => copyFormat('js'));
   favoriteButton.addEventListener('click', () => {
