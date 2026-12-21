@@ -234,7 +234,7 @@ test('the final tap empties the tank; repair refills it and leaves the fish kill
   h.advance(1800, true);
   assert.ok(Number(h.fishCanvas.dataset.fishRemaining) > 0 && Number(h.fishCanvas.dataset.fishRemaining) < 12,
     'fish return at staggered times, not all in a single frame');
-  assert.equal(h.warningSign.hidden, true, 'the FISH KILLER sign waits until restoration is complete');
+  assert.equal(h.warningSign.hidden, true, 'the FISH MURDERER sign waits until restoration is complete');
   h.advance(2500, true);
   assert.equal(h.glass.dataset.damage, '0');
   assert.equal(h.fishCanvas.dataset.fishRemaining, '12');

@@ -132,7 +132,8 @@ body {
 .aquarium-construction[data-repair] .aquarium-construction-cracks { visibility: hidden; }
 .aquarium-fish-killer-sign {
   position: absolute;
-  left: 23%;
+  /* Planted in the gravel under the Under Construction sign. */
+  right: calc(var(--glass-right, clamp(38px, 7vw, 140px)) + var(--glass-width, clamp(195px, 23vw, 315px)) * .5 - clamp(50px, 5.5vw, 78px));
   bottom: calc(var(--xp-taskbar-height) + 2px);
   z-index: 3;
   width: clamp(100px, 11vw, 155px);
@@ -3547,3 +3548,14 @@ a.bitcoin-wallet-shortcut:focus-visible { outline:2px solid #fff15c; outline-off
 .todo-folder-grid .nostalgia-desktop-icon.is-selected img { filter:brightness(.75) sepia(1) hue-rotate(185deg) saturate(3); }
 .todo-folder-grid .nostalgia-desktop-icon:focus-visible span { outline:1px dotted #000; }
 @media (max-width:560px) { .todo-folder-tasks { display:none; } }
+
+/* ---------- The desktop comes down with the aquarium (js/aquarium-collapse.js) ---------- */
+.title-pin {
+  position: fixed; z-index: 51; width: 13px; height: 13px; margin: -6px 0 0 -6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9a9a, #e01b1b 45%, #8c0000);
+  box-shadow: 1px 2px 2px #0008, inset 0 -1px 1px #0005; pointer-events: none;
+}
+.title-pin::after { content: ""; position: absolute; left: 4px; top: 3px; width: 3px; height: 3px; border-radius: 50%; background: #ffe4e4; }
+.title-pin[hidden], .title-pin.is-fallen { display: none; }
+.is-falling { pointer-events: none !important; will-change: translate, rotate; }
+.is-fallen { visibility: hidden !important; }

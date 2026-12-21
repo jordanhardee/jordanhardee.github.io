@@ -41,3 +41,15 @@ test('fish turn round smoothly instead of flipping in one frame', () => {
   assert.match(tank, /context\.scale\(\(side < 0 \? -1 : 1\) \* Math\.max\(\.07, Math\.abs\(side\)\)/);
   assert.doesNotMatch(tank, /else if \(f\.vx < 0\) context\.scale\(-1, 1\);/);
 });
+
+test('the desktop collapses with the aquarium and the sign calls you a FISH MURDERER', () => {
+  const collapse = read('js/aquarium-collapse.js');
+  const tank = read('js/aquarium-background.js');
+  assert.match(html, />MURDERER<\/text>/);
+  assert.doesNotMatch(html, />KILLER<\/text>/);
+  assert.match(html, /js\/aquarium-collapse\.js\?v=\d+/);
+  assert.match(collapse, /if \(stage === 5\) collapse\(\);/);
+  assert.match(collapse, /else if \(stage === 0 \|\| stage === 7\) restore\(\);/);
+  assert.match(collapse, /3 \* GRAVITY \/ \(2 \* swing\.length\)/);
+  assert.match(tank, /const gravity = 2600 \/ Math\.max\(300, height\);/);
+});

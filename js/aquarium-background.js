@@ -62,24 +62,48 @@
     }
   }
 
-  function updateSuction(f) {
+  function updateSuction(f, dt = .033) {
     if (f.removed || !f.flight) return false;
     const flight = f.flight;
+    if (drain.stage === 5) {
+      // The whole front is open. Each fish keeps swimming until the falling
+      // waterline passes it, then drops under real gravity, tumbling. It
+      // bounces and flops on the gravel, and the last of the water washes it
+      // off the bottom of the screen.
+      if (drain.progress >= 1) { f.removed = true; f.pose = null; return true; }
+      if (!flight.fall) {
+        const below = drain.level + .015 < f.y;
+        if (below && drain.progress < flight.delay + .5) return false;
+        flight.fall = { x: f.x, y: f.y, vx: (Math.sin(f.phase * 3.1) * .12 + f.vx * 3), vy: -.04, rot: 0,
+          vr: (Math.cos(f.phase * 2.3) > 0 ? 1 : -1) * (2.5 + (f.phase % 1) * 3), bounces: 0 };
+      }
+      const fall = flight.fall;
+      const step = Math.min(.05, dt);
+      const gravity = 2600 / Math.max(300, height); // px/s² in screen fractions
+      fall.vy += gravity * step;
+      fall.x += fall.vx * step;
+      fall.y += fall.vy * step;
+      fall.rot += fall.vr * step;
+      const floor = .9;
+      if (drain.progress < .82 && fall.y > floor && fall.vy > 0) {
+        fall.y = floor;
+        fall.bounces++;
+        fall.vy = fall.bounces < 3 ? -fall.vy * (.42 - fall.bounces * .1) : 0;
+        fall.vr = (fall.vr > 0 ? -1 : 1) * (4 + fall.bounces * 2); // flop
+        fall.vx *= .5;
+      }
+      if (fall.bounces >= 3 && drain.progress < .82) {
+        fall.y = floor;
+        fall.rot = Math.PI / 2 + Math.sin(elapsed * 22 + f.phase) * .5; // flopping on its side
+      }
+      if (fall.y > 1.3) { f.removed = true; f.pose = null; return true; }
+      f.pose = { x: fall.x, y: fall.y, rotation: fall.rot, scale: 1, outflow: true };
+      return true;
+    }
     const p = Math.max(0, Math.min(1, (drain.progress - flight.delay) / flight.duration));
     if (!p) return false;
     if (p >= 1) { f.removed = true; f.pose = null; return true; }
     if (!flight.start) flight.start = { x: f.x, y: f.y };
-    if (drain.stage === 5) {
-      // The whole front is open. Fish spill forward from their own positions
-      // and fall with the water instead of chasing a hole down the screen.
-      f.pose = {
-        x: flight.start.x + Math.sin(f.phase) * .07 * p,
-        y: flight.start.y + (1.22 - flight.start.y) * p * p,
-        rotation: Math.sin(f.phase) * p * 2.8,
-        scale: 1 + Math.sin(p * Math.PI) * .12, outflow: p > .12,
-      };
-      return true;
-    }
     const { x, y } = drain.outlet;
     if (p < .68) {
       const t = p / .68;
@@ -316,7 +340,7 @@
     catfishBlend += Math.sign(target - catfishBlend) * Math.min(Math.abs(target - catfishBlend), dt / .65);
 
     for (const f of fish) {
-      if (f.removed || (drain.stage === 7 && updateRestock(f)) || updateSuction(f)) continue;
+      if (f.removed || (drain.stage === 7 && updateRestock(f)) || updateSuction(f, dt)) continue;
       if (pointer.active) {
         const dx = pointer.x - f.x;
         const dy = pointer.y - f.y;
