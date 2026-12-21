@@ -213,3 +213,31 @@ test('one icon layout for every theme, Cydia in the dock, Holy Bible opens Bibli
   // Only the status bar opens SBSettings; the metal bezel above it just drags.
   assert.doesNotMatch(jpod, /topTap/);
 });
+
+test('Videos turns the iPod on its side and plays the film in an iOS 4 movie player', () => {
+  const src = readFileSync(new URL('../js/jpod.js', import.meta.url), 'utf8');
+  const style = readFileSync(new URL('../css/jpod.css', import.meta.url), 'utf8');
+  assert.match(src, /videos: \{ label: 'Videos', icon: both\('videos'\), app: 'videos' \}/);
+  assert.match(src, /const VIDEO_ID = '--aRAQ-NM30';/);
+  assert.match(src, /videos\(root\) \{\n\s+setLandscape\(true\);/);
+  assert.match(src, /host: 'https:\/\/www\.youtube-nocookie\.com'/);
+  assert.match(src, /autoplay: 1, controls: 0/);
+  assert.match(src, /requestFullscreen \|\| stage\.webkitRequestFullscreen/);
+  assert.match(style, /\.jpod-floating\.is-landscape \.jpod \{[^}]*rotate\(-90deg\)/);
+  assert.match(style, /\.jpod-floating\.is-rotating \.jpod \{ transition: transform \.6s/);
+  assert.match(style, /\.jpod-video \{[^}]*width: 480px; height: 320px;[^}]*transform: rotate\(90deg\)/);
+});
+
+test('Music opens Windows Media Player without putting the iPod away', () => {
+  const src = readFileSync(new URL('../js/jpod.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /spec\.xp === 'media-player'\) putAway\(\)/);
+});
+
+test('The desktop VLC icon opens the iPod on its side playing the film', () => {
+  const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const src = readFileSync(new URL('../js/jpod.js', import.meta.url), 'utf8');
+  assert.match(page, /id="vlc-shortcut" type="button" title="VLC media player"><img src="assets\/xp-icons\/vlc-0\.9\.png" alt=""><span>VLC media player<\/span><\/button>/);
+  assert.match(src, /getElementById\('vlc-shortcut'\)\?\.addEventListener\('click', \(\) => document\.dispatchEvent\(new CustomEvent\('jpod:play-video'\)\)\)/);
+  assert.match(src, /addEventListener\('jpod:play-video', \(\) => \{\n\s+open\(\);/);
+  assert.match(page, /<h3>VLC desktop icon<\/h3>[\s\S]*?GPL-2\.0/);
+});

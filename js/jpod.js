@@ -75,7 +75,7 @@
     settings: { label: 'Settings', icon: both('settings'), app: 'settings' },
     itunes: { label: 'iTunes', icon: both('itunes') },
     music: { label: 'Music', icon: both('music'), xp: 'media-player' },
-    videos: { label: 'Videos', icon: both('videos') },
+    videos: { label: 'Videos', icon: both('videos'), app: 'videos' },
     safari: { label: 'Safari', icon: both('safari'), xp: 'internet-explorer' },
     clock: { label: 'Clock', icon: { stock: `${IPOD}theme-clock.png`, theme: `${IPOD}theme-clock.png` }, app: 'clock' },
     calculator: { label: 'Calculator', icon: { stock: `${IPOD}theme-calculator.png`, theme: `${IPOD}theme-calculator.png` }, app: 'calculator' },
@@ -290,14 +290,18 @@
   let pos = null;
   try { pos = JSON.parse(storage.get('position', 'null')); } catch { pos = null; }
 
+  // Upright the iPod is 402 × 716; on its side (playing a video) it is 716 × 402.
+  let landscape = false;
+  const size = () => (landscape ? [716, 402] : [402, 716]);
   function scale() {
-    return Math.max(.4, Math.min(1, (window.innerHeight - taskbar() - 16) / 716, (window.innerWidth - 12) / 402));
+    const [w, h] = size();
+    return Math.max(.4, Math.min(1, (window.innerHeight - taskbar() - 16) / h, (window.innerWidth - 12) / w));
   }
   function place() {
     const s = scale();
     floating.style.setProperty('--jpod-scale', String(s));
-    const w = 402 * s;
-    const h = 716 * s;
+    const w = size()[0] * s;
+    const h = size()[1] * s;
     const maxX = Math.max(0, window.innerWidth - w);
     const maxY = Math.max(0, window.innerHeight - taskbar() - h);
     const x = pos && Number.isFinite(pos.x) ? pos.x : (window.innerWidth - w) / 2;
@@ -306,6 +310,27 @@
     floating.style.top = `${Math.round(Math.min(maxY, Math.max(0, y)))}px`;
   }
   window.addEventListener('resize', () => { if (!floating.hidden) place(); });
+
+  // Turn the iPod 90° onto its side (home button on the right) or back upright.
+  // It pivots about its own centre: the box and the device move in step.
+  let rotateTimer = 0;
+  function setLandscape(on, animate = true) {
+    if (landscape === on) return;
+    const before = floating.hidden ? null : floating.getBoundingClientRect();
+    window.clearTimeout(rotateTimer);
+    // Arm the transition first and let the browser see it, then turn.
+    floating.classList.toggle('is-rotating', Boolean(animate && before));
+    if (animate && before) void getComputedStyle(device).transform;
+    landscape = on;
+    floating.classList.toggle('is-landscape', on);
+    if (before && before.width) {
+      const s = scale();
+      const [w, h] = size();
+      pos = { x: before.left + before.width / 2 - (w * s) / 2, y: before.top + before.height / 2 - (h * s) / 2 };
+    }
+    if (animate && before) rotateTimer = window.setTimeout(() => floating.classList.remove('is-rotating'), 700);
+    if (!floating.hidden) place();
+  }
 
   let closeTimer = 0;
   function open() {
@@ -339,6 +364,17 @@
 
   document.addEventListener('xp:open-window', event => { if (event.detail?.window === 'ios-device') open(); });
   document.addEventListener('xp:close-window', event => { if (event.detail?.window === 'ios-device') putAway(); });
+  document.getElementById('vlc-shortcut')?.addEventListener('click', () => document.dispatchEvent(new CustomEvent('jpod:play-video')));
+  // The desktop's VLC icon: take the iPod out, skip the lock screen and play the video on its side.
+  document.addEventListener('jpod:play-video', () => {
+    open();
+    if (currentApp === 'videos') return;
+    closeFolder();
+    stopWiggle();
+    hideAlert();
+    if (device.dataset.state !== 'home' && device.dataset.state !== 'app') setState('home');
+    openApp('videos', null);
+  });
   // Desktop windows that come forward go in front of the iPod, like papers on a desk.
   document.addEventListener('xp:bring-to-front', () => { floating.style.zIndex = '25'; });
   floating.addEventListener('pointerdown', raise, true);
@@ -375,7 +411,7 @@
     device.classList.remove('is-moving');
     const rect = floating.getBoundingClientRect();
     pos = { x: rect.left, y: rect.top };
-    storage.set('position', JSON.stringify(pos));
+    if (!landscape) storage.set('position', JSON.stringify(pos));
   }
   device.addEventListener('pointerup', endMove);
   device.addEventListener('pointercancel', endMove);
@@ -643,7 +679,6 @@
       const startItem = document.querySelector(`.xp-start-menu [data-open-window="${spec.xp}"]`);
       if (startItem) startItem.click();
       else document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: spec.xp } }));
-      if (spec.xp === 'media-player') putAway();
       bounce(iconEl);
       return;
     }
@@ -742,7 +777,7 @@
   function closeApp(immediate = false) {
     if (!currentApp) return;
     const leaving = currentApp;
-    try { appCleanup?.(); } catch { /* ignore */ }
+    try { appCleanup?.(immediate); } catch { /* ignore */ }
     appCleanup = null;
     currentApp = null;
     setState('home');
@@ -798,6 +833,36 @@
       el('button', { type: 'button', onclick: () => box.remove() }, 'OK'));
     view.append(box);
     box.querySelector('button').focus();
+  }
+
+  // ---------- The film the Videos app and the desktop's VLC icon play ----------
+  const VIDEO_ID = '--aRAQ-NM30';
+  const PLAY = 'M7 4.5v15L19.5 12z';
+  const PAUSE = 'M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z';
+  function svgIcon(d) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+    return svg;
+  }
+  let youTubeApi = null;
+  function loadYouTube() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (!youTubeApi) {
+      youTubeApi = new Promise((resolve, reject) => {
+        const before = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => { try { before?.(); } finally { resolve(window.YT); } };
+        const script = document.createElement('script');
+        script.src = 'https://www.youtube.com/iframe_api';
+        script.async = true;
+        script.onerror = () => { youTubeApi = null; script.remove(); reject(new Error('YouTube unavailable')); };
+        document.head.append(script);
+      });
+    }
+    return youTubeApi;
   }
 
   // ---------- Apps ----------
@@ -938,6 +1003,171 @@
       root.append(el('div', { class: 'jpod-notes' },
         nav('Notes', { right: () => { area.value = ''; storage.set('note', ''); area.focus(); }, rightLabel: 'Clear' }),
         meta, area));
+    },
+
+    // iOS 4's movie player, on its side: Done, scrubber and full-screen up top,
+    // a translucent ⏮ ▶ ⏭ and volume panel below. The film streams from YouTube.
+    videos(root) {
+      setLandscape(true);
+      const icon = (d, label, onclick, cls = '') => el('button', { type: 'button', class: cls, 'aria-label': label, title: label, onclick },
+        svgIcon(d));
+      const frameHost = el('div', { class: 'jpod-video-frame' }, el('div', { id: `jpod-yt-${Date.now()}` }));
+      const tap = el('button', { class: 'jpod-video-tap', type: 'button', 'aria-label': 'Show or hide the video controls' });
+      const elapsed = el('span', { class: 'jpod-video-time', text: '0:00' });
+      const remaining = el('span', { class: 'jpod-video-time', text: '-0:00' });
+      const scrub = el('input', { class: 'jpod-video-scrub', type: 'range', min: '0', max: '1000', value: '0', step: '1', 'aria-label': 'Playback position' });
+      const done = el('button', { class: 'jpod-video-done', type: 'button', onclick: () => closeApp() }, 'Done');
+      const full = icon('M3 9V3h6M3 3l6 6M21 15v6h-6M21 21l-6-6', 'Full screen', () => toggleFullscreen(), 'jpod-video-full');
+      const top = el('div', { class: 'jpod-video-top' }, done, elapsed, scrub, remaining, full);
+      const prev = icon('M6 5h2.5v14H6zM20 5v14L9.5 12z', 'Back to the beginning', () => { player?.seekTo(0, true); poke(); });
+      const play = icon(PLAY, 'Play', () => toggle(), 'jpod-video-play');
+      const next = icon('M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z', 'Skip ahead 30 seconds', () => { if (player) player.seekTo(Math.min(player.getCurrentTime() + 30, Math.max(0, player.getDuration() - 1)), true); poke(); });
+      const volume = el('input', { class: 'jpod-video-volume', type: 'range', min: '0', max: '100', value: '100', step: '1', 'aria-label': 'Volume' });
+      const hud = el('div', { class: 'jpod-video-hud' },
+        el('div', { class: 'jpod-video-buttons' }, prev, play, next),
+        el('div', { class: 'jpod-video-vol' }, svgIcon('M3 9h4l5-4v14l-5-4H3z'), volume, svgIcon('M3 9h4l5-4v14l-5-4H3zM15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12')));
+      const loading = el('div', { class: 'jpod-video-loading', role: 'status' }, el('span', { class: 'jpod-spinner', 'aria-hidden': 'true' }), 'Loading…');
+      const stage = el('div', { class: 'jpod-video is-showing-controls', role: 'region', 'aria-label': 'Video' }, frameHost, tap, loading, top, hud);
+      root.append(stage);
+
+      let player = null;
+      let gone = false;
+      let hideTimer = 0;
+      let seeking = false;
+      const ticker = window.setInterval(update, 250);
+      const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+
+      function playing() { return player?.getPlayerState?.() === 1; }
+      function showControls(on) {
+        stage.classList.toggle('is-showing-controls', on);
+        window.clearTimeout(hideTimer);
+        if (on && playing()) hideTimer = window.setTimeout(() => showControls(false), 4000);
+      }
+      function poke() { showControls(true); }
+      function toggle() {
+        if (!player?.playVideo) return;
+        if (playing()) player.pauseVideo(); else player.playVideo();
+        poke();
+      }
+      function update() {
+        if (!player?.getDuration) return;
+        const duration = player.getDuration() || 0;
+        const now = player.getCurrentTime() || 0;
+        if (!seeking && duration) scrub.value = String(Math.round((now / duration) * 1000));
+        elapsed.textContent = fmt(now);
+        remaining.textContent = `-${fmt(duration - now)}`;
+        scrub.style.setProperty('--fill', `${(Number(scrub.value) / 10).toFixed(1)}%`);
+      }
+      function setPlayIcon() {
+        const on = playing();
+        play.replaceChildren(svgIcon(on ? PAUSE : PLAY));
+        play.setAttribute('aria-label', on ? 'Pause' : 'Play');
+        play.title = on ? 'Pause' : 'Play';
+      }
+      function fail(text) {
+        loading.replaceChildren(el('strong', { text: 'Cannot Play Video' }), text,
+          el('a', { href: `https://www.youtube.com/watch?v=${VIDEO_ID}`, target: '_blank', rel: 'noopener noreferrer' }, 'Watch on YouTube'));
+        loading.classList.add('is-error');
+        loading.hidden = false;
+      }
+
+      scrub.addEventListener('input', () => {
+        seeking = true;
+        const duration = player?.getDuration?.() || 0;
+        scrub.style.setProperty('--fill', `${Number(scrub.value) / 10}%`);
+        elapsed.textContent = fmt((Number(scrub.value) / 1000) * duration);
+        poke();
+      });
+      scrub.addEventListener('change', () => {
+        const duration = player?.getDuration?.() || 0;
+        if (duration) player.seekTo((Number(scrub.value) / 1000) * duration, true);
+        seeking = false;
+      });
+      volume.addEventListener('input', () => {
+        if (!player?.setVolume) return;
+        player.setVolume(Number(volume.value));
+        if (Number(volume.value) > 0) player.unMute();
+        volume.style.setProperty('--fill', `${volume.value}%`);
+        poke();
+      });
+      volume.style.setProperty('--fill', '100%');
+      tap.addEventListener('click', () => showControls(!stage.classList.contains('is-showing-controls')));
+      for (const node of [top, hud]) node.addEventListener('pointerdown', poke);
+
+      // Full screen: the Fullscreen API where there is one, otherwise fill the window.
+      function isFull() { return (document.fullscreenElement || document.webkitFullscreenElement) === stage || stage.classList.contains('is-expanded'); }
+      function toggleFullscreen() {
+        if (isFull()) {
+          if (stage.classList.contains('is-expanded')) stage.classList.remove('is-expanded');
+          else (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+        } else {
+          const request = stage.requestFullscreen || stage.webkitRequestFullscreen;
+          const done = request ? request.call(stage) : null;
+          if (!request) stage.classList.add('is-expanded');
+          else done?.catch?.(() => stage.classList.add('is-expanded'));
+        }
+        poke();
+      }
+      function onFullscreen() {
+        const on = isFull();
+        full.setAttribute('aria-label', on ? 'Exit full screen' : 'Full screen');
+        full.title = full.getAttribute('aria-label');
+        full.replaceChildren(svgIcon(on ? 'M9 3v6H3M9 9 3 3M15 21v-6h6M15 15l6 6' : 'M3 9V3h6M3 3l6 6M21 15v6h-6M21 21l-6-6'));
+      }
+      document.addEventListener('fullscreenchange', onFullscreen);
+      document.addEventListener('webkitfullscreenchange', onFullscreen);
+      function onKey(event) {
+        if (event.key === 'Escape' && stage.classList.contains('is-expanded')) { stage.classList.remove('is-expanded'); onFullscreen(); }
+      }
+      document.addEventListener('keydown', onKey);
+
+      // Load the film in the background while the iPod turns, then start it.
+      loadYouTube().then(YT => {
+        if (gone) return;
+        player = new YT.Player(frameHost.firstElementChild, {
+          host: 'https://www.youtube-nocookie.com',
+          videoId: VIDEO_ID,
+          width: '100%',
+          height: '100%',
+          playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1, rel: 0 },
+          events: {
+            onReady: event => {
+              if (gone) return;
+              event.target.setVolume(100);
+              event.target.playVideo();
+              // A browser that blocks sound without a fresh click still gets a playing film, muted.
+              window.setTimeout(() => {
+                if (gone || playing() || player.getPlayerState() === 2) return;
+                player.mute();
+                volume.value = '0';
+                volume.style.setProperty('--fill', '0%');
+                player.playVideo();
+              }, 1500);
+            },
+            onStateChange: event => {
+              if (gone) return;
+              if (event.data === 1 || event.data === 2) loading.hidden = true;
+              setPlayIcon();
+              if (event.data === 1) showControls(true);
+              if (event.data === 0) showControls(true);
+            },
+            onError: () => { if (!gone) fail('This video could not be played here.'); },
+          },
+        });
+      }).catch(() => { if (!gone) fail('The video player could not be loaded.'); });
+
+      return immediate => {
+        gone = true;
+        window.clearInterval(ticker);
+        window.clearTimeout(hideTimer);
+        document.removeEventListener('fullscreenchange', onFullscreen);
+        document.removeEventListener('webkitfullscreenchange', onFullscreen);
+        document.removeEventListener('keydown', onKey);
+        if ((document.fullscreenElement || document.webkitFullscreenElement) === stage) (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+        try { player?.destroy?.(); } catch { /* already gone */ }
+        player = null;
+        setLandscape(false, !immediate && !floating.hidden);
+      };
     },
 
     photos(root) {

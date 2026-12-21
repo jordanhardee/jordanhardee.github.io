@@ -699,3 +699,101 @@ button.jpod-row::after { content: '›'; color: #8a8f96; font-size: 24px; }
 .sb-switches [aria-pressed=true] b { background:linear-gradient(#b0ea74,#59ab2c 48%,#287711 51%,#62be24); }
 #sbsettings input { width:195px; }
 #sbsettings footer button { width:42%; border:1px solid #050505; border-radius:6px; background:linear-gradient(#818181,#373737 49%,#191919 51%,#303030); padding:7px; }
+
+/* ---------- On its side: Videos turns the iPod 90° (home button on the right) ---------- */
+.jpod { transform: scale(var(--jpod-scale)) translate(201px, 358px) rotate(0deg) translate(-201px, -358px); }
+.jpod-floating.is-landscape { width: calc(716px * var(--jpod-scale)); height: calc(402px * var(--jpod-scale)); }
+.jpod-floating.is-landscape .jpod {
+  left: calc(157px * var(--jpod-scale));
+  top: calc(-157px * var(--jpod-scale));
+  transform: scale(var(--jpod-scale)) translate(201px, 358px) rotate(-90deg) translate(-201px, -358px);
+}
+.jpod-floating.is-rotating { transition: left .6s cubic-bezier(.45,0,.2,1), top .6s cubic-bezier(.45,0,.2,1), width .6s cubic-bezier(.45,0,.2,1), height .6s cubic-bezier(.45,0,.2,1); }
+.jpod-floating.is-rotating .jpod { transition: transform .6s cubic-bezier(.45,0,.2,1), left .6s cubic-bezier(.45,0,.2,1), top .6s cubic-bezier(.45,0,.2,1); }
+
+/* ---------- Videos: the iOS 4 movie player ---------- */
+.jpod-app-view[data-app="videos"] { inset: 0; z-index: 13; background: #000; animation: jpod-video-in .45s ease both; }
+.jpod-app-view[data-app="videos"].is-closing { animation: jpod-video-out .22s ease-in forwards; }
+@keyframes jpod-video-in { from { opacity: 0; } }
+@keyframes jpod-video-out { to { opacity: 0; } }
+/* The screen is 320 × 480 upright; the player is 480 × 320 turned to match the iPod. */
+.jpod-video {
+  position: absolute; left: -80px; top: 80px; width: 480px; height: 320px;
+  transform: rotate(90deg); overflow: hidden; background: #000; color: #fff;
+  font: 12px/1.2 Helvetica, "Helvetica Neue", Arial, sans-serif; user-select: none; -webkit-user-select: none;
+}
+.jpod-video:fullscreen { left: 0; top: 0; width: 100%; height: 100%; transform: none; }
+.jpod-video:-webkit-full-screen { left: 0; top: 0; width: 100%; height: 100%; transform: none; }
+.jpod-video.is-expanded { position: fixed; z-index: 100000; inset: 0; width: auto; height: auto; transform: none; }
+.jpod-video-frame, .jpod-video-frame > *, .jpod-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.jpod-video-tap { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.jpod-video svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+
+.jpod-video-top {
+  position: absolute; inset: 0 0 auto; z-index: 2; display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 7px;
+  box-sizing: border-box; border-bottom: 1px solid #0009;
+  background: linear-gradient(#5a5a5ad0, #2b2b2bd0 50%, #121212d8 51%, #050505e0);
+  box-shadow: inset 0 1px #ffffff30; text-shadow: 0 -1px #000;
+  transition: opacity .3s, visibility .3s;
+}
+.jpod-video-done {
+  flex: none; height: 30px; padding: 0 11px; border: 1px solid #000; border-radius: 5px; cursor: pointer;
+  background: linear-gradient(#727272, #3c3c3c 49%, #222 51%, #3d3d3d); box-shadow: inset 0 1px #ffffff40, 0 1px #ffffff1f;
+  color: #fff; font: bold 12px Helvetica, Arial, sans-serif; text-shadow: 0 -1px #000;
+}
+.jpod-video-done:active { background: linear-gradient(#4a4a4a, #222 49%, #111 51%, #2a2a2a); }
+.jpod-video-time { flex: none; min-width: 38px; font-weight: bold; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.jpod-video-full { flex: none; width: 30px; height: 30px; padding: 5px; box-sizing: border-box; border: 0; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 -1px #000); }
+.jpod-video-full svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* iOS 4 sliders: a dark inset track, filled pale blue-white up to a glossy round thumb. */
+.jpod-video input[type="range"] { -webkit-appearance: none; appearance: none; height: 22px; margin: 0; background: transparent; cursor: pointer; --fill: 0%; }
+.jpod-video input[type="range"]::-webkit-slider-runnable-track {
+  height: 9px; border: 1px solid #000; border-radius: 5px;
+  background: linear-gradient(90deg, #e9eef6 var(--fill), transparent var(--fill)), linear-gradient(#1c1c1c, #4a4a4a);
+  box-shadow: 0 1px #ffffff29, inset 0 1px 2px #000;
+}
+.jpod-video input[type="range"]::-moz-range-track { height: 9px; border: 1px solid #000; border-radius: 5px; background: linear-gradient(#1c1c1c, #4a4a4a); box-shadow: 0 1px #ffffff29; }
+.jpod-video input[type="range"]::-moz-range-progress { height: 9px; border-radius: 5px; background: #e9eef6; }
+.jpod-video input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 21px; height: 21px; margin-top: -7px; border: 1px solid #555; border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #fff, #e2e2e2 45%, #b9b9b9 70%, #dcdcdc); box-shadow: 0 1px 3px #000c;
+}
+.jpod-video input[type="range"]::-moz-range-thumb { width: 19px; height: 19px; border: 1px solid #555; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #fff, #e2e2e2 45%, #b9b9b9 70%, #dcdcdc); box-shadow: 0 1px 3px #000c; }
+.jpod-video-scrub { flex: 1 1 auto; min-width: 0; }
+
+.jpod-video-hud {
+  position: absolute; left: 50%; bottom: 12px; z-index: 2; width: 290px; margin-left: -145px; padding: 6px 14px 9px; box-sizing: border-box;
+  border: 1px solid #ffffff3d; border-radius: 9px; background: linear-gradient(#3a3a3ad9, #0d0d0de0 52%, #000000e6);
+  box-shadow: 0 2px 10px #000a, inset 0 1px #ffffff26; transition: opacity .3s, visibility .3s;
+}
+.jpod-video-buttons { display: flex; justify-content: center; gap: 38px; }
+.jpod-video-buttons button { width: 40px; height: 40px; padding: 6px; box-sizing: border-box; border: 0; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 -1px #000) drop-shadow(0 0 1px #0008); }
+.jpod-video-buttons button:active { color: #9cd2ff; }
+.jpod-video-buttons .jpod-video-play { width: 44px; height: 44px; padding: 5px; }
+.jpod-video-vol { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: #ddd; }
+.jpod-video-vol > svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jpod-video-volume { flex: 1 1 auto; min-width: 0; }
+.jpod-video-buttons button:focus-visible, .jpod-video-done:focus-visible, .jpod-video-full:focus-visible { outline: 2px solid #ffd54a; outline-offset: 1px; }
+
+.jpod-video:not(.is-showing-controls) :is(.jpod-video-top, .jpod-video-hud) { opacity: 0; visibility: hidden; }
+.jpod-video:not(.is-showing-controls) { cursor: none; }
+
+.jpod-video-loading {
+  position: absolute; left: 50%; top: 50%; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 9px;
+  transform: translate(-50%, -50%); color: #ddd; font: bold 14px Helvetica, Arial, sans-serif; text-align: center; pointer-events: none;
+}
+.jpod-video-loading[hidden] { display: none; }
+.jpod-video-loading.is-error { width: 300px; padding: 14px; border: 2px solid #ffffffb0; border-radius: 10px; background: linear-gradient(#24356ee8, #0d1a45f0); font-weight: normal; pointer-events: auto; }
+.jpod-video-loading.is-error strong { font-size: 16px; }
+.jpod-video-loading a { color: #9cd2ff; font-weight: bold; }
+.jpod-video-loading .jpod-spinner { position: static; }
+
+/* Full screen: the same player, bigger controls. */
+.jpod-video:is(:fullscreen, .is-expanded) .jpod-video-top { height: 56px; padding: 0 14px; gap: 12px; }
+.jpod-video:is(:fullscreen, .is-expanded) .jpod-video-hud { bottom: 28px; width: 420px; margin-left: -210px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jpod-floating.is-rotating, .jpod-floating.is-rotating .jpod { transition-duration: .01s; }
+  .jpod-app-view[data-app="videos"] { animation-duration: .01s; }
+}
