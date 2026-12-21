@@ -16,6 +16,7 @@ var stary=new Array();
 var tinyx=new Array();
 var tinyy=new Array();
 var tinyv=new Array();
+var fromMouth=new Array(); // sparkles shed by the stolen pointer, not swallowed
 
 colours=new Array('#ff0000','#00ff00','#ffffff','#ff00ff','#ffa500','#ffff00','#00ff00','#ffffff','ff00ff')
 
@@ -127,6 +128,7 @@ function sparkle() {
       star[c].childNodes[0].style.backgroundColor=star[c].childNodes[1].style.backgroundColor=(colour=="random")?newColour():colour;
       star[c].style.visibility="visible";
       starv[c]=50;
+      fromMouth[c]=!!window.sparkleHeld;
       break;
     }
   }
@@ -137,7 +139,23 @@ function sparkle() {
   setTimeout("sparkle()", 40);
 }
 
+// When a fish in the aquarium bites the pointer (js/aquarium-background.js),
+// window.sparkleHeld is true and x/y follow his mouth: the trail streams into
+// it, loose sparkles are sucked in after it, and new ones trail from his mouth.
+function swallowed(px, py) {
+  return window.sparkleHeld && Math.abs(px-x)<6 && Math.abs(py-y)<6;
+}
+
 function update_star(i) {
+  if (window.sparkleHeld && starv[i] && !fromMouth[i]) {
+    starx[i]+=(x-starx[i])*.35;
+    stary[i]+=(y-stary[i])*.35;
+    if (swallowed(starx[i], stary[i])) { star[i].style.visibility="hidden"; starv[i]=0; return; }
+    star[i].style.top=stary[i]+"px";
+    star[i].style.left=starx[i]+"px";
+    starv[i]=Math.max(starv[i]-1, 2);
+    return;
+  }
   if (--starv[i]==25) star[i].style.clip="rect(1px, 4px, 4px, 1px)";
   if (starv[i]) {
     stary[i]+=1+Math.random()*3;
@@ -165,6 +183,15 @@ function update_star(i) {
 }
 
 function update_tiny(i) {
+  if (window.sparkleHeld && tinyv[i] && !fromMouth[i]) {
+    tinyx[i]+=(x-tinyx[i])*.35;
+    tinyy[i]+=(y-tinyy[i])*.35;
+    if (swallowed(tinyx[i], tinyy[i])) { tiny[i].style.visibility="hidden"; tinyv[i]=0; return; }
+    tiny[i].style.top=tinyy[i]+"px";
+    tiny[i].style.left=tinyx[i]+"px";
+    tinyv[i]=Math.max(tinyv[i]-1, 2);
+    return;
+  }
   if (--tinyv[i]==25) {
     tiny[i].style.width="1px";
     tiny[i].style.height="1px";
@@ -187,6 +214,7 @@ function update_tiny(i) {
 
 document.onmousemove=mouse;
 function mouse(e) {
+  if (window.sparkleHeld) return; // the fish has the pointer; the trail follows him
   if (e) {
     y=e.pageY;
     x=e.pageX;

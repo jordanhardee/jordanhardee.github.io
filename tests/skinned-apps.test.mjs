@@ -38,7 +38,7 @@ test('the startup chime is unlocked on the first key or click during the boot', 
 test('fish turn round smoothly instead of flipping in one frame', () => {
   const tank = read('js/aquarium-background.js');
   assert.match(tank, /const step = dt \* Math\.PI \/ \.55;/);
-  assert.match(tank, /context\.scale\(\(side < 0 \? -1 : 1\) \* Math\.max\(\.07, Math\.abs\(side\)\)/);
+  assert.match(tank, /context\.scale\(\(side < 0 \? -1 : 1\) \* Math\.max\(\.07, Math\.abs\(side\), f\.frontal \?\? 0\)/);
   assert.doesNotMatch(tank, /else if \(f\.vx < 0\) context\.scale\(-1, 1\);/);
 });
 
@@ -64,7 +64,8 @@ test('tapping the glass annoys a fish, who dings, glares and eventually steals t
   assert.match(tank, /context\.fillStyle = '#ffd90f';\n\s+context\.fillText\('!', 0, 0\);/);
   assert.match(tank, /const ANNOYED_AT = 3;\n  const STEAL_AT = 6;/);
   assert.match(tank, /if \(grudge\.taps < ANNOYED_AT\) return;/); // the first taps only knock
-  assert.match(tank, /grudge\.taps >= STEAL_AT && event\.pointerType === 'mouse' && !reducedMotion/);
+  assert.match(tank, /grudge\.taps >= STEAL_AT && !reducedMotion/);
+  assert.match(tank, /front: event\.pointerType !== 'mouse'/); // touch: he bites the finger head-on
   assert.match(tank, /!press\.moved && performance\.now\(\) - press\.at < 500/); // drags don't count
   assert.match(tank, /':root\.fish-has-cursor, :root\.fish-has-cursor body, :root\.fish-has-cursor body \* \{ cursor: none !important; \}'/);
   assert.match(tank, /if \(now - \(heist\.at0 \?\? now\) > 14\) endHeist\(\);/); // never keeps the pointer for long
@@ -88,7 +89,10 @@ test('apps load their files the first time they open, not with the page', () => 
 
 test('the fish bites with big teeth, the title anchors are invisible, and AIM waits in To Do', () => {
   const tank = read('js/aquarium-background.js');
-  assert.match(tank, /function drawJaws\(x, y, dir, size, open\)/);
+  assert.match(tank, /function drawJaws\(x, y, dir, size, open, tone = \[196, 122, 110\]\)/);
+  assert.match(tank, /function drawFrontMouth\(x, y, r, open, tone\)/);
+  assert.match(tank, /heist\.chomped = true;\n\s+chomp\(\);/);
+  assert.match(read('js/sparklecursor.js'), /if \(window\.sparkleHeld\) return;/);
   assert.match(tank, /heist\.phase = 'bite';/);
   assert.match(tank, /heist\.phase = animatedCursor\(\) \? 'shake' : 'drag';/); // an animated cursor is shaken off first
   assert.match(tank, /if \(t >= 1 \|\| !cursor\) \{\n\s+if \(cursor\) popOff\(/);

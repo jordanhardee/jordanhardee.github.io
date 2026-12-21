@@ -19,7 +19,9 @@
   }
   const happyFallbackRatio = 512 / 910;
   let active = null;
-  let highestLayer = 30;
+  // Windows start at 60 (css .xp-app-window), above the site title (50) and
+  // its pins (51); bringing one forward only ever moves it higher.
+  let highestLayer = 60;
   let saved = {};
 
   try {

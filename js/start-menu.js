@@ -107,17 +107,25 @@
   });
   menuDismiss?.addEventListener('click', () => showMenu(false));
 
+  // The prank: after every boot the button says "start", like a normal XP
+  // taskbar. The first click lets one rip and only then does it say "fart".
+  let pranked = false;
   function updateStartLabel() {
     const enabled = fartToggle?.getAttribute('aria-checked') !== 'false';
     if (!enabled) fartAudio?.pause();
-    if (startLabel) startLabel.textContent = enabled ? 'fart' : 'start';
-    menu.setAttribute('aria-label', enabled ? 'Fart menu' : 'Start menu');
+    const farty = enabled && pranked;
+    if (startLabel) startLabel.textContent = farty ? 'fart' : 'start';
+    menu.setAttribute('aria-label', farty ? 'Fart menu' : 'Start menu');
     return enabled;
   }
   document.addEventListener('xp:fart-mode', updateStartLabel);
   start.addEventListener('click', () => {
     const opening = menu.hidden;
-    if (opening && updateStartLabel()) playFart();
+    if (opening && fartToggle?.getAttribute('aria-checked') !== 'false') {
+      playFart();
+      pranked = true;
+    }
+    updateStartLabel();
     showMenu(opening);
   });
   const folderButtons = Array.from(menu.querySelectorAll('[data-folder-toggle]'));

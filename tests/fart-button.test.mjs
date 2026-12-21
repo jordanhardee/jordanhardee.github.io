@@ -36,7 +36,7 @@ function makePage(withAudio, muted = false) {
   };
   const window = {};
   vm.runInNewContext(script, { document, window, URL, console, Math, ...(withAudio ? {Audio:AudioMock} : {}) });
-  return { open: () => clicks(), menu, attributes, startLabel, getSounds: () => sounds, getLabel: () => label, setMuted(value) { muted = value; update(); } };
+  return { boot: () => update(), open: () => clicks(), menu, attributes, startLabel, getSounds: () => sounds, getLabel: () => label, setMuted(value) { muted = value; update(); } };
 }
 
 test('fart plays on opening but not closing the XP menu', () => {
@@ -89,4 +89,16 @@ test('a new visitor gets the enabled menu and bundled sound', () => {
   assert.match(html, /id="cp-fart" checked/);
   assert.match(html, /id="xp-fart-toggle"[^>]*aria-checked="true"/);
   assert.match(script, /new Audio\('data:audio\/mpeg;base64,/);
+});
+
+test('after booting it says start, and only turns into fart once clicked', () => {
+  const page = makePage(true);
+  page.boot(); // the saved Fart Mode setting is applied as the page loads
+  assert.equal(page.startLabel.textContent, 'start');
+  assert.equal(page.getLabel(), 'Start menu');
+  assert.equal(page.getSounds(), 0);
+  page.open();
+  assert.equal(page.getSounds(), 1);
+  assert.equal(page.startLabel.textContent, 'fart');
+  assert.equal(page.getLabel(), 'Fart menu');
 });

@@ -375,8 +375,14 @@
     if (device.dataset.state !== 'home' && device.dataset.state !== 'app') setState('home');
     openApp('videos', null);
   });
-  // Desktop windows that come forward go in front of the iPod, like papers on a desk.
-  document.addEventListener('xp:bring-to-front', () => { floating.style.zIndex = '25'; });
+  // Desktop windows that come forward go in front of the iPod, like papers on a
+  // desk: the iPod steps back to just behind that window, never behind the
+  // desktop itself (the site title is on layer 50).
+  document.addEventListener('xp:bring-to-front', event => {
+    const win = document.querySelector(`[data-window="${event.detail?.window}"]`);
+    const layer = parseInt(win && getComputedStyle(win).zIndex, 10) || 61;
+    floating.style.zIndex = String(Math.max(52, layer - 1));
+  });
   floating.addEventListener('pointerdown', raise, true);
   // A swipe can end well outside the device. Suppress the browser's native
   // selection gesture from the first press, while keeping text fields usable.

@@ -190,6 +190,47 @@
     }
   }
 
+  // The bite itself: a wet thump of jaws meeting, a crunch of teeth, and a
+  // tiny click as they lock.
+  function chomp() {
+    const ac = sound();
+    if (!ac) return;
+    const now = ac.currentTime;
+    const thump = ac.createOscillator();
+    const thumpGain = ac.createGain();
+    thump.type = 'triangle';
+    thump.frequency.setValueAtTime(170, now);
+    thump.frequency.exponentialRampToValueAtTime(55, now + .1);
+    thumpGain.gain.setValueAtTime(.55, now);
+    thumpGain.gain.exponentialRampToValueAtTime(.001, now + .16);
+    thump.connect(thumpGain).connect(ac.destination);
+    thump.start(now); thump.stop(now + .17);
+    const length = Math.floor(ac.sampleRate * .11);
+    const buffer = ac.createBuffer(1, length, ac.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      // Crunch: noise in a few gritty bursts, fading fast.
+      const grit = Math.sin(i / length * Math.PI * 7) > -.2 ? 1 : .25;
+      data[i] = (Math.random() * 2 - 1) * grit * Math.pow(1 - i / length, 2.2);
+    }
+    const crunch = ac.createBufferSource();
+    const low = ac.createBiquadFilter();
+    const crunchGain = ac.createGain();
+    low.type = 'lowpass'; low.frequency.value = 2200; low.Q.value = 1.2;
+    crunchGain.gain.value = .7;
+    crunch.buffer = buffer;
+    crunch.connect(low).connect(crunchGain).connect(ac.destination);
+    crunch.start(now + .008);
+    const click = ac.createOscillator();
+    const clickGain = ac.createGain();
+    click.type = 'square';
+    click.frequency.value = 3400;
+    clickGain.gain.setValueAtTime(.06, now + .03);
+    clickGain.gain.exponentialRampToValueAtTime(.0005, now + .055);
+    click.connect(clickGain).connect(ac.destination);
+    click.start(now + .03); click.stop(now + .06);
+  }
+
   // The stand-in pointer he carries off, made the first time a fish bites.
   let fakeCursor = null;
   function cursorArt() {
@@ -258,10 +299,51 @@
     requestAnimationFrame(step);
   }
 
-  // Big cartoon jaws drawn over the fish's mouth: open = 0 shut .. 1 wide.
-  function drawJaws(x, y, dir, size, open) {
+  // Lip color for each fish, sampled once from the front of its own picture
+  // and pushed a little toward flesh, so the lips belong to that fish.
+  const lipTones = [];
+  function lipTone(f) {
+    const i = f.sprite;
+    if (lipTones[i]) return lipTones[i];
+    let rgb = [190, 120, 105];
+    try {
+      const [cx, cy, cw, ch] = regions[i];
+      const sx = sprites.naturalWidth / 1536, sy = sprites.naturalHeight / 1024;
+      const probe = document.createElement('canvas');
+      probe.width = probe.height = 24;
+      const g = probe.getContext('2d', { willReadFrequently: true });
+      g.drawImage(sprites, (cx + cw * .8) * sx, (cy + ch * .35) * sy, cw * .18 * sx, ch * .3 * sy, 0, 0, 24, 24);
+      const d = g.getImageData(0, 0, 24, 24).data;
+      let r = 0, gg = 0, b = 0, n = 0;
+      for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 200) { r += d[k]; gg += d[k + 1]; b += d[k + 2]; n++; }
+      if (n > 20) rgb = [r / n, gg / n, b / n];
+    } catch { /* no canvas here: keep the default */ }
+    const mix = (a, t, w) => Math.round(a * (1 - w) + t * w);
+    return (lipTones[i] = [mix(rgb[0], 214, .4), mix(rgb[1], 128, .35), mix(rgb[2], 122, .35)]);
+  }
+  const shade = ([r, g, b], k, a = 1) => `rgba(${Math.min(255, Math.round(r * k))},${Math.min(255, Math.round(g * k))},${Math.min(255, Math.round(b * k))},${a})`;
+  function tooth(x0, base, length, pointing, L) {
+    // A conical, slightly curved ivory tooth.
+    const tip = pointing * length;
+    const g = context.createLinearGradient(x0, 0, x0 + base, 0);
+    g.addColorStop(0, '#d9cfae'); g.addColorStop(.45, '#fffbea'); g.addColorStop(1, '#cbbf98');
+    context.fillStyle = g;
+    context.beginPath();
+    context.moveTo(x0, 0);
+    context.quadraticCurveTo(x0 + base * .15, tip * .6, x0 + base * .58, tip);
+    context.quadraticCurveTo(x0 + base * .85, tip * .5, x0 + base, 0);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = 'rgba(90,70,40,.45)';
+    context.lineWidth = Math.max(.6, L * .012);
+    context.stroke();
+  }
+
+  // The fish's jaws, side on, over his mouth: open = 0 shut .. 1 wide.
+  // Fleshy lips in his own color, shaded and wet, with teeth set behind them.
+  function drawJaws(x, y, dir, size, open, tone = [196, 122, 110]) {
     const L = size;
-    const angle = open * .62;
+    const angle = open * .58;
     context.save();
     context.translate(x, y);
     context.scale(dir, 1);
@@ -269,40 +351,104 @@
     const tip = sgn => [Math.cos(sgn * angle) * L, Math.sin(sgn * angle) * L];
     if (open > .04) {
       const [ux, uy] = tip(-1), [lx, ly] = tip(1);
-      context.fillStyle = '#3d0410';
-      context.beginPath(); context.moveTo(0, 0); context.lineTo(ux, uy); context.quadraticCurveTo(L * 1.05, 0, lx, ly); context.closePath(); context.fill();
-      context.fillStyle = '#b3213f'; // tongue
-      context.beginPath(); context.ellipse(L * .45, Math.sin(angle) * L * .45, L * .3, L * .1 * open, 0, 0, Math.PI * 2); context.fill();
+      const throat = context.createRadialGradient(L * .3, 0, 0, L * .3, 0, L * .8);
+      throat.addColorStop(0, '#120203'); throat.addColorStop(.6, '#3b0910'); throat.addColorStop(1, '#6e1a22');
+      context.fillStyle = throat;
+      context.beginPath(); context.moveTo(0, 0); context.lineTo(ux, uy); context.quadraticCurveTo(L * 1.02, 0, lx, ly); context.closePath(); context.fill();
+      const tongue = context.createLinearGradient(0, Math.sin(angle) * L * .3, 0, Math.sin(angle) * L * .6);
+      tongue.addColorStop(0, '#c4566a'); tongue.addColorStop(1, '#7d2335');
+      context.fillStyle = tongue;
+      context.beginPath(); context.ellipse(L * .42, Math.sin(angle) * L * .42, L * .3, L * .09 * open, 0, 0, Math.PI * 2); context.fill();
     }
     for (const sgn of [-1, 1]) { // upper jaw, then lower
       context.save();
       context.rotate(sgn * angle);
-      context.fillStyle = '#d65a6f';
-      context.strokeStyle = '#4a0d18';
-      context.lineWidth = Math.max(1.5, L * .04);
+      // The jaw's flesh, fading into the body toward the hinge.
+      const flesh = context.createLinearGradient(0, 0, L * .4, 0);
+      flesh.addColorStop(0, shade(tone, .8, 0)); flesh.addColorStop(1, shade(tone, .8, 1));
+      context.fillStyle = flesh;
       context.beginPath();
-      context.moveTo(0, 0);
-      context.lineTo(L, 0);
-      context.quadraticCurveTo(L * 1.02, sgn * L * .2, L * .8, sgn * L * .24);
-      context.lineTo(0, sgn * L * .14);
-      context.closePath();
-      context.fill(); context.stroke();
-      // Teeth: big white triangles along the jaw, pointing into the mouth.
-      context.fillStyle = '#fffdf2';
-      context.strokeStyle = '#6b6b6b';
-      context.lineWidth = Math.max(1, L * .02);
-      const count = 5, base = L * .15, height = L * (.2 + .06 * (sgn < 0));
+      context.moveTo(0, 0); context.lineTo(L * .3, sgn * L * .02); context.lineTo(L * .3, sgn * L * .2); context.lineTo(0, sgn * L * .12);
+      context.closePath(); context.fill();
+      // Teeth, rooted just inside the lip, pointing into the mouth.
+      const count = 6;
       for (let i = 0; i < count; i++) {
-        const x0 = L * .22 + i * (L * .72 / count) + (sgn > 0 ? base * .5 : 0);
-        context.beginPath();
-        context.moveTo(x0, 0);
-        context.lineTo(x0 + base, 0);
-        context.lineTo(x0 + base / 2, -sgn * height);
-        context.closePath();
-        context.fill(); context.stroke();
+        const k = i / (count - 1);
+        const base = L * (.09 + .04 * k);
+        const length = L * (.1 + .09 * k) * (sgn < 0 ? 1.1 : 1);
+        context.save();
+        context.translate(0, sgn * L * .045);
+        tooth(L * .32 + k * L * .5 + (sgn > 0 ? base * .45 : 0), base, length, -sgn, L);
+        context.restore();
       }
+      // The lip: a thick, rounded roll of flesh along the jaw's edge.
+      const lip = context.createLinearGradient(0, sgn * L * .22, 0, -sgn * L * .02);
+      lip.addColorStop(0, shade(tone, .62)); lip.addColorStop(.55, shade(tone, 1.02)); lip.addColorStop(1, shade(tone, 1.18));
+      context.fillStyle = lip;
+      context.beginPath();
+      context.moveTo(L * .22, sgn * L * .12);
+      context.quadraticCurveTo(L * .62, sgn * L * .23, L * .93, sgn * L * .19);
+      context.bezierCurveTo(L * 1.1, sgn * L * .16, L * 1.11, -sgn * L * .035, L * .96, -sgn * L * .03);
+      context.quadraticCurveTo(L * .6, sgn * L * .035, L * .22, sgn * L * .07);
+      context.closePath();
+      context.fill();
+      context.strokeStyle = shade(tone, .45, .7);
+      context.lineWidth = Math.max(1, L * .018);
+      context.stroke();
+      // Wet shine along the lip's crest.
+      context.strokeStyle = 'rgba(255,255,255,.38)';
+      context.lineWidth = Math.max(1, L * .025);
+      context.lineCap = 'round';
+      context.beginPath();
+      context.moveTo(L * .42, sgn * L * (sgn < 0 ? .14 : .07));
+      context.quadraticCurveTo(L * .75, sgn * L * (sgn < 0 ? .17 : .085), L * .95, sgn * L * (sgn < 0 ? .1 : .02));
+      context.stroke();
       context.restore();
     }
+    context.restore();
+  }
+
+  // Head-on mouth, for biting a finger through the glass (touch screens).
+  function drawFrontMouth(x, y, r, open, tone) {
+    context.save();
+    context.translate(x, y);
+    const gape = r * .5 * open;
+    if (open > .03) {
+      const throat = context.createRadialGradient(0, 0, 0, 0, 0, r * .7);
+      throat.addColorStop(0, '#0d0102'); throat.addColorStop(.7, '#3a0910'); throat.addColorStop(1, '#6b1a22');
+      context.fillStyle = throat;
+      context.beginPath(); context.ellipse(0, 0, r * .62, gape + r * .02, 0, 0, Math.PI * 2); context.fill();
+      const tongue = context.createLinearGradient(0, gape * .3, 0, gape);
+      tongue.addColorStop(0, '#c4566a'); tongue.addColorStop(1, '#7d2335');
+      context.fillStyle = tongue;
+      context.beginPath(); context.ellipse(0, gape * .62, r * .34, gape * .3, 0, 0, Math.PI * 2); context.fill();
+      for (const sgn of [-1, 1]) { // upper teeth point down, lower point up
+        for (let i = 0; i < 7; i++) {
+          const k = i / 6 - .5;
+          const along = Math.sqrt(Math.max(0, 1 - (k * 1.7) ** 2));
+          const big = 1 - Math.abs(k) * .7;
+          context.save();
+          context.translate(k * r * 1.05, sgn * gape * along * .95);
+          tooth(-r * .06 * big, r * .12 * big, r * .2 * big * Math.min(1, open * 1.6), -sgn, r);
+          context.restore();
+        }
+      }
+    }
+    // Lips: a thick fleshy ring, lit from above, that purses shut.
+    const ring = context.createLinearGradient(0, -gape - r * .25, 0, gape + r * .25);
+    ring.addColorStop(0, shade(tone, 1.18)); ring.addColorStop(.45, shade(tone, .95)); ring.addColorStop(1, shade(tone, .6));
+    context.strokeStyle = ring;
+    context.lineWidth = r * .26;
+    context.beginPath(); context.ellipse(0, 0, r * .66, gape + r * .1, 0, 0, Math.PI * 2); context.stroke();
+    if (open < .15) { // shut: the seam between the lips
+      context.strokeStyle = shade(tone, .35, .9);
+      context.lineWidth = Math.max(1.5, r * .035);
+      context.beginPath(); context.moveTo(-r * .6, 0); context.quadraticCurveTo(0, r * .05, r * .6, 0); context.stroke();
+    }
+    context.strokeStyle = 'rgba(255,255,255,.4)';
+    context.lineWidth = Math.max(1, r * .045);
+    context.lineCap = 'round';
+    context.beginPath(); context.ellipse(0, -r * .03, r * .58, gape + r * .1, 0, Math.PI * 1.18, Math.PI * 1.82); context.stroke();
     context.restore();
   }
 
@@ -341,8 +487,10 @@
     grudge.bangAt = now;
     grudge.target = { x: px, y: py, until: now + 2.4 };
     ding();
-    if (grudge.taps >= STEAL_AT && event.pointerType === 'mouse' && !reducedMotion) {
-      grudge.heist = { phase: 'charge', started: now, pull: 0, tug: 0, lastX: event.clientX, lastY: event.clientY };
+    if (grudge.taps >= STEAL_AT && !reducedMotion) {
+      // With a mouse he steals the pointer; on a touch screen there's no
+      // pointer, so he comes at the glass head-on and bites the finger.
+      grudge.heist = { phase: 'charge', started: now, pull: 0, tug: 0, lastX: event.clientX, lastY: event.clientY, front: event.pointerType !== 'mouse' };
       grudge.taps = 0;
     }
     startLoop();
@@ -370,6 +518,9 @@
   function endHeist() {
     const heist = grudge.heist;
     grudge.heist = null;
+    window.sparkleHeld = false;
+    if (heist?.fish) { heist.fish.zoom = 1; heist.fish.frontal = 0; }
+    if (heist?.front) return; // the finger biter just swims on
     if (fakeCursor) fakeCursor.style.display = 'none';
     if (flung && !fall) flung.style.display = 'none'; // still in his mouth: gone with him
     document.documentElement.classList.remove('fish-has-cursor');
@@ -392,9 +543,58 @@
   // Returns true when this fish's movement was handled here.
   function updateGrudge(f, dt) {
     if (f !== grudge.fish) return false;
-    if (grudge.heist || grudge.target) turn(f, dt);
+    if ((grudge.heist && !grudge.heist.front) || (!grudge.heist && grudge.target)) turn(f, dt);
     const now = elapsed;
     const heist = grudge.heist;
+    if (heist?.front) {
+      heist.fish = f;
+      heist.at0 ??= now;
+      const ease = (a, b, k) => a + (b - a) * Math.min(1, k);
+      if (heist.phase === 'charge') {
+        // Swim to the finger, side on.
+        turn(f, dt);
+        const tx = mouse.x / width, ty = mouse.y / height;
+        const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx * width, dy * height);
+        const step = Math.min(1, (700 * dt) / Math.max(1, d));
+        f.x += dx * step; f.y += dy * step;
+        f.vx = (dx < 0 ? -1 : 1) * .03;
+        if (d < 40 || now - heist.at0 > 2.5) { heist.phase = 'face'; heist.faceAt = now; heist.yaw0 = f.yaw ?? 0; }
+      } else if (heist.phase === 'face') {
+        // Turn to face you, come right up to the glass and open wide...
+        const t = now - heist.faceAt;
+        f.yaw = ease(heist.yaw0, Math.PI / 2, t / .35);
+        f.frontal = ease(0, .34, t / .35);
+        f.zoom = ease(1, 1.55, t / .5);
+        f.x += (mouse.x / width - f.x) * Math.min(1, dt * 8);
+        f.y += (mouse.y / height - f.y) * Math.min(1, dt * 8);
+        heist.open = Math.min(1, Math.max(0, (t - .15) / .4));
+        if (t >= .62) { heist.phase = 'snap'; heist.snapAt = now; }
+      } else if (heist.phase === 'snap') {
+        // ...lunge at the finger and CHOMP.
+        const t = now - heist.snapAt;
+        f.zoom = ease(1.55, 1.95, t / .08);
+        heist.open = Math.max(0, 1 - t / .06);
+        if (!heist.chomped && t >= .05) {
+          heist.chomped = true;
+          chomp();
+          try { navigator.vibrate?.([40, 30, 70]); } catch { /* not supported */ }
+        }
+        // Shake his head with it clamped, like he's got hold of something.
+        f.x += (Math.sin(t * 46) * 4 * Math.min(1, t * 4)) / width;
+        if (t >= .7) { heist.phase = 'retreat'; heist.backAt = now; }
+      } else if (heist.phase === 'retreat') {
+        const t = now - heist.backAt;
+        f.zoom = ease(1.95, 1, t / .7);
+        f.frontal = ease(.34, 0, t / .7);
+        heist.open = 0;
+        const side = f.x < .5 ? 1 : -1;
+        f.yaw = ease(Math.PI / 2, side > 0 ? 0 : Math.PI, t / .7);
+        f.vx = side * .03;
+        if (t >= .7) { grudge.target = null; endHeist(); }
+      }
+      if (now - heist.at0 > 8) endHeist();
+      return true;
+    }
     if (heist) {
       heist.fish = f;
       const mouth = mouthOf(f);
@@ -421,6 +621,11 @@
         const tx = (mouse.x - facing * reach) / width, ty = mouse.y / height;
         f.x += (tx - f.x) * Math.min(1, dt * 10);
         f.y += (ty - f.y) * Math.min(1, dt * 10);
+        if (t >= .42 && !heist.chomped) {
+          heist.chomped = true;
+          chomp();
+          window.sparkleHeld = true; // the sparkle trail goes down his throat
+        }
         if (t >= .5) {
           heist.side = f.vx < 0 ? -1 : 1; // straight on, the way he's facing, without letting go
           heist.lastX = mouse.x; heist.lastY = mouse.y;
@@ -430,7 +635,6 @@
           heist.homeY = f.y;
           document.documentElement.classList.add('fish-has-cursor');
           cursorArt().style.display = '';
-          ding();
         }
       } else if (heist.phase === 'shake') {
         // Thrash his head side to side for a second, then the animated cursor flies off.
@@ -467,6 +671,11 @@
         if ((heist.side > 0 && f.x > 1.15) || (heist.side < 0 && f.x < -.15)) { heist.phase = 'gone'; heist.goneAt = now; cursorArt().style.display = 'none'; }
       } else if (heist.phase === 'gone') {
         if (now - heist.goneAt > 1.3) endHeist();
+      }
+      if (window.sparkleHeld && heist.phase !== 'gone') {
+        const m = mouthOf(f);
+        window.x = m.x + (window.scrollX || 0); // js/sparklecursor.js reads these
+        window.y = m.y + (window.scrollY || 0);
       }
       if (now - (heist.at0 ?? now) > 14) endHeist(); // never keep the pointer for long
       return true;
@@ -656,7 +865,10 @@
           const yaw = f.yaw ?? (f.vx < 0 ? Math.PI : 0);
           const side = Math.cos(yaw);
           // Never quite a zero-width line: edge-on, a fish is a thin sliver.
-          context.scale((side < 0 ? -1 : 1) * Math.max(.07, Math.abs(side)), 1 + Math.abs(Math.sin(yaw)) * .05);
+          // Head-on (biting a finger) he's narrow but not a sliver, and nearer the glass.
+          const zoom = f.zoom ?? 1;
+          context.scale(zoom, zoom);
+          context.scale((side < 0 ? -1 : 1) * Math.max(.07, Math.abs(side), f.frontal ?? 0), 1 + Math.abs(Math.sin(yaw)) * .05);
         }
         context.scale(1 + Math.sin(elapsed * 6.5 + f.phase) * .016, 1);
         if (showCatfish < 1) {
@@ -696,14 +908,23 @@
         context.restore();
       }
       const heist = grudge.heist;
-      if (angry && heist && (heist.phase === 'bite' || heist.phase === 'shake' || heist.phase === 'drag')) {
+      if (angry && heist?.front && ['face', 'snap', 'retreat'].includes(heist.phase) && (angry.frontal ?? 0) > .15) {
+        const { h } = fishGeometry(angry);
+        const zoom = angry.zoom ?? 1;
+        const y = angry.y * height + Math.sin(elapsed * 1.4 + angry.phase) * 7 + h * .08 * zoom;
+        context.save();
+        context.globalAlpha = Math.min(1, ((angry.frontal ?? 0) - .15) / .2);
+        drawFrontMouth(angry.x * width, y, h * .34 * zoom, heist.open ?? 0, lipTone(angry));
+        context.restore();
+      }
+      if (angry && heist && !heist.front && (heist.phase === 'bite' || heist.phase === 'shake' || heist.phase === 'drag')) {
         const t = heist.phase === 'bite' ? elapsed - heist.biteAt : 1;
         // Opens over 0.3 s, holds, then snaps shut at 0.42 s and stays clamped.
         const open = heist.phase === 'drag' ? 0 : t < .3 ? t / .3 : t < .42 ? 1 : Math.max(0, 1 - (t - .42) / .06);
         const m = mouthOf(angry);
         const side = Math.cos(angry.yaw ?? (angry.vx < 0 ? Math.PI : 0));
         // The jaws turn with the body (narrow when he's edge-on).
-        drawJaws(m.x, m.y, (side < 0 ? -1 : 1) * Math.max(.07, Math.abs(side)), fishGeometry(angry).h * .5, open);
+        drawJaws(m.x, m.y, (side < 0 ? -1 : 1) * Math.max(.07, Math.abs(side)), fishGeometry(angry).h * .5, open, lipTone(angry));
       }
     }
 

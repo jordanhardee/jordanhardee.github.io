@@ -270,3 +270,9 @@ test('the iPod App Store has the iOS 4 iPhone/iPod tab bar: no Genius tab', () =
   assert.doesNotMatch(jpod, /Genius/);
   assert.ok(existsSync(new URL('assets/jpod/appstore/README.md', root)));
 });
+
+test('windows opened from the iPod never push it behind the site title', () => {
+  assert.doesNotMatch(jpod, /floating\.style\.zIndex = '25'/);
+  assert.match(jpod, /floating\.style\.zIndex = String\(Math\.max\(52, layer - 1\)\);/);
+  assert.match(read('js/window-manager.js'), /let highestLayer = 60;/);
+});
