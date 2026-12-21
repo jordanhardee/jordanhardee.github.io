@@ -226,8 +226,8 @@
         </section>
       </aside>
     </div><!-- /.page-wrapper -->
-    <!-- Count-only visitor counter, self-hosted on the VPS (infrastructure/visitor-counter/server.py). Stays hidden if it can't be reached. -->
-    <button class="site-visit-counter" id="site-visit-counter" type="button" data-api-endpoint="https://biblio.jordanhardee.com/api/visits" aria-label="Open visitor statistics" title="Open visitor statistics" hidden>
+    <!-- Visitor counter: GoatCounter on the VPS (infrastructure/goatcounter). Stays hidden if it can't be reached. -->
+    <button class="site-visit-counter" id="site-visit-counter" type="button" data-stats-endpoint="https://stats.jordanhardee.com/visitors.json" aria-label="Open visitor statistics" title="Open visitor statistics" hidden>
       <span class="site-visit-caption">YOU ARE VISITOR NUMBER</span>
       <span class="site-visit-digits" id="site-visit-digits" aria-hidden="true">00000000</span>
     </button>
@@ -256,15 +256,17 @@
           <div class="visitor-stats-screen">
             <p class="visitor-stats-heading">JORDANHARDEE.COM VISITOR LOG</p>
             <dl>
-              <div><dt>All-time visits</dt><dd id="visitor-stats-total">—</dd></div>
+              <div><dt>All-time visitors</dt><dd id="visitor-stats-total">—</dd></div>
               <div><dt>Today (UTC)</dt><dd id="visitor-stats-today">—</dd></div>
               <div><dt>Counting since</dt><dd id="visitor-stats-since">—</dd></div>
             </dl>
-            <p class="visitor-stats-note">One visit per tab session. No cookies, IP addresses, or browsing history are stored.</p>
+            <div class="visitor-stats-map" id="visitor-stats-map" data-map="assets/world-map.svg"></div>
+            <p class="visitor-stats-countries" id="visitor-stats-countries"></p>
+            <p class="visitor-stats-note">Each visitor counts once a day. Counted with GoatCounter: no cookies, and no IP addresses are stored. Countries come from a lookup of the address, which is then discarded.</p>
             <p id="visitor-stats-status" class="visitor-stats-status" role="status"></p>
           </div>
         </div>
-        <div class="xp-app-footer"><span>ANONYMOUS SESSION COUNTER · UTC</span></div>
+        <div class="xp-app-footer"><span>GOATCOUNTER · NO COOKIES · UTC</span></div>
       </section>
       <section class="xp-app-window cyberchef-panel module-closed" data-window="cyberchef" aria-labelledby="cyberchef-heading">
         <div class="xp-app-header">
@@ -1316,10 +1318,11 @@
     <script src="js/daily-office.js?v=20261029-xp-lazy-offices"></script>
     <script src="js/module-fullscreen.js?v=biblio-1"></script>
     <script src="js/window-text-size.js?v=20261029-first-launch"></script>
-    <script src="js/window-manager.js?v=biblio-1"></script>
+    <script src="js/window-manager.js?v=goatcounter-1"></script>
     <script src="js/internet-explorer.js?v=20261221-biblio"></script>
     <script src="js/cursor-phreak.js?v=biblio-1"></script>
-    <script src="js/visitor-counter.js?v=20261104-visitor-counter"></script>
+    <script src="js/visitor-counter.js?v=20261221-goatcounter"></script>
+    <script data-goatcounter="https://stats.jordanhardee.com/count" async src="https://stats.jordanhardee.com/count.js"></script>
     <script src="js/nostalgia-apps.js?v=20261103-kali-sana"></script>
     <script src="js/space-cadet-pinball.js?v=20261220-self-hosted-pinball"></script>
     <script>
