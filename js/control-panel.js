@@ -67,7 +67,9 @@
   const tank = $('cp-aquarium');
   function scene() {
     if (tank.value !== 'auto') return tank.value;
-    return { mate:'temple', qubes:'crystals' }[style.value] || 'classic';
+    // Every desktop's own default wallpaper shows behind the classic tank;
+    // the temple and crystal reef stay as choices.
+    return 'classic';
   }
   const delay = $('cp-delay');
   const fonts = $('cp-font');

@@ -1,7 +1,7 @@
 /* Desktop-specific panel geometry and GTK palettes. The preview inherits
    these tokens independently of the current desktop. */
 [data-luna=mate] {
-  --wall:url('../assets/linux/mate.png'); --edge:#898989; --face:#f5f5f5; --link:#426221; --active:#799e4b;
+  --wall:url('../assets/linux/ubuntu-mate-green-wall.jpg'); --edge:#898989; --face:#f5f5f5; --link:#426221; --active:#799e4b;
   --bar:linear-gradient(#ececec,#dcdcdc); --panel:#f7f7f7; --title:#373737; --ink:#242424; --radius:5px;
   --top:30px; --bottom:28px;
 }
@@ -11,9 +11,9 @@
   --top:0px; --bottom:40px;
 }
 [data-luna=qubes] {
-  --wall:linear-gradient(#424950,#424950); --edge:#646464; --face:#efefef; --link:#28527d; --active:#3d79b2;
+  --wall:url('../assets/linux/qubes-steel.jpg'); --edge:#646464; --face:#efefef; --link:#28527d; --active:#3d79b2;
   --bar:linear-gradient(#f6f6f6,#cecece); --panel:linear-gradient(#fafafa,#ddd); --title:#141414; --ink:#202020; --radius:1px;
-  --top:30px; --bottom:0px;
+  --top:30px; --bottom:28px;
 }
 :is([data-luna=mate],[data-luna=trisquel],[data-luna=qubes]) {
   --shadow:transparent; --FrameCaption-1:var(--bar); --FrameCaption-2:linear-gradient(#eee,#ccc);
@@ -38,9 +38,9 @@ html[data-desktop]:not([data-desktop=xp]) {
   --gtk: "Ubuntu", "DejaVu Sans", Arial, sans-serif;
   cursor:default;
   & body {background:#424950 var(--wall) center/cover fixed no-repeat}
-  & :is(.aquarium-construction,.site-matrix-background,.aquarium-construction-controls,.site-visit-counter,
+  & :is(.aquarium-construction,.site-matrix-background,.aquarium-construction-controls,
     .desktop-site-title,.xp-start,.xp-tray,.xp-start-menu,.other-workspace,.cursor-sparkle,div[id^="dots"]) {display:none!important}
-  & .xp-taskbar,#linux-panel,#linux-indicators {
+  & .xp-taskbar,#linux-panel,#linux-indicators,#linux-bottom {
     background:var(--panel); border:0; box-shadow:0 0 3px #0005; color:var(--ink);
     font:13px var(--gtk); gap:0;
   }
@@ -89,7 +89,15 @@ html[data-desktop]:not([data-desktop=xp]) {
   & .xp-app-footer {background:var(--face);color:#303030;border-top:1px solid #ccc}
 }
 #linux-panel,#linux-indicators {display:flex;align-items:stretch;flex:none;user-select:none}
-#linux-panel[hidden],#linux-indicators[hidden],#linux-menu[hidden],#linux-desktop[hidden] {display:none}
+#linux-bottom {
+  position:fixed;left:0;right:0;bottom:0;z-index:10000;height:var(--bottom);box-sizing:border-box;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;user-select:none;
+}
+#linux-bottom time {grid-column:2;font:bold 14px var(--gtk);font-variant-numeric:tabular-nums}
+#linux-bottom .lx-pager {justify-self:start;height:100%;box-sizing:border-box}
+#linux-bottom .lx-pager button {width:34px;background:#c4c4c4;border:1px solid #999;padding:0;cursor:default}
+#linux-bottom .lx-pager button[aria-pressed=true] {background:var(--active);box-shadow:inset 0 0 0 2px #fff6}
+#linux-bottom[hidden],#linux-panel[hidden],#linux-indicators[hidden],#linux-menu[hidden],#linux-desktop[hidden] {display:none}
 :is(#linux-panel,#linux-indicators,#linux-menu,#linux-desktop,.linux-body) button {
   display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;white-space:nowrap;cursor:default;
   font:inherit;color:inherit;background:transparent;border:0;border-radius:0;text-shadow:inherit;box-shadow:none;
@@ -141,6 +149,8 @@ html[data-desktop]:not([data-desktop=xp]) .desktop-icon-museum .desktop-app-icon
 html[data-desktop=trisquel] {
   & #linux-desktop img[src$="user-home.png"],& #linux-panel img[src$="system-file-manager.png"] {filter:sepia(.75) hue-rotate(173deg) saturate(2)}
   & #linux-panel img,& #linux-indicators img {width:28px;height:28px}
+  & #linux-panel .lx-start {padding:0 8px}
+  & #linux-panel .lx-start img {width:32px;height:32px}
   & #linux-menu {top:auto;bottom:var(--bottom);align-items:flex-end}
   & #linux-menu>div {background:#ededed}
   & #linux-menu button {min-height:32px}
@@ -148,6 +158,8 @@ html[data-desktop=trisquel] {
 }
 html[data-desktop=mate] {
   & #linux-panel {position:fixed;top:0;left:0;right:0;height:var(--top);font-size:14px}
+  & #linux-panel .lx-start {gap:6px;padding:0 9px 0 6px}
+  & #linux-panel .lx-start img {width:22px;height:22px}
   & #linux-indicators button[title="Show Desktop"] {position:fixed;left:0;bottom:0;height:var(--bottom)}
   & .xp-task-list {margin-left:32px}
   & #linux-panel button[title=Themes] {margin-left:auto}
@@ -157,6 +169,8 @@ html[data-desktop=mate] {
 }
 html[data-desktop=qubes][data-luna] {
   & .xp-taskbar {top:0;bottom:auto;height:var(--top)}
+  & #linux-panel .lx-start {padding:0 7px}
+  & #linux-panel .lx-start img {width:24px;height:24px}
   & .xp-task-button {border-radius:0;box-shadow:inset 4px 0 var(--domain)}
   & .xp-task-button.is-open {box-shadow:inset 4px 0 var(--domain),inset 0 1px 2px #0002}
   & #linux-indicators button[title="Qube Manager"] {font-size:0;gap:0}

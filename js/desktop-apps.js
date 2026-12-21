@@ -115,14 +115,31 @@
   // too little horizontal space, scroll the left grid vertically and leave
   // the glass accessible.
   function arrange() {
+    desk.style.removeProperty('--row');
+    desk.style.removeProperty('--art');
+    desk.style.removeProperty('max-height');
     const style = getComputedStyle(desk);
     const cell = parseFloat(style.getPropertyValue('--cell'));
-    const row = parseFloat(style.getPropertyValue('--row'));
+    let row = parseFloat(style.getPropertyValue('--row'));
     const count = [...desk.querySelectorAll(':scope > :not(#linux-desktop), #linux-desktop > button')]
       .filter(el => { const st = getComputedStyle(el); return st.display !== 'none' && st.position !== 'fixed'; }).length;
-    const rows = Math.max(1, Math.floor(desk.clientHeight / row));
+    let rows = Math.max(1, Math.floor(desk.clientHeight / row));
     const limit = Math.max(1, Math.floor(innerWidth * .57 / cell));
     const columns = Math.min(limit, Math.ceil(count / rows));
+    // Phones: if squeezing the rows a little fits every icon, do that. If
+    // not, end the grid on a whole row so no icon is half cut off at the
+    // bottom; the rest scroll into view.
+    const needed = Math.ceil(count / columns);
+    if (needed > rows) {
+      const squeezed = Math.floor(desk.clientHeight / needed);
+      if (squeezed >= row * .86) {
+        // Take the room out of the pictures, not the two-line captions.
+        const art = parseFloat(style.getPropertyValue('--art'));
+        desk.style.setProperty('--art', Math.max(24, art - (row - squeezed)) + 'px');
+        row = squeezed; rows = needed; desk.style.setProperty('--row', row + 'px');
+      }
+      else desk.style.maxHeight = rows * row + 'px';
+    }
     // When the icons don't all fit (phones), the To Do folder takes the last
     // spot you can see without scrolling instead of hiding under the taskbar.
     const folder = document.getElementById('todo-folder-shortcut');

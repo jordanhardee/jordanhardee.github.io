@@ -56,7 +56,7 @@ test('Themes and Aquarium share a modeless window with its own taskbar entry', (
 test('automatic aquarium scenes follow the desktop and explicit choices override them', () => {
   const scene = settings.slice(settings.indexOf('  function scene()'),settings.indexOf('  const delay ='));
   const pick = (desktop, value) => runInNewContext(scene+'scene()', {style:{value:desktop},tank:{value}});
-  for (const [key, automatic] of Object.entries({xp:'classic',trisquel:'classic',mate:'temple',qubes:'crystals'})) {
+  for (const [key, automatic] of Object.entries({xp:'classic',trisquel:'classic',mate:'classic',qubes:'classic'})) {
     assert.equal(pick(key,'auto'),automatic);
     for (const option of ['off','classic','temple','crystals']) assert.equal(pick(key,option),option);
   }
@@ -64,4 +64,21 @@ test('automatic aquarium scenes follow the desktop and explicit choices override
     const image = readFileSync(new URL('../assets/aquarium/'+name+'.png',import.meta.url));
     assert.ok(image.readUInt32BE(16) >= 1280 && image.readUInt32BE(20) >= 720);
   }
+});
+
+test('panel menu buttons close their menu on a second click', () => {
+  assert.match(shell, /button\(label,icon,\(\)=>anchor === b \? dismiss\(\) : popup\(b,label\),compact\)/);
+  assert.match(shell, /anchor === domains \? dismiss\(\) : popup\(domains,'Domains'\)/);
+});
+
+test('each distribution looks like its default desktop', () => {
+  const css = read('css/linux-themes.css');
+  assert.match(css, /\[data-luna=mate\] \{\s*--wall:url\('\.\.\/assets\/linux\/ubuntu-mate-green-wall\.jpg'\)/);
+  assert.match(css, /--wall:url\('\.\.\/assets\/linux\/qubes-steel\.jpg'\)/);
+  assert.match(css, /--wall:url\('\.\.\/assets\/linux\/aramo\.jpg'\)/);
+  assert.match(shell, /launcher\(mate \? 'Menu' : 'Applications'/);
+  assert.match(shell, /toLocaleTimeString\('en-US',\{hour:'numeric',minute:'2-digit'\}\)/);
+  assert.match(shell, /bottom\.append\(pager\(\),clock\)/);
+  assert.doesNotMatch(css.slice(0, css.indexOf('.cursor-sparkle')), /\.site-visit-counter/);
+  assert.match(read('assets/linux/README.md'), /Roberto Perico[\s\S]*Invisible Things Lab/);
 });

@@ -6,6 +6,11 @@
   const $ = id => document.getElementById(id);
   const panel = $('linux-panel'), tray = $('linux-indicators'), menu = $('linux-menu');
   const desktop = $('linux-desktop'), files = $('linux-files'), manager = $('qube-manager');
+  // Qubes' Xfce layout has a second, bottom panel: workspaces and the clock.
+  const bottom = document.createElement('div');
+  bottom.id = 'linux-bottom';
+  bottom.hidden = true;
+  panel.closest('.xp-taskbar').after(bottom);
   const tasks = [...document.querySelectorAll('.xp-task-button[data-window]')];
   const windows = [...document.querySelectorAll('section[data-window]')];
   const app = id => windows.find(w => w.dataset.window === id);
@@ -273,16 +278,21 @@
       }
       section('Other',asset('applications-office'),()=>entries.filter(item=>!Object.keys(groups).some(g=>inGroup(item,g))).map(shortcut));
       if (style === 'trisquel') left.append(node('hr'),button('Home Folder',asset('user-home'),()=>folder()),...system());
+      if (style === 'mate') left.append(node('hr'),button('Home Folder',asset('user-home'),()=>folder()),
+        button('Network Servers',asset('network-workgroup'),()=>folder('Network Servers')),
+        button('Trash',asset('user-trash'),()=>folder('Trash')),node('hr'),...system());
     }
     initialSelection?.();
   }
   document.addEventListener('pointerdown',event=>{
-    if (!menu.hidden && !menu.contains(event.target) && !panel.contains(event.target) && !anchor?.contains(event.target)) dismiss();
+    if (!menu.hidden && !menu.contains(event.target) && !panel.contains(event.target) && !tray.contains(event.target) && !anchor?.contains(event.target)) dismiss();
   });
   document.addEventListener('keydown',event=>{if (event.key === 'Escape') dismiss();});
   const clock = node('time');
   function tick() {
-    clock.textContent = new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    clock.textContent = style === 'trisquel'
+      ? new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
+      : new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
   }
   tick();
   setInterval(tick,15000);
@@ -295,6 +305,9 @@
     if (style !== 'qubes') send('close-window','qube-manager');
     if (style === 'xp') send('close-window','linux-files');
     for (const el of [desktop,panel,tray]) { el.replaceChildren(); el.hidden = style === 'xp'; }
+    bottom.replaceChildren();
+    bottom.hidden = style !== 'qubes';
+    tick();
     for (const el of [...windows,...tasks]) {
       el.dataset.space = 1;
       const name = owner(el.dataset.window);
@@ -317,21 +330,23 @@
       return;
     }
     const mate = style === 'mate', q = style === 'qubes';
+    // A second click on an open menu's button closes it.
     function launcher(label,icon,compact) {
-      const b = button(label,icon,()=>popup(b,label),compact);
+      const b = button(label,icon,()=>anchor === b ? dismiss() : popup(b,label),compact);
       b.setAttribute('aria-expanded','false');
+      b.classList.add('lx-start');
       panel.append(b);
+      return b;
     }
-    launcher('Applications',asset(style === 'trisquel' ? style : style+'-logo'), !mate);
-    if (mate) {
-      launcher('Places');
-      launcher('System');
-    }
+    // Ubuntu MATE's default "Familiar" layout: the logo and the word Menu.
+    // Trisquel and Qubes show only the distribution emblem.
+    launcher(mate ? 'Menu' : 'Applications',asset(style === 'trisquel' ? style : style+'-logo'), !mate);
     if (q) {
       desktop.append(managerButton());
-      const domains = button('Qubes Domains',null,()=>popup(domains,'Domains'),true);
+      const domains = button('Qubes Domains',null,()=>anchor === domains ? dismiss() : popup(domains,'Domains'),true);
       domains.append(swatch('untrusted'),swatch('work'),swatch('vault'));
-      tray.append(pager(),domains,managerButton());
+      tray.append(domains,managerButton());
+      bottom.append(pager(),clock);
       refreshManager();
     } else {
       desktop.append(button("jordan's Home",asset('user-home'),()=>folder()),
@@ -349,7 +364,8 @@
     const indicators = mate ? panel : tray;
     if (!q) indicators.append(button('Network Servers',null,()=>folder('Network Servers'),true));
     indicators.append(button('Themes',asset('preferences-desktop-theme'),themes,true),
-      button('Toggle music',null,()=>$('xp-music-toggle').click(),true),clock);
+      button('Toggle music',null,()=>$('xp-music-toggle').click(),true));
+    if (!q) indicators.append(clock);
     if (mate) {
       const show = button('Show Desktop',asset('user-desktop'),showDesktop,true);
       tray.prepend(show);

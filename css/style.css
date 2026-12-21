@@ -142,6 +142,11 @@ body {
   pointer-events: none;
 }
 .aquarium-fish-killer-sign[hidden] { display: none; }
+/* Phones: the visitor counter sits in the bottom-right corner, so plant the
+   sign just to its left instead of behind the counter's digits. */
+@media (max-width:600px) {
+  .aquarium-fish-killer-sign { right: max(calc(var(--glass-right, 38px) + var(--glass-width, 195px) * .5 - 50px), 118px); width: 92px; }
+}
 .aquarium-burst-canvas {
   position: fixed;
   inset: 0;

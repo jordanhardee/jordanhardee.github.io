@@ -464,18 +464,21 @@
     return { x: f.x * width + facing * w * .46, y: f.y * height + Math.sin(elapsed * 1.4 + f.phase) * 7 };
   }
 
-  // Every tap knocks. The third tap in a row (each within 4 s of the last)
-  // annoys the nearest fish: "!" and a ding, and he charges the glass. Each
-  // tap after that makes him angrier, and the sixth gets the pointer stolen.
+  // Every tap knocks, but only a quick burst of taps bothers a fish: each
+  // tap has to come within RAPID seconds of the one before, or the streak
+  // starts over. The third rapid tap annoys the nearest fish ("!" and a
+  // ding, and he charges the glass); keep rapping and the sixth gets the
+  // pointer stolen. Slow, occasional taps never add up.
   const ANNOYED_AT = 3;
   const STEAL_AT = 6;
+  const RAPID = .7;
   function tapGlass(event) {
     if (scene === 'off' || drain.stage !== 0 || grudge.heist) return;
     knock();
     mouse.x = event.clientX; mouse.y = event.clientY;
     const now = performance.now() / 1000;
     const px = event.clientX / width, py = event.clientY / height;
-    if (now - grudge.lastTap > 4) { grudge.taps = 0; grudge.fish = null; }
+    if (now - grudge.lastTap > RAPID) { grudge.taps = 0; grudge.fish = null; }
     grudge.lastTap = now;
     grudge.taps++;
     if (grudge.taps < ANNOYED_AT) return;

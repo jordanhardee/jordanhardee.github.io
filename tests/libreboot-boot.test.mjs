@@ -151,7 +151,7 @@ test('the splash follows Trisquel\'s Plymouth script.script', () => {
   assert.match(boot, /if \(state\.status === 'normal' && !state\.quit\) state\.angle \+= refreshes \* step;/);
   assert.match(boot, /\(\(Math\.cos\(state\.angle\) \+ 1\) \/ 2\) \* \(1 - 0\.3\) \+ 0\.3/);
   assert.match(boot, /draw\(art\.logo, fbW \/ 2 - art\.logo\.width \/ 2, \(fbH \/ 3\) \* 2 - art\.logo\.height \/ 2\);/);
-  assert.match(boot, /ctx\.drawImage\(art\.background, 0, 0, fbW, fbH\);/);
+  assert.match(boot, /const k = Math\.max\(fbW \/ bw, fbH \/ bh\);\s*ctx\.drawImage\(art\.background, \(fbW - bw \* k\) \/ 2, \(fbH - bh \* k\) \/ 2, bw \* k, bh \* k\);/);
   assert.match(boot, /const lx = bx \+ box\.width \/ 2 - \(lock\.width \+ entry\.width\) \/ 2;/);
   assert.match(boot, /splashPassword\(splash, length = 32\)/);
   assert.match(boot, /Math.min\(state.bullets, Math.floor\(\(entry.width - 8\) \/ pitch\)\)/);

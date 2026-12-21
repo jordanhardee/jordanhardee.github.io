@@ -734,7 +734,13 @@
           if (state.status === 'normal' && !state.quit) state.angle += refreshes * step;
         }
         ctx.imageSmoothingEnabled = true;
-        if (art.background) ctx.drawImage(art.background, 0, 0, fbW, fbH); // bg_image.Scale (width, height)
+        if (art.background) {
+          // Plymouth stretches it to the screen; on a tall phone that squashes it
+          // badly, so keep its proportions and crop the sides instead (cover).
+          const bw = art.background.width, bh = art.background.height;
+          const k = Math.max(fbW / bw, fbH / bh);
+          ctx.drawImage(art.background, (fbW - bw * k) / 2, (fbH - bh * k) / 2, bw * k, bh * k);
+        }
         if (art.logo) {
           ctx.globalAlpha = state.quit ? 1 : ((Math.cos(state.angle) + 1) / 2) * (1 - 0.3) + 0.3;
           draw(art.logo, fbW / 2 - art.logo.width / 2, (fbH / 3) * 2 - art.logo.height / 2);
