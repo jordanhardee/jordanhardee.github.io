@@ -1,26 +1,12 @@
 # App Store icons (iPod, 2010)
 
-One 2010-era icon per app, as a square PNG (57×57 or larger), named exactly:
+Real 2010-era icons, 114×114, for the iPod's App Store charts (Apple's iTunes
+Rewind 2010). Sources: each game's Fandom wiki (Angry Birds, Plants vs. Zombies,
+Doodle Jump, Fruit Ninja, Cut the Rope, Pocket God, Bejeweled) and Logopedia
+(Facebook's first iPhone app icon, Skype's 2006–2012 logo, The Weather
+Channel's 2005 logo, Bing's 2009 tile).
 
-- angry-birds.png
-- doodle-jump-be-warned-insanely-addictive.png
-- skee-ball.png
-- bejeweled-2-blitz.png
-- fruit-ninja.png
-- cut-the-rope.png
-- all-in-1-gamebox.png
-- the-moron-test.png
-- plants-vs-zombies.png
-- pocket-god.png
-- facebook.png
-- angry-birds-lite.png
-- words-with-friends-free.png
-- skype.png
-- tap-tap-revenge-3.png
-- the-weather-channel.png
-- paper-toss.png
-- bing.png
-- rock-band-free.png
-- talking-tom-cat.png
-
-Add each file's name (without .png) to the ART list in js/jpod.js (appstore section).
+Still missing (they show a lettered tile): skee-ball, all-in-1-gamebox,
+the-moron-test, words-with-friends-free, tap-tap-revenge-3, paper-toss,
+rock-band-free, talking-tom-cat. To add one, save it here as <name>.png and add
+the name to the ART list in js/jpod.js (appstore section).

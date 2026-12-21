@@ -922,7 +922,10 @@
       // Each app's real 2010 icon lives at assets/jpod/appstore/<slug>.png
       // (see the README there) and is listed in ART once added. Until then a
       // lettered tile in its colors stands in.
-      const ART = new Set([]);
+      // Found on each game's fan wiki and on Logopedia; the other eight
+      // (no surviving 2010 icon outside archived App Store pages) keep a tile.
+      const ART = new Set(['angry-birds', 'angry-birds-lite', 'plants-vs-zombies', 'doodle-jump-be-warned-insanely-addictive',
+        'fruit-ninja', 'cut-the-rope', 'pocket-god', 'the-weather-channel', 'bing', 'bejeweled-2-blitz', 'skype', 'facebook']);
       const slug = name => name.toLowerCase().replace(/®/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const icon = (name, top, bottom) => {
         const tile = el('span', { class: 'jpod-as-icon', style: `--as-top:${top};--as-bottom:${bottom}`, 'aria-hidden': 'true', text: initials(name) });
