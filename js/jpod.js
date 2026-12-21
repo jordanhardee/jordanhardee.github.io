@@ -900,7 +900,7 @@
           ['Bejeweled 2 + Blitz', 'PopCap Games, Inc.', '$2.99', '#7a46c9', '#3d1f78'],
           ['Fruit Ninja', 'Halfbrick Studios', '$0.99', '#ffb03a', '#c2401f'],
           ['Cut the Rope', 'Chillingo Ltd', '$0.99', '#58b047', '#2a6b25'],
-          ['ALL-IN-1 GAMEBOX', 'Ezone.com', '$0.99', '#2f8de4', '#174f8f'],
+          ['ALL-IN-1 GAMEBOX', 'Triniti Interactive Limited', '$0.99', '#2f8de4', '#174f8f'],
           ['The Moron Test', 'DistinctDev, Inc.', '$0.99', '#5e5e5e', '#262626'],
           ['Plants vs. Zombies', 'PopCap Games, Inc.', '$2.99', '#7fc243', '#3b6e1a'],
           ['Pocket God', 'Bolt Creative', '$0.99', '#3ab0d8', '#13607c'],
@@ -922,10 +922,10 @@
       // Each app's real 2010 icon lives at assets/jpod/appstore/<slug>.png
       // (see the README there) and is listed in ART once added. Until then a
       // lettered tile in its colors stands in.
-      // Found on each game's fan wiki and on Logopedia; the other eight
+      // Found on each game's fan wiki and on Logopedia; the other seven
       // (no surviving 2010 icon outside archived App Store pages) keep a tile.
       const ART = new Set(['angry-birds', 'angry-birds-lite', 'plants-vs-zombies', 'doodle-jump-be-warned-insanely-addictive',
-        'fruit-ninja', 'cut-the-rope', 'pocket-god', 'the-weather-channel', 'bing', 'bejeweled-2-blitz', 'skype', 'facebook']);
+        'fruit-ninja', 'cut-the-rope', 'pocket-god', 'the-weather-channel', 'bing', 'bejeweled-2-blitz', 'skype', 'facebook', 'talking-tom-cat']);
       const slug = name => name.toLowerCase().replace(/®/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const icon = (name, top, bottom) => {
         const tile = el('span', { class: 'jpod-as-icon', style: `--as-top:${top};--as-bottom:${bottom}`, 'aria-hidden': 'true', text: initials(name) });
