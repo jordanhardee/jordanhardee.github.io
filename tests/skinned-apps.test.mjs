@@ -23,7 +23,7 @@ test('icons that do nothing yet live in a To Do folder instead of on the desktop
   const apps = read('js/desktop-apps.js');
   assert.match(html, /<section class="xp-app-window todo-folder-panel module-closed" data-window="todo-folder"/);
   assert.match(html, /id="todo-folder-grid"/);
-  assert.match(apps, /const decorative = vintage\.filter\(el => !el\.matches\('button, a'\)\);/);
+  assert.match(apps, /const decorative = vintage\.filter\(el => !el\.matches\('button, a'\) \|\| el\.hasAttribute\('data-todo'\)\);/);
   assert.match(apps, /todoGrid\.append\(icon\);/);
   assert.match(apps, /folder\.dataset\.launch = 'todo-folder';/);
 });
@@ -47,7 +47,7 @@ test('the desktop collapses with the aquarium and the sign calls you a FISH MURD
   const tank = read('js/aquarium-background.js');
   assert.match(html, />MURDERER<\/text>/);
   assert.doesNotMatch(html, />KILLER<\/text>/);
-  assert.match(html, /js\/aquarium-collapse\.js\?v=\d+/);
+  assert.match(html, /js\/aquarium-collapse\.js\?v=[\w-]+"/);
   assert.match(collapse, /if \(stage === 5\) collapse\(\);/);
   assert.match(collapse, /else if \(stage === 0 \|\| stage === 7\) restore\(\);/);
   assert.match(collapse, /3 \* GRAVITY \/ \(2 \* swing\.length\)/);
@@ -83,4 +83,15 @@ test('apps load their files the first time they open, not with the page', () => 
   assert.match(opener, /const ready = window\.XPLazy\?\.ensure\(module\.dataset\.window\);/);
   // Big images in closed windows wait until the window is shown.
   assert.match(html, /<img loading="lazy" [^>]*src="assets\/era\/DisplayProperties\.png/);
+});
+
+test('the fish bites with big teeth, the title anchors are invisible, and AIM waits in To Do', () => {
+  const tank = read('js/aquarium-background.js');
+  assert.match(tank, /function drawJaws\(x, y, dir, size, open\)/);
+  assert.match(tank, /heist\.phase = 'bite';/);
+  assert.match(tank, /if \(t >= \.5\) \{\n\s+heist\.phase = 'drag';/);
+  assert.match(read('css/style.css'), /\.title-pin \{ position: fixed; z-index: 51; width: 0; height: 0; pointer-events: none; \}/);
+  assert.match(html, /id="messenger-shortcut" data-launch="messenger" data-todo type="button"/);
+  assert.match(html, /<img src="assets\/messenger\/aim-running-man\.svg" alt=""><span>AIM<\/span>/);
+  assert.match(read('js/desktop-apps.js'), /!el\.matches\('button, a'\) \|\| el\.hasAttribute\('data-todo'\)/);
 });

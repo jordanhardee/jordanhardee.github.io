@@ -1,7 +1,7 @@
 // When the aquarium's front pane shatters (stage 5), the desktop comes down
 // with it: icons and the visitor counter lose their grip and fall off the
-// screen, and the JordanHardee.com title, held up by two thumbtacks, loses its
-// right tack, swings down from the left one, then drops away. Repairing the
+// screen, and the JordanHardee.com title, held up at two invisible points, loses its
+// right one, swings down from the left one, then drops away. Repairing the
 // glass puts everything back. Movement is plain gravity, step by step.
 (function () {
   'use strict';

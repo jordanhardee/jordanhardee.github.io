@@ -61,8 +61,10 @@
   // Icons that open something stay on the desktop. The purely nostalgic ones
   // that don't do anything yet (plain <div> icons) go in a To Do folder, so
   // nobody clicks Publisher and wonders why nothing happens.
-  const working = vintage.filter(el => el.matches('button, a'));
-  const decorative = vintage.filter(el => !el.matches('button, a'));
+  // An icon marked data-todo also goes in the folder (AIM, until its chat
+  // server is live) but still opens when clicked.
+  const working = vintage.filter(el => el.matches('button, a') && !el.hasAttribute('data-todo'));
+  const decorative = vintage.filter(el => !el.matches('button, a') || el.hasAttribute('data-todo'));
   for (let i = 0; i < Math.max(working.length, apps.length); i++) {
     if (working[i]) desk.append(working[i]);
     if (apps[i]) desk.append(apps[i]);
@@ -88,6 +90,7 @@
     if (status) status.textContent = total;
     for (const icon of decorative) {
       icon.setAttribute('role', 'listitem');
+      if (icon.matches('button, a')) { todoGrid.append(icon); continue; } // works: leave it alone
       icon.tabIndex = 0;
       const label = icon.textContent.trim();
       const pick = () => {

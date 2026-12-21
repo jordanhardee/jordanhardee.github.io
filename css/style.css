@@ -3550,12 +3550,8 @@ a.bitcoin-wallet-shortcut:focus-visible { outline:2px solid #fff15c; outline-off
 @media (max-width:560px) { .todo-folder-tasks { display:none; } }
 
 /* ---------- The desktop comes down with the aquarium (js/aquarium-collapse.js) ---------- */
-.title-pin {
-  position: fixed; z-index: 51; width: 13px; height: 13px; margin: -6px 0 0 -6px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff9a9a, #e01b1b 45%, #8c0000);
-  box-shadow: 1px 2px 2px #0008, inset 0 -1px 1px #0005; pointer-events: none;
-}
-.title-pin::after { content: ""; position: absolute; left: 4px; top: 3px; width: 3px; height: 3px; border-radius: 50%; background: #ffe4e4; }
+/* Invisible anchor points: the title hangs from them when it swings and drops. */
+.title-pin { position: fixed; z-index: 51; width: 0; height: 0; pointer-events: none; }
 .title-pin[hidden], .title-pin.is-fallen { display: none; }
 .is-falling { pointer-events: none !important; will-change: translate, rotate; }
 .is-fallen { visibility: hidden !important; }
