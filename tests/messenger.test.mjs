@@ -8,16 +8,16 @@ const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'
 const html = read('index.html');
 const client = read('js/messenger.js');
 
-test('JH Messenger has the 2004 Sign On and Instant Message windows, with AIM artwork and explicit local-service disclosure', () => {
+test('WeeChat keeps its To Do launcher, chat windows, and local password guidance', () => {
   assert.match(html, /data-window="messenger" aria-labelledby="aim-signon-heading"/);
   assert.match(html, /data-window="messenger-im" aria-labelledby="aim-im-heading"/);
-  assert.match(html, /id="messenger-shortcut" data-launch="messenger"/);
-  assert.match(html, /This chat isn't AOL\. Never type your AOL, email or bank password here\./);
+  assert.match(html, /id="messenger-shortcut" data-launch="messenger" data-todo[^>]*><img src="assets\/messenger\/weechat\.png" alt=""><span>WeeChat<\/span>/);
+  assert.match(html, /If you use a password here, choose one just for this chat\./);
   assert.match(html, /id="aim-password" type="password" maxlength="64" autocomplete="new-password"/);
   assert.doesNotMatch(html, /assets\/nostalgia\/xp\/aim\.png/);
-  assert.match(html, /AOL Instant Messenger/);
-  assert.match(html, /Unofficial AIM recreation · jordanhardee\.com chat/);
-  assert.match(html, /assets\/messenger\/aim-running-man\.svg/);
+  assert.match(html, /<p>WeeChat<\/p>/);
+  assert.match(html, /Jordanhardee\.com visitor chat/);
+  assert.doesNotMatch(html, /AOL Instant Messenger|assets\/messenger\/aim-running-man\.svg/);
   assert.doesNotMatch(html, /assets\/messenger\/goldfish\.svg/);
 });
 
