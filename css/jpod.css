@@ -797,3 +797,54 @@ button.jpod-row::after { content: '›'; color: #8a8f96; font-size: 24px; }
   .jpod-floating.is-rotating, .jpod-floating.is-rotating .jpod { transition-duration: .01s; }
   .jpod-app-view[data-app="videos"] { animation-duration: .01s; }
 }
+
+/* ---------- iOS 4 tab bars with glyphs (App Store, Cydia) ---------- */
+.jpod-ios-tabs button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; font: bold 10px Helvetica, Arial, sans-serif; }
+.jpod-ios-tabs svg { width: 27px; height: 27px; fill: currentColor; }
+.jpod-ios-tabs button.is-current { color: #fff; }
+.jpod-ios-tabs button.is-current svg { fill: #3aa1ff; filter: drop-shadow(0 0 1px #9fd3ff); }
+.jpod-ios-tabs button[aria-disabled="true"] { cursor: default; }
+.jpod-tab-badge { position: absolute; top: 0; left: 50%; margin-left: 6px; min-width: 14px; height: 18px; padding: 0 2px; border: 2px solid #fff; border-radius: 11px; background: linear-gradient(#ff6f63, #d41a10); box-shadow: 0 1px 2px #000a; color: #fff; font: bold 12px/18px Helvetica, Arial, sans-serif; font-style: normal; text-align: center; }
+
+/* ---------- App Store (iOS 4) ---------- */
+.jpod-as { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; }
+.jpod-as-nav { grid-template-columns: 86px 1fr 6px; }
+.jpod-as-categories { grid-column: 1; display: inline-flex; align-items: center; cursor: default; }
+.jpod-as-segments { grid-column: 2; justify-self: center; display: flex; height: 30px; border: 1px solid #2f4a5e; border-radius: 5px; overflow: hidden; box-shadow: 0 1px #ffffff33; }
+.jpod-as-segments button { padding: 0 10px; border: 0; border-left: 1px solid #2f4a5e; background: linear-gradient(#8faec2, #5e7f95 50%, #4f7188 51%, #5c7d93); color: #fff; font: bold 12px/1 Helvetica, Arial, sans-serif; text-shadow: 0 -1px #2f4a5e; cursor: pointer; }
+.jpod-as-segments button:first-child { border-left: 0; }
+.jpod-as-segments button[aria-selected="true"] { background: linear-gradient(#5a7d9c, #39607f 50%, #2c5373 51%, #3a6385); box-shadow: inset 0 1px 3px #0006; }
+.jpod-as-scroll { background: #fff; }
+.jpod-as-list { margin: 0; padding: 0; list-style: none; }
+.jpod-as-row { display: grid; grid-template-columns: 57px 1fr auto; align-items: center; gap: 9px; min-height: 73px; padding: 0 8px; border-bottom: 1px solid #d3d3d3; background: linear-gradient(#ffffff, #f4f4f4); }
+.jpod-as-icon { position: relative; display: grid; place-items: center; width: 57px; height: 57px; overflow: hidden; border-radius: 10px; background: linear-gradient(var(--as-top), var(--as-bottom)); box-shadow: 0 1px 2px #0007; color: #fff; font: bold 21px Helvetica, Arial, sans-serif; text-shadow: 0 -1px 1px #0008; }
+.jpod-as-icon::after { content: ''; position: absolute; left: -20%; right: -20%; top: -48%; height: 95%; border-radius: 0 0 50% 50%; background: linear-gradient(#ffffffa8, #ffffff26); }
+.jpod-as-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.jpod-as-text b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #000; font: bold 13px/1.2 Helvetica, Arial, sans-serif; }
+.jpod-as-text small { overflow: hidden; color: #7a7a7a; font: 12px/1.2 Helvetica, Arial, sans-serif; white-space: nowrap; text-overflow: ellipsis; }
+.jpod-as-price { min-width: 36px; height: 22px; padding: 0 6px; border: 1px solid #a7a7a7; border-radius: 4px; background: linear-gradient(#ffffff, #e3e3e3); box-shadow: 0 1px #fff; color: #5d6c80; font: bold 11px/22px Helvetica, Arial, sans-serif; text-align: center; }
+.jpod-as-note { margin: 0; padding: 12px 16px 16px; color: #808080; font: 11px/1.35 Helvetica, Arial, sans-serif; text-align: center; }
+
+/* ---------- Cydia (2010) ---------- */
+.jpod-cy { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.jpod-cy-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.jpod-cy .jpod-nav { grid-template-columns: 100px 1fr 100px; }
+.jpod-cy .jpod-nav-button { white-space: nowrap; }
+.jpod-cy-scroll { padding-bottom: 10px; background: repeating-linear-gradient(90deg, #c5ccd4 0 5px, #cbd2d9 5px 7px); }
+.jpod-cy-welcome { display: flex; align-items: center; gap: 10px; margin: 10px; padding: 8px; border: 1px solid #a9abae; border-radius: 9px; background: #fff; }
+.jpod-cy-welcome img { width: 57px; height: 57px; border-radius: 10px; }
+.jpod-cy-welcome span { display: flex; flex-direction: column; gap: 3px; font: 13px Helvetica, Arial, sans-serif; color: #555; }
+.jpod-cy-welcome b { color: #000; font-size: 17px; }
+.jpod-cy-title { margin: 14px 20px 6px; color: #4c566c; font: bold 16px Helvetica, Arial, sans-serif; text-shadow: 0 1px #fff; }
+.jpod-cy-group { margin: 0 10px 10px; padding: 0; list-style: none; overflow: hidden; border: 1px solid #a9abae; border-radius: 9px; background: #fff; }
+.jpod-cy-group li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; padding: 11px 10px; border-bottom: 1px solid #d9d9d9; color: #000; font: bold 15px Helvetica, Arial, sans-serif; }
+.jpod-cy-group li:last-child { border-bottom: 0; }
+.jpod-cy-group i { color: #8e8e93; font: normal 24px/1 Helvetica, Arial, sans-serif; }
+.jpod-cy-footer { margin: 4px 20px 12px; color: #4c566c; font: 13px Helvetica, Arial, sans-serif; text-shadow: 0 1px #fff; }
+.jpod-cy-footer.is-center { text-align: center; }
+.jpod-cy-package { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.jpod-cy-package b { font-size: 16px; }
+.jpod-cy-package small { color: #808080; font: 12px Helvetica, Arial, sans-serif; }
+.jpod-cy-package span { color: #444; font: 13px Helvetica, Arial, sans-serif; }
+.jpod-cy-search { flex: none; padding: 7px 8px; background: linear-gradient(#b8c2cc, #8e9ba8); border-bottom: 1px solid #5f6b77; }
+.jpod-cy-search input { box-sizing: border-box; width: 100%; height: 30px; padding: 0 12px; border: 1px solid #7c8792; border-radius: 15px; background: #fff; box-shadow: inset 0 1px 2px #0004; font: 14px Helvetica, Arial, sans-serif; }

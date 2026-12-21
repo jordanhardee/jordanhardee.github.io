@@ -39,14 +39,14 @@ test('home-screen icons come from the 2010 screenshots, stock and themed', () =>
   for (const name of ['safari', 'calendar', 'mail', 'contacts', 'clock', 'calculator', 'notes', 'settings', 'appstore', 'cydia', 'rock', 'icy', 'music', 'videos', 'photos', 'itunes']) {
     assert.ok(existsSync(new URL(`assets/jpod/ipod/theme-${name}.png`, root)), `theme ${name}`);
   }
-  for (const name of ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'ibeer', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun']) {
+  for (const name of ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun']) {
     assert.ok(existsSync(new URL(`assets/jpod/ipod/game-${name}.png`, root)), `game ${name}`);
     assert.match(jpod, new RegExp(`game\\('${name}'\\)`));
   }
 });
 
 test('working apps, dead icons, folders, and desktop hand-offs are all wired', () => {
-  for (const app of ['calculator', 'clock', 'notes', 'photos', 'calendar', 'settings', 'ifile', 'terminal', 'winterboard', 'contacts']) {
+  for (const app of ['calculator', 'clock', 'notes', 'photos', 'calendar', 'settings', 'ifile', 'terminal', 'winterboard', 'contacts', 'appstore', 'cydia']) {
     assert.match(jpod, new RegExp(`app: '${app}'`), `${app} not on the home screen`);
     assert.match(jpod, new RegExp(`\\b${app}\\(root\\)`), `${app} has no builder`);
   }
@@ -207,7 +207,8 @@ test('one icon layout for every theme, Cydia in the dock, Holy Bible opens Bibli
   const catalog = jpod.slice(jpod.indexOf('  const IPOD ='), jpod.indexOf('  const deleted ='));
   const { APPS, LAYOUTS } = runInNewContext(catalog + '\n({ APPS, LAYOUTS })');
   assert.equal(LAYOUTS.theme, LAYOUTS.stock);
-  assert.ok(!('appstore' in APPS));
+  assert.equal(APPS.appstore.app, 'appstore');
+  assert.ok(LAYOUTS.stock.pages[0].includes('appstore'), 'App Store on the first page');
   assert.equal(LAYOUTS.stock.dock.join(), 'music,videos,safari,cydia');
   assert.equal(APPS.holybible.xp, 'biblio');
   assert.match(html, /data-open-window="biblio"/);
@@ -242,4 +243,23 @@ test('The desktop VLC icon opens the iPod on its side playing the film', () => {
   assert.match(src, /getElementById\('vlc-shortcut'\)\?\.addEventListener\('click', \(\) => document\.dispatchEvent\(new CustomEvent\('jpod:play-video'\)\)\)/);
   assert.match(src, /addEventListener\('jpod:play-video', \(\) => \{\n\s+open\(\);/);
   assert.match(page, /<h3>VLC desktop icon<\/h3>[\s\S]*?GPL-2\.0/);
+});
+
+test('iBeer is gone; the App Store is on the first page and shows the iTunes Rewind 2010 charts', () => {
+  assert.doesNotMatch(jpod, /ibeer|iBeer/);
+  assert.ok(!existsSync(new URL('assets/jpod/ipod/game-ibeer.png', root)));
+  assert.match(jpod, /\['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes', 'appstore'\]/);
+  // Apple's published year-end lists (US), in order. Apple only published ten of each.
+  const paid = ['Angry Birds', 'Doodle Jump - BE WARNED: Insanely Addictive!', 'Skee-Ball', 'Bejeweled 2 \\+ Blitz', 'Fruit Ninja', 'Cut the Rope', 'ALL-IN-1 GAMEBOX', 'The Moron Test', 'Plants vs\\. Zombies', 'Pocket God'];
+  const free = ['Facebook', 'Angry Birds Lite', 'Words With Friends Free', 'Skype', 'Tap Tap Revenge 3', 'The Weather Channel®', 'Paper Toss', 'Bing', 'ROCK BAND FREE', 'Talking Tom Cat'];
+  assert.match(jpod, new RegExp(paid.map(n => `\\['${n}'`).join('[\\s\\S]*?')));
+  assert.match(jpod, new RegExp(free.map(n => `\\['${n}'`).join('[\\s\\S]*?')));
+  assert.match(jpod, /Apple only ever published the top 10/);
+  // Rows are look-only: no click handlers on them.
+  assert.doesNotMatch(jpod, /jpod-as-row', onclick/);
+});
+
+test('Cydia opens with its five 2010 tabs', () => {
+  for (const tab of ["'home', 'Cydia'", "'sections', 'Sections'", "'changes', 'Changes'", "'manage', 'Manage'", "'search', 'Search'"]) assert.ok(jpod.includes(`[${tab}`), tab);
+  assert.match(jpod, /rightLabel: 'Upgrade \(2\)'/);
 });

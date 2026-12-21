@@ -79,7 +79,8 @@
     safari: { label: 'Safari', icon: both('safari'), xp: 'internet-explorer' },
     clock: { label: 'Clock', icon: { stock: `${IPOD}theme-clock.png`, theme: `${IPOD}theme-clock.png` }, app: 'clock' },
     calculator: { label: 'Calculator', icon: { stock: `${IPOD}theme-calculator.png`, theme: `${IPOD}theme-calculator.png` }, app: 'calculator' },
-    cydia: { label: 'Cydia', icon: { stock: `${JB}cydia.png`, theme: `${IPOD}theme-cydia.png` }, badge: { stock: 2, theme: 2 } },
+    appstore: { label: 'App Store', icon: both('appstore'), app: 'appstore' },
+    cydia: { label: 'Cydia', icon: { stock: `${JB}cydia.png`, theme: `${IPOD}theme-cydia.png` }, badge: { stock: 2, theme: 2 }, app: 'cydia' },
     rock: { label: 'Rock', icon: { stock: `${JB}rock.png`, theme: `${IPOD}theme-rock.png` } },
     icy: { label: 'Icy', icon: { stock: `${JB}icy.png`, theme: `${IPOD}theme-icy.png` } },
     winterboard: { label: 'WinterBoard', icon: jb('winterboard'), app: 'winterboard' },
@@ -98,7 +99,6 @@
     zippo: { label: 'Zippo Lighter', icon: game('zippo'), deletable: true },
     '21pro': { label: '21 Pro', icon: game('21pro'), xp: 'blackjack', deletable: true },
     gameloft: { label: 'Gameloft', icon: game('gameloft') },
-    ibeer: { label: 'iBeer', icon: game('ibeer'), deletable: true },
     isoda: { label: 'iSoda', icon: game('isoda'), deletable: true },
     imilk: { label: 'iMilk', icon: game('imilk'), deletable: true },
     fragger: { label: 'Fragger', icon: game('fragger'), deletable: true },
@@ -132,17 +132,17 @@
     holybible: { label: 'Holy Bible', icon: game('holybible'), xp: 'biblio', deletable: true },
   };
   const JAILBREAK_PAGE = ['winterboard', 'installer', 'redsn0w', 'ifile', 'terminal', 'openssh', 'snes4iphone', 'checkra1n'];
-  const GAMES_PAGE = ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'ibeer', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun'];
+  const GAMES_PAGE = ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun'];
   const EXTRA_PAGES = [
     ['iteleport', 'installous', 'parkour', 'pockettanks', 'freemouse', 'onn', 'buzzer', 'labyrinth', 'redegeneration', 're4', 'iemoji', 'pocketgod', 'papijump', 'crazytanks', 'funnypro'],
     ['netflix', 'pgcomics', 'uno', 'spavatar', 'icover', 'crazymouth', 'liquid', 'mim', 'visiontest', 'moviequizzle', 'holybible'],
   ];
   // One layout, from his first screenshot. WinterBoard only changes the look
   // (icons, dock, status bar), never where the icons sit. Cydia takes the App
-  // Store's place in the dock.
+  // Store's place in the dock, so the App Store sits on the first page.
   const LAYOUT = {
     pages: [
-      ['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes'],
+      ['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes', 'appstore'],
       ['rock', 'icy', ...JAILBREAK_PAGE],
       GAMES_PAGE,
       ...EXTRA_PAGES,
@@ -865,8 +865,138 @@
     return youTubeApi;
   }
 
+  // Tab bar glyphs for the App Store and Cydia, drawn like iOS 4's.
+  function tabGlyph(paths) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const d of paths) {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill-rule', 'evenodd');
+      svg.append(path);
+    }
+    return svg;
+  }
+
   // ---------- Apps ----------
   const apps = {
+    // ---------- App Store, as it looked on iOS 4 ----------
+    // A museum piece: Apple's own iTunes Rewind 2010 year-end charts for
+    // iPhone and iPod touch (US store, published December 9, 2010). Apple
+    // published the top 10 of each list. Rows are look-only: nothing opens.
+    appstore(root) {
+      const CHARTS = {
+        paid: [
+          ['Angry Birds', 'Rovio Mobile Ltd.', '$0.99', '#d6342a', '#8f1a14'],
+          ['Doodle Jump - BE WARNED: Insanely Addictive!', 'Lima Sky', '$0.99', '#8bc34a', '#3f7d1f'],
+          ['Skee-Ball', 'Freeverse, Inc.', '$0.99', '#f2b134', '#b0661b'],
+          ['Bejeweled 2 + Blitz', 'PopCap Games, Inc.', '$2.99', '#7a46c9', '#3d1f78'],
+          ['Fruit Ninja', 'Halfbrick Studios', '$0.99', '#ffb03a', '#c2401f'],
+          ['Cut the Rope', 'Chillingo Ltd', '$0.99', '#58b047', '#2a6b25'],
+          ['ALL-IN-1 GAMEBOX', 'Ezone.com', '$0.99', '#2f8de4', '#174f8f'],
+          ['The Moron Test', 'DistinctDev, Inc.', '$0.99', '#5e5e5e', '#262626'],
+          ['Plants vs. Zombies', 'PopCap Games, Inc.', '$2.99', '#7fc243', '#3b6e1a'],
+          ['Pocket God', 'Bolt Creative', '$0.99', '#3ab0d8', '#13607c'],
+        ],
+        free: [
+          ['Facebook', 'Facebook, Inc.', 'FREE', '#4a6eb5', '#2a4580'],
+          ['Angry Birds Lite', 'Rovio Mobile Ltd.', 'FREE', '#e0493b', '#962015'],
+          ['Words With Friends Free', 'Newtoy, Inc.', 'FREE', '#f08a24', '#a94f0c'],
+          ['Skype', 'Skype Software S.a.r.l', 'FREE', '#26a9e8', '#0c6aa3'],
+          ['Tap Tap Revenge 3', 'Tapulous, Inc.', 'FREE', '#262c3c', '#090b12'],
+          ['The Weather Channel®', 'The Weather Channel Interactive', 'FREE', '#2a6fc9', '#123c7a'],
+          ['Paper Toss', 'Backflip Studios', 'FREE', '#c9c9c0', '#7e7e76'],
+          ['Bing', 'Microsoft Corporation', 'FREE', '#f5a623', '#c66b0c'],
+          ['ROCK BAND FREE', 'Electronic Arts', 'FREE', '#3d3d3d', '#111111'],
+          ['Talking Tom Cat', 'Outfit7', 'FREE', '#8a9aa7', '#4b5b67'],
+        ],
+      };
+      const initials = name => name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      const list = el('ol', { class: 'jpod-as-list', 'aria-label': 'Top apps' });
+      const note = el('p', { class: 'jpod-as-note' });
+      const segments = el('div', { class: 'jpod-as-segments', role: 'tablist', 'aria-label': 'Chart' });
+      const scroller = el('div', { class: 'jpod-view-scroll jpod-as-scroll' }, list, note);
+      function show(which) {
+        segments.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.chart === which)));
+        list.replaceChildren(...CHARTS[which].map(([name, maker, price, top, bottom], i) => el('li', { class: 'jpod-as-row' },
+          el('span', { class: 'jpod-as-icon', style: `--as-top:${top};--as-bottom:${bottom}`, 'aria-hidden': 'true', text: initials(name) }),
+          el('span', { class: 'jpod-as-text' },
+            el('b', { text: `${i + 1}. ${name}` }),
+            el('small', { text: maker })),
+          el('span', { class: `jpod-as-price${price === 'FREE' ? ' is-free' : ''}`, text: price }))));
+        note.textContent = `Top ${which === 'paid' ? 'Paid' : 'Free'} iPhone Apps of 2010, from Apple's iTunes Rewind 2010 (US store). Apple only ever published the top 10.`;
+        scroller.scrollTop = 0;
+      }
+      [['paid', 'Top Paid'], ['free', 'Top Free']].forEach(([key, label]) => segments.append(el('button', {
+        type: 'button', role: 'tab', dataset: { chart: key }, onclick: () => show(key),
+      }, label)));
+      const tab = (label, d, current) => el('button', current
+        ? { type: 'button', class: 'is-current' }
+        : { type: 'button', 'aria-disabled': 'true', tabindex: '-1' }, tabGlyph(d), label);
+      root.append(el('div', { class: 'jpod-as' },
+        el('div', { class: 'jpod-nav jpod-as-nav' }, el('span', { class: 'jpod-nav-button jpod-as-categories', 'aria-hidden': 'true', text: 'Categories' }), segments),
+        scroller,
+        el('div', { class: 'jpod-tabbar jpod-ios-tabs' },
+          tab('Featured', ['M12 2.5l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 17.3l-5.9 3.4 1.5-6.7-5.1-4.6 6.8-.7z']),
+          tab('Genius', ['M12 10.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z', 'M12 3c-2 0-3.2 4-3.2 9s1.2 9 3.2 9 3.2-4 3.2-9-1.2-9-3.2-9zm0 1.6c.9 0 1.8 3.3 1.8 7.4s-.9 7.4-1.8 7.4-1.8-3.3-1.8-7.4.9-7.4 1.8-7.4z']),
+          tab('Top 25', ['M3 4.5h4v4H3zM9 5h12v3H9zM3 10h4v4H3zM9 10.5h12v3H9zM3 15.5h4v4H3zM9 16h12v3H9z'], true),
+          tab('Search', ['M10 2.5a7.5 7.5 0 1 0 4.4 13.6l5.3 5.3 1.8-1.8-5.3-5.3A7.5 7.5 0 0 0 10 2.5zm0 2.6a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8z']),
+          tab('Updates', ['M11 2.5h2v9.2l3.3-3.3 1.4 1.4L12 15.5 6.3 9.8l1.4-1.4 3.3 3.3zM3.5 17h17v3.5h-17z']))));
+      show('paid');
+    },
+
+    // ---------- Cydia, as it looked in 2010 ----------
+    // Five tabs like the real one. Nothing installs; the two pending changes
+    // match the 2 on the icon's badge.
+    cydia(root) {
+      const pane = el('div', { class: 'jpod-cy-pane' });
+      const group = (title, rows, footer) => [
+        title ? el('p', { class: 'jpod-cy-title', text: title }) : null,
+        el('ul', { class: 'jpod-cy-group' }, rows.map(row => el('li', {}, row, el('i', { 'aria-hidden': 'true', text: '›' })))),
+        footer ? el('p', { class: 'jpod-cy-footer', text: footer }) : null,
+      ];
+      const pkg = (name, from, about) => el('span', { class: 'jpod-cy-package' }, el('b', { text: name }), el('small', { text: from }), el('span', { text: about }));
+      const screens = {
+        home: () => [nav('Cydia'), el('div', { class: 'jpod-view-scroll jpod-cy-scroll' },
+          el('div', { class: 'jpod-cy-welcome' }, el('img', { src: `${JB}cydia.png`, alt: '' }), el('span', {}, el('b', { text: 'Welcome to Cydia™' }), el('small', { text: 'by Jay Freeman (saurik)' }))),
+          group(null, ['Manage Account', 'Upgrading & Jailbreaking Help', 'TSS Center (SHSH)', 'More Package Sources']),
+          group('User Guides', ['Frequently Asked Questions', 'Copying Files to/from Device', 'OpenSSH Access How-To', 'Root Password How-To', 'Storage Information']),
+          group('Developers Only', ['Useful Developer Resources', 'Credits / Thank You', 'Privacy Policy']),
+          el('p', { class: 'jpod-cy-footer is-center', text: 'iPod3,1, iOS 4.2.1' }))],
+        sections: () => [nav('Sections'), el('div', { class: 'jpod-view-scroll jpod-cy-scroll' },
+          group(null, ['All Packages', 'Addons', 'Administration', 'Archiving', 'Data Storage', 'Development', 'Dictionaries', 'Games', 'Keyboards', 'Messaging', 'Multimedia', 'Networking', 'Packaging', 'Ringtones', 'Scripting', 'Security', 'Social', 'System', 'Terminal Support', 'Text Editors', 'Themes', 'Toys', 'Tweaks', 'Utilities', 'Wallpaper', 'WinterBoard']))],
+        changes: () => [nav('Changes', { right: () => toast('Upgrade', 'Nothing really installs here. This iPod stays in 2010.'), rightLabel: 'Upgrade (2)' }), el('div', { class: 'jpod-view-scroll jpod-cy-scroll' },
+          group(ipodNow().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), [
+            pkg('WinterBoard', 'from saurik • System', 'Themes for SpringBoard and apps'),
+            pkg('SBSettings', 'from BigBoss • System', 'Toggles that slide down from the status bar'),
+          ]))],
+        manage: () => [nav('Manage'), el('div', { class: 'jpod-view-scroll jpod-cy-scroll' },
+          group(null, ['Packages', 'Sources', 'Storage']))],
+        search: () => [nav('Search'), el('div', { class: 'jpod-cy-search' },
+          el('input', { type: 'search', placeholder: 'Package Names & Descriptions', 'aria-label': 'Search packages', autocomplete: 'off' })),
+          el('div', { class: 'jpod-view-scroll jpod-cy-scroll' })],
+      };
+      const tabs = el('div', { class: 'jpod-tabbar jpod-ios-tabs' });
+      const TABS = [
+        ['home', 'Cydia', ['M12 2.8l9 4.1v10.2l-9 4.1-9-4.1V6.9zm0 2.2L5.6 7.9 12 10.8l6.4-2.9zM5 9.6v6.2l6 2.7v-6.2zm14 0l-6 2.7v6.2l6-2.7z']],
+        ['sections', 'Sections', ['M3 4h18v4H3zM3 10h18v4H3zM3 16h18v4H3z']],
+        ['changes', 'Changes', ['M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 2.3a7.2 7.2 0 1 1 0 14.4 7.2 7.2 0 0 1 0-14.4zM11 6.5h2v5l3.6 2.1-1 1.7L11 12.7z'], 2],
+        ['manage', 'Manage', ['M2.5 5.2C5.6 4 8.7 4.2 11.2 6v13.3c-2.6-1.7-5.6-1.9-8.7-.8zm19 0c-3.1-1.2-6.2-1-8.7.8v13.3c2.6-1.7 5.6-1.9 8.7-.8z']],
+        ['search', 'Search', ['M10 2.5a7.5 7.5 0 1 0 4.4 13.6l5.3 5.3 1.8-1.8-5.3-5.3A7.5 7.5 0 0 0 10 2.5zm0 2.6a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8z']],
+      ];
+      function show(key) {
+        pane.replaceChildren(...screens[key]().flat());
+        tabs.querySelectorAll('button').forEach(b => b.classList.toggle('is-current', b.dataset.tab === key));
+      }
+      for (const [key, label, d, badge] of TABS) {
+        tabs.append(el('button', { type: 'button', dataset: { tab: key }, onclick: () => show(key) },
+          tabGlyph(d), label, badge ? el('em', { class: 'jpod-tab-badge', text: String(badge) }) : null));
+      }
+      root.append(el('div', { class: 'jpod-cy' }, pane, tabs));
+      show('home');
+    },
+
     calculator(root) {
       let display = '0';
       let stored = null;
