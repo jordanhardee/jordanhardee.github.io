@@ -65,7 +65,7 @@ test('tapping the glass annoys a fish, who dings, glares and eventually steals t
   assert.match(tank, /if \(grudge\.taps < ANNOYED_AT\) return;/); // the first taps only knock
   assert.match(tank, /grudge\.taps >= STEAL_AT && event\.pointerType === 'mouse' && !reducedMotion/);
   assert.match(tank, /!press\.moved && performance\.now\(\) - press\.at < 500/); // drags don't count
-  assert.match(tank, /'html\.fish-has-cursor, html\.fish-has-cursor \* \{ cursor: none !important; \}'/);
+  assert.match(tank, /':root\.fish-has-cursor, :root\.fish-has-cursor body, :root\.fish-has-cursor body \* \{ cursor: none !important; \}'/);
   assert.match(tank, /if \(now - \(heist\.at0 \?\? now\) > 14\) endHeist\(\);/); // never keeps the pointer for long
   assert.match(tank, /event\.key === 'Escape' && grudge\.heist/);
   assert.doesNotMatch(tank, /window\.__grudge/);
@@ -89,7 +89,9 @@ test('the fish bites with big teeth, the title anchors are invisible, and AIM wa
   const tank = read('js/aquarium-background.js');
   assert.match(tank, /function drawJaws\(x, y, dir, size, open\)/);
   assert.match(tank, /heist\.phase = 'bite';/);
-  assert.match(tank, /if \(t >= \.5\) \{\n\s+heist\.phase = 'drag';/);
+  assert.match(tank, /heist\.phase = animatedCursor\(\) \? 'shake' : 'drag';/); // an animated cursor is shaken off first
+  assert.match(tank, /if \(t >= 1 \|\| !cursor\) \{\n\s+if \(cursor\) popOff\(/);
+  assert.match(tank, /heist\.phase === 'shake' \|\| heist\.phase === 'drag'/); // jaws stay clamped while shaking
   assert.match(read('css/style.css'), /\.title-pin \{ position: fixed; z-index: 51; width: 0; height: 0; pointer-events: none; \}/);
   assert.match(html, /id="messenger-shortcut" data-launch="messenger" data-todo type="button"/);
   assert.match(html, /<img src="assets\/messenger\/aim-running-man\.svg" alt=""><span>AIM<\/span>/);

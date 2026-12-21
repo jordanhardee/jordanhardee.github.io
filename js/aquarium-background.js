@@ -182,8 +182,10 @@
   function cursorArt() {
     if (fakeCursor) return fakeCursor;
     const style = document.createElement('style');
-    style.textContent = 'html.fish-has-cursor, html.fish-has-cursor * { cursor: none !important; }'
-      + '.fish-stolen-cursor { position: fixed; left: 0; top: 0; z-index: 2147483000; width: 22px; height: 32px; pointer-events: none; filter: drop-shadow(1px 1px 1px #0007); }';
+    // :root outranks the animated-cursor rule (html.cursorphreak-active body *).
+    style.textContent = ':root.fish-has-cursor, :root.fish-has-cursor body, :root.fish-has-cursor body * { cursor: none !important; }'
+      + '.fish-stolen-cursor { position: fixed; left: 0; top: 0; z-index: 2147483000; width: 22px; height: 32px; pointer-events: none; filter: drop-shadow(1px 1px 1px #0007); }'
+      + 'img.fish-flung-cursor { position: fixed; left: 0; top: 0; z-index: 2147483001; width: 32px !important; height: 32px !important; max-width: none; margin: 0; padding: 0; border: 0; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(1px 1px 1px #0007); }';
     document.head.append(style);
     fakeCursor = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     fakeCursor.setAttribute('viewBox', '0 0 22 32');
@@ -193,6 +195,54 @@
     fakeCursor.style.display = 'none';
     document.body.append(fakeCursor);
     return fakeCursor;
+  }
+
+  // The animated cursor (holiday or CursorPhreak pick) rides on top of the plain
+  // arrow until he shakes it loose. Read live from the page's cursor variable,
+  // so it keeps animating while it's in his mouth and while it falls.
+  function animatedCursor() {
+    const root = document.documentElement;
+    if (!root.classList.contains('cursorphreak-active')) return null;
+    const value = getComputedStyle(root).getPropertyValue('--cursorphreak-cursor');
+    const match = /url\(\s*["']?([^"')]+)["']?\s*\)\s*(\d+)?\s*(\d+)?/.exec(value);
+    return match ? { src: match[1], hx: +(match[2] || 0), hy: +(match[3] || 0) } : null;
+  }
+  let flung = null;
+  function flungArt() {
+    if (flung) return flung;
+    cursorArt();
+    flung = document.createElement('img');
+    flung.className = 'fish-flung-cursor';
+    flung.alt = '';
+    flung.setAttribute('aria-hidden', 'true');
+    flung.style.display = 'none';
+    document.body.append(flung);
+    return flung;
+  }
+  function placeFlung(cursor, x, y, angle) {
+    const img = flungArt();
+    if (img.getAttribute('src') !== cursor.src) img.src = cursor.src;
+    img.style.display = '';
+    img.style.transformOrigin = `${cursor.hx}px ${cursor.hy}px`;
+    img.style.transform = `translate(${x - cursor.hx}px, ${y - cursor.hy}px) rotate(${angle}deg)`;
+  }
+  // Shaken loose: it flies off, tumbling, and falls off the bottom of the screen.
+  let fall = null;
+  function popOff(x, y, side, angle) {
+    knock();
+    fall = { x, y, vx: -side * (140 + Math.random() * 120), vy: -420, angle, spin: -side * (540 + Math.random() * 360), last: performance.now() };
+    const step = nowMs => {
+      if (!fall) return;
+      const dt = Math.min(.05, (nowMs - fall.last) / 1000);
+      fall.last = nowMs;
+      fall.vy += 1700 * dt;
+      fall.x += fall.vx * dt; fall.y += fall.vy * dt; fall.angle += fall.spin * dt;
+      const cursor = animatedCursor() || fall.cursor;
+      if (cursor) { fall.cursor = cursor; placeFlung(cursor, fall.x, fall.y, fall.angle); }
+      if (fall.y > height + 80 || !cursor) { fall = null; flungArt().style.display = 'none'; return; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   // Big cartoon jaws drawn over the fish's mouth: open = 0 shut .. 1 wide.
@@ -308,6 +358,7 @@
     const heist = grudge.heist;
     grudge.heist = null;
     if (fakeCursor) fakeCursor.style.display = 'none';
+    if (flung && !fall) flung.style.display = 'none'; // still in his mouth: gone with him
     document.documentElement.classList.remove('fish-has-cursor');
     if (heist?.fish) {
       // He swims back in from the side he left by, pleased with himself.
@@ -358,12 +409,33 @@
         f.x += (tx - f.x) * Math.min(1, dt * 10);
         f.y += (ty - f.y) * Math.min(1, dt * 10);
         if (t >= .5) {
-          heist.phase = 'drag';
           heist.side = f.vx < 0 ? -1 : 1; // straight on, the way he's facing, without letting go
           heist.lastX = mouse.x; heist.lastY = mouse.y;
+          // A fancy animated cursor gets shaken off first; the plain arrow is what he keeps.
+          heist.phase = animatedCursor() ? 'shake' : 'drag';
+          heist.shakeAt = now;
+          heist.homeY = f.y;
           document.documentElement.classList.add('fish-has-cursor');
           cursorArt().style.display = '';
           ding();
+        }
+      } else if (heist.phase === 'shake') {
+        // Thrash his head side to side for a second, then the animated cursor flies off.
+        const t = now - heist.shakeAt;
+        const fury = Math.min(1, t / .15);
+        const wobble = Math.sin(t * 52);
+        f.y = heist.homeY + (wobble * 16 * fury) / height;
+        f.x += (Math.sin(t * 37) * 5 * fury) / width;
+        f.vx = heist.side * .03;
+        const m = mouthOf(f);
+        const angle = heist.side * -20 + wobble * 38 * fury;
+        cursorArt().style.transform = `translate(${m.x - 2}px, ${m.y - 4}px) rotate(${angle}deg)`;
+        const cursor = animatedCursor();
+        if (cursor) placeFlung(cursor, m.x, m.y, angle * 1.3);
+        if (t >= 1 || !cursor) {
+          if (cursor) popOff(m.x, m.y, heist.side, angle * 1.3);
+          heist.phase = 'drag';
+          heist.lastX = mouse.x; heist.lastY = mouse.y;
         }
       } else if (heist.phase === 'drag') {
         // He pulls toward the edge; moving the mouse the other way tugs back,
@@ -607,7 +679,7 @@
         context.restore();
       }
       const heist = grudge.heist;
-      if (angry && heist && (heist.phase === 'bite' || heist.phase === 'drag')) {
+      if (angry && heist && (heist.phase === 'bite' || heist.phase === 'shake' || heist.phase === 'drag')) {
         const t = heist.phase === 'bite' ? elapsed - heist.biteAt : 1;
         // Opens over 0.3 s, holds, then snaps shut at 0.42 s and stays clamped.
         const open = heist.phase === 'drag' ? 0 : t < .3 ? t / .3 : t < .42 ? 1 : Math.max(0, 1 - (t - .42) / .06);
