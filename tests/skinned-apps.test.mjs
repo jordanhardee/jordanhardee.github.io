@@ -65,3 +65,17 @@ test('tapping the glass annoys a fish, who dings, glares and eventually steals t
   assert.match(tank, /event\.key === 'Escape' && grudge\.heist/);
   assert.doesNotMatch(tank, /window\.__grudge/);
 });
+
+test('apps load their files the first time they open, not with the page', () => {
+  const lazy = read('js/lazy-apps.js');
+  const opener = read('js/module-fullscreen.js');
+  for (const file of ['js/jpod.js', 'css/jpod.css', 'js/messenger.js', 'css/messenger.css', 'js/media-player.js', 'css/player.css',
+    'assets/era/visualizations.js', 'assets/era/classic.js', 'js/maze-saver.js', 'js/hacker-news.js', 'js/apod.js', 'js/threat-intel.js', 'js/daily-office.js']) {
+    assert.ok(!html.includes(`"${file}`), `${file} should not load with the page`);
+    assert.ok(lazy.includes(`'${file}?v=`), `${file} missing from js/lazy-apps.js`);
+  }
+  assert.ok(html.indexOf('js/lazy-apps.js') < html.indexOf('js/module-fullscreen.js'));
+  assert.match(opener, /const ready = window\.XPLazy\?\.ensure\(module\.dataset\.window\);/);
+  // Big images in closed windows wait until the window is shown.
+  assert.match(html, /<img loading="lazy" [^>]*src="assets\/era\/DisplayProperties\.png/);
+});

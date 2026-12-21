@@ -13,8 +13,10 @@ const manager = read('js/window-manager.js');
 const fullscreen = read('js/module-fullscreen.js');
 
 test('the iOS folder opens a free-standing iPod touch, not an XP window', () => {
-  assert.match(html, /<link rel="stylesheet" href="css\/jpod\.css\?v=/);
-  assert.match(html, /<script src="js\/jpod\.js\?v=/);
+  // The iPod's files load the first time it's needed (js/lazy-apps.js).
+  const lazy = readFileSync(new URL('../js/lazy-apps.js', import.meta.url), 'utf8');
+  assert.match(lazy, /jpod: \['css\/jpod\.css\?v=[^']+', 'js\/jpod\.js\?v=[^']+'\]/);
+  assert.match(lazy, /event\.detail\?\.window !== 'ios-device' \|\| loaded\('jpod'\)/);
   assert.doesNotMatch(html, /data-window="ios-device"/);
   assert.doesNotMatch(manager, /'ios-device'/);
   assert.match(html, /<div class="jpod-floating" id="jpod-floating" hidden>/);

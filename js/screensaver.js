@@ -66,13 +66,18 @@
     function size() {
       w = canvas.width = preview ? 1024 : host.clientWidth;
       h = canvas.height = preview ? 768 : host.clientHeight;
-      const create = window.XPSavers[kind];
+      const create = window.XPSavers?.[kind];
       if (create) {
         const saver = create(w, h, settings);
         step = dt => saver.frame(ctx, dt);
       } else step = (savers[kind] || savers.xp)(ctx, () => w, () => h);
     }
     size();
+    // The era savers load on first use (js/lazy-apps.js); until then the
+    // built-in one shows, then it switches over.
+    if (!window.XPSavers?.[kind] && !savers[kind] && window.XPLazy) {
+      window.XPLazy.ensure('savers')?.then(() => { if (canvas.isConnected) size(); }, () => {});
+    }
     const observer = new ResizeObserver(size);
     observer.observe(host);
     let previous = performance.now();

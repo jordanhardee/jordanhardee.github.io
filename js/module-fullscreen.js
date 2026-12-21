@@ -161,6 +161,15 @@
   }
 
   function openUnlockedApp(module) {
+    // Apps load their scripts and styles the first time they open (js/lazy-apps.js).
+    const ready = window.XPLazy?.ensure(module.dataset.window);
+    if (ready && !ready.loaded) {
+      if (module.dataset.loading) return;
+      module.dataset.loading = '1';
+      const go = () => { delete module.dataset.loading; openUnlockedApp(module); };
+      ready.then(go, error => { console.warn(error); go(); }); // open anyway if it couldn't load
+      return;
+    }
     module.classList.remove('module-closed', 'module-minimized');
     const iframe = module.querySelector('iframe[data-src]');
     if (iframe && !iframe.getAttribute('src')) iframe.src = iframe.dataset.src;

@@ -3559,3 +3559,6 @@ a.bitcoin-wallet-shortcut:focus-visible { outline:2px solid #fff15c; outline-off
 .title-pin[hidden], .title-pin.is-fallen { display: none; }
 .is-falling { pointer-events: none !important; will-change: translate, rotate; }
 .is-fallen { visibility: hidden !important; }
+
+/* Hourglass while an app loads for the first time (js/lazy-apps.js). */
+html.xp-busy, html.xp-busy * { cursor: progress !important; }
