@@ -121,7 +121,7 @@
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/limewire.png" alt=""><span>LimeWire</span></div>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/frostwire-small.png" alt=""><span>FrostWire</span></div>
           <button class="nostalgia-desktop-icon nostalgia-launcher" id="cmd-shortcut" data-launch="cmd-terminal" type="button" title="Open simulated Windows Command Prompt"><img src="assets/nostalgia/xp/cmd-small.png" alt=""><span>CMD</span></button>
-          <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/utorrent.png" alt=""><span>µTorrent</span></div>
+          <button class="nostalgia-desktop-icon nostalgia-launcher torrent-shortcut" id="torrent-shortcut" data-launch="torrent" type="button" title="Open TorrentXP, a torrent client that runs in your browser"><img src="assets/nostalgia/xp/utorrent.png" alt=""><span>µTorrent</span></button>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/word.png" alt=""><span>Word 2003</span></div>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/powerpoint.png" alt=""><span>PowerPoint</span></div>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/publisher.png" alt=""><span>Publisher</span></div>
@@ -461,6 +461,16 @@
           </div>
         </div>
         <div class="xp-app-footer"><span>Z &amp; / FLIPPERS · SPACE PLUNGER · F2 NEW GAME</span><a href="./pinball.html?v=20261220-pinball-errors" target="_blank" rel="noopener noreferrer">⛶ OPEN IN NEW TAB</a></div>
+      </section>
+      <section class="xp-app-window torrent-panel module-closed" data-window="torrent" aria-labelledby="torrent-heading">
+        <div class="xp-app-header">
+          <h2 id="torrent-heading"><img class="xp-torrent-icon" src="torrent/icon.svg" alt=""> TorrentXP</h2>
+          <span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize TorrentXP">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize TorrentXP">□</button><button class="xp-close module-close-button" type="button" aria-label="Close TorrentXP">×</button></span>
+        </div>
+        <div class="xp-app-body torrent-body">
+          <iframe id="torrent-frame" title="TorrentXP, a WebTorrent client running in your browser" data-src="./torrent/index.html?v=20261221-1" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
+        </div>
+        <div class="xp-app-footer"><span>WEBRTC PEERS ONLY · CLOSING STOPS ALL TRANSFERS</span><a href="./torrent/index.html?v=20261221-1" target="_blank" rel="noopener noreferrer">⛶ OPEN IN NEW TAB</a></div>
       </section>
       <section class="xp-app-window qube-manager module-closed" data-window="qube-manager" aria-labelledby="qube-manager-heading">
         <div class="xp-app-header">
@@ -1280,6 +1290,7 @@
         <button class="xp-task-button module-task-hidden" type="button" data-window="cursor-phreak" aria-label="Restore CursorPhreak" aria-pressed="false"><img class="xp-task-image-icon" src="assets/cursors/arrow-2.png" alt=""><span class="xp-task-label">CursorPhreak</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="club-penguin" aria-label="Restore Club Penguin" aria-pressed="false"><img class="xp-task-image-icon" src="assets/nostalgia/club-penguin/orange-penguin.png" alt=""><span class="xp-task-label">Club Penguin.exe</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="doom" aria-label="Restore DOOM" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/doom.svg" alt=""><span class="xp-task-label">DOOM.exe</span></button>
+        <button class="xp-task-button module-task-hidden" type="button" data-window="torrent" aria-label="Restore TorrentXP" aria-pressed="false"><img class="xp-task-image-icon" src="torrent/icon.svg" alt=""><span class="xp-task-label">TorrentXP</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="space-cadet-pinball" aria-label="Restore 3D Pinball" aria-pressed="false"><img class="xp-task-image-icon" src="assets/nostalgia/xp/space-cadet-pinball.png" alt=""><span class="xp-task-label">3D Pinball</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="qube-manager" aria-label="Restore Qube Manager" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/linux/qubes-logo.png" alt=""><span class="xp-task-label">Qube Manager</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="linux-files" aria-label="Restore Home Folder" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/linux/user-home.png" alt=""><span class="xp-task-label">Home Folder</span></button>
