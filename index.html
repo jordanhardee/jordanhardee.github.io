@@ -6,7 +6,7 @@
     <link rel="icon" href="/assets/img/icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Jordan's personal website.">
-    <link rel="stylesheet" href="css/style.css?v=desk-layout-4-taskbar-1">
+    <link rel="stylesheet" href="css/style.css?v=ie-tabs-1">
     <link rel="stylesheet" href="css/luna.css?v=tank-1">
     <link rel="stylesheet" href="css/player.css?v=rtm-8">
     <link rel="stylesheet" href="css/linux-themes.css?v=tank-1">
@@ -292,8 +292,8 @@
             <button id="ie-home" type="button" title="SmolNet Portal home"><span class="ie-home-icon" aria-hidden="true"></span> <span>Home</span></button>
             <button id="ie-refresh" type="button" title="Reload the current portal page">↻ <span>Refresh</span></button>
             <label for="ie-address">Address</label>
-            <input id="ie-address" type="text" value="https://portal.mozz.us/" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Gemini, Gopher, or SmolNet Portal URL">
-            <button type="submit" title="Browse with SmolNet Portal">Go <span aria-hidden="true">➜</span></button>
+            <input id="ie-address" type="text" value="https://portal.mozz.us/" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Web, Gemini or Gopher address">
+            <button type="submit" title="Go to this address">Go <span aria-hidden="true">➜</span></button>
           </form>
           <div class="ie-nostalgia-scroll" aria-label="Vintage MyWebSearch toolbar; Cursor Mania opens CursorPhreak, other buttons are decorative">
             <div class="ie-nostalgia-toolbar-art">
@@ -329,11 +329,15 @@
             </div>
           </div>
         </div>
+          <div class="ie-tabstrip" id="ie-tabstrip" role="tablist" aria-label="Internet Explorer tabs">
+            <button class="ie-new-tab" id="ie-new-tab" type="button" aria-label="New tab" title="New Tab"><span aria-hidden="true"></span></button>
+          </div>
         <div class="xp-app-body ie-browser-body">
-          <iframe id="ie-portal-frame" title="SmolNet Portal for Gemini, Gopher, Finger, Spartan, Nex and other small internet protocols" data-src="https://portal.mozz.us/" referrerpolicy="no-referrer" loading="lazy"></iframe>
+          <div class="ie-info-bar" id="ie-info-bar" role="status" hidden><span class="ie-info-icon" aria-hidden="true"></span><span class="ie-info-text">Some websites won't open inside Internet Explorer here. If this page stays blank, open it in a new window.</span><a id="ie-info-open" href="https://portal.mozz.us/" target="_blank" rel="noopener noreferrer">Open in New Window</a><button id="ie-info-close" type="button" aria-label="Hide the Information Bar">×</button></div>
+          <iframe id="ie-portal-frame" title="SmolNet Portal for Gemini, Gopher, Finger, Spartan, Nex and other small internet protocols" data-src="https://portal.mozz.us/" referrerpolicy="no-referrer" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" allow="fullscreen"></iframe>
           <div class="ie-browser-message" id="ie-browser-message" role="status" hidden></div>
         </div>
-        <div class="xp-app-footer"><span>SMOLNET PORTAL · CURSOR MANIA OPENS CURSORPHREAK · EXTERNAL PAGES KEEP THEIR OWN CURSORS</span><a href="https://portal.mozz.us/" target="_blank" rel="noopener noreferrer">OPEN IN NEW TAB</a></div>
+        <div class="xp-app-footer"><span>SMOLNET PORTAL · CURSOR MANIA OPENS CURSORPHREAK · EXTERNAL PAGES KEEP THEIR OWN CURSORS</span><a id="ie-open-external" href="https://portal.mozz.us/" target="_blank" rel="noopener noreferrer">OPEN IN NEW TAB</a></div>
       </section>
       <section class="xp-app-window internet-explorer-panel biblio-panel module-closed" data-window="biblio" aria-labelledby="biblio-heading">
         <div class="xp-app-header">
@@ -1066,7 +1070,7 @@
               <span class="xp-menu-label"><strong>Biblio</strong><small>in Internet Explorer</small></span>
             </button>
             <button class="xp-menu-item" type="button" data-open-window="news"><img class="xp-app-icon xp-art" src="assets/xp-icons/news.svg" alt=""><span class="xp-menu-label"><strong>News</strong></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="internet-explorer"><img class="xp-menu-image-icon xp-ie-image" src="assets/nostalgia/xp/internet-explorer-6.png" alt=""><span class="xp-menu-label"><strong>Internet Explorer</strong><small>SmolNet · Gemini &amp; Gopher</small></span></button>
+            <button class="xp-menu-item" type="button" data-open-window="internet-explorer"><img class="xp-menu-image-icon xp-ie-image" src="assets/nostalgia/xp/internet-explorer-6.png" alt=""><span class="xp-menu-label"><strong>Internet Explorer</strong><small>Tabbed · Web, Gemini &amp; Gopher</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="wikipedia-featured"><img class="xp-app-icon xp-art" src="assets/xp-icons/wikipedia.svg" alt=""><span class="xp-menu-label"><strong>Wikipedia Article of the Day</strong></span></button>
           </div>
         </div>
@@ -1325,7 +1329,7 @@
     <script src="js/module-fullscreen.js?v=biblio-1"></script>
     <script src="js/window-text-size.js?v=20261029-first-launch"></script>
     <script src="js/window-manager.js?v=goatcounter-1"></script>
-    <script src="js/internet-explorer.js?v=20261221-biblio"></script>
+    <script src="js/internet-explorer.js?v=tabs-1"></script>
     <script src="js/cursor-phreak.js?v=biblio-1"></script>
     <script src="js/visitor-counter.js?v=20261221-goatcounter"></script>
     <script data-goatcounter="https://stats.jordanhardee.com/count" async src="https://stats.jordanhardee.com/count.js"></script>

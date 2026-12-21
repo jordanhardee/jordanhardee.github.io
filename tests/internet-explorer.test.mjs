@@ -40,74 +40,36 @@ test('The browser uses a real IE6-era icon in the title bar, Start menu and task
   assert.equal((html.match(/src="assets\/nostalgia\/xp\/internet-explorer-6\.png"/g) || []).length, 6); // IE: title, 2 Start entries, taskbar. Biblio: title, taskbar.
 });
 
-test('Address, Back and Home navigate the gateway without leaving the XP desktop on first launch', () => {
-  const events = new Map();
-  function element(id, props = {}) {
-    return {
-      hidden: true,
-      addEventListener(type, fn) { events.set(`${id}:${type}`, fn); },
-      ...props,
-    };
-  }
-  const frame = element('frame', { src: '', getAttribute(key) { return key === 'src' ? this.src : null; } });
-  const form = element('form');
-  const address = element('address', { value: 'gemini://geminiprotocol.net/docs/' });
-  const message = element('message', { textContent: '' });
-  const back = element('back', { disabled: false });
-  const home = element('home');
-  const refresh = element('refresh');
-  const byId = {
-    'ie-portal-frame': frame,
-    'ie-address-form': form,
-    'ie-address': address,
-    'ie-browser-message': message,
-    'ie-back': back,
-    'ie-home': home,
-    'ie-refresh': refresh,
-  };
-  const document = {
-    getElementById(id) { return byId[id]; },
-    addEventListener(type, fn) { events.set(`document:${type}`, fn); },
-  };
-  let backCalls = 0;
-  const window = { history: { back() { backCalls += 1; } } };
-  vm.runInNewContext(script, { document, URL, Set, window });
-  const submit = () => events.get('form:submit')({ preventDefault() {} });
+test('The address bar opens web pages directly and small-internet addresses through the SmolNet gateway', () => {
+  const body = script.slice(script.indexOf('  function resolve(value) {'), script.indexOf('  const isPortal ='));
+  const resolve = vm.runInNewContext(`const home = 'https://portal.mozz.us/';
+    const protocols = new Set(['gemini:', 'gopher:', 'finger:', 'spartan:', 'text:', 'nex:', 'scroll:']);
+    ${body}; resolve`, { URL, Set, String, window: { location: { origin: 'https://jordanhardee.com' } } });
+  assert.equal(resolve('gemini://geminiprotocol.net/docs/'), 'https://portal.mozz.us/gemini/geminiprotocol.net/docs/');
+  assert.equal(resolve('gopher://gopher.floodgap.com/1/'), 'https://portal.mozz.us/gopher/gopher.floodgap.com/1/');
+  assert.equal(resolve('https://news.ycombinator.com/'), 'https://news.ycombinator.com/');
+  assert.equal(resolve('http://example.com/a'), 'https://example.com/a', 'http is upgraded so the page can load');
+  assert.equal(resolve('en.wikipedia.org/wiki/IE7'), 'https://en.wikipedia.org/wiki/IE7');
+  assert.equal(resolve('javascript:alert(1)'), null);
+  assert.equal(resolve('data:text/html,hi'), null);
+  assert.equal(resolve('https://user:pw@example.com/'), null);
+  assert.equal(resolve('hello'), null);
+});
 
-  assert.equal(back.disabled, true);
-  events.get('back:click')();
-  assert.equal(backCalls, 0);
-  submit();
-  events.get('frame:load')();
-  assert.equal(back.disabled, true);
-  assert.equal(frame.src, 'https://portal.mozz.us/gemini/geminiprotocol.net/docs/');
-  assert.equal(message.hidden, true);
-  address.value = 'gopher://gopher.floodgap.com/1/';
-  submit();
-  events.get('frame:load')();
-  assert.equal(back.disabled, false);
-  assert.equal(frame.src, 'https://portal.mozz.us/gopher/gopher.floodgap.com/1/');
-  events.get('back:click')();
-  assert.equal(backCalls, 1);
-  events.get('frame:load')();
-  assert.equal(back.disabled, true);
-
-  address.value = 'https://evil.example/';
-  submit();
-  assert.equal(frame.src, 'https://portal.mozz.us/gopher/gopher.floodgap.com/1/');
-  assert.equal(message.hidden, false);
-
-  address.value = 'https://portal.mozz.us.evil.example/';
-  submit();
-  assert.equal(message.hidden, false);
-  events.get('home:click')();
-  assert.equal(frame.src, 'https://portal.mozz.us/');
-  assert.equal(address.value, 'https://portal.mozz.us/');
-  events.get('refresh:click')();
-  assert.equal(frame.src, 'https://portal.mozz.us/');
-  events.get('document:xp:closed')({ detail: { window: 'internet-explorer' } });
-  assert.equal(address.value, 'https://portal.mozz.us/');
-  assert.equal(back.disabled, true);
+test('Internet Explorer has IE7-style tabs and opens app-window links as new tabs', () => {
+  assert.match(html, /<div class="ie-tabstrip" id="ie-tabstrip" role="tablist" aria-label="Internet Explorer tabs">/);
+  assert.match(html, /id="ie-new-tab" type="button" aria-label="New tab"/);
+  assert.match(html, /id="ie-info-bar" role="status" hidden>/);
+  assert.match(html, /id="ie-portal-frame"[^>]+sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"/);
+  assert.doesNotMatch(html.match(/<iframe id="ie-portal-frame"[^>]+>/)?.[0] || '', /allow-top-navigation/);
+  assert.match(script, /const MAX_TABS = 12;/);
+  assert.match(script, /Closing the last tab closes Internet Explorer, as in IE7\./);
+  assert.match(script, /document\.addEventListener\('ie:open-url'/);
+  assert.match(script, /const keepOwnLinks = new Set\(\['internet-explorer', 'biblio'\]\);/);
+  assert.match(script, /event\.metaKey \|\| event\.ctrlKey \|\| event\.shiftKey \|\| event\.altKey/);
+  assert.match(script, /link\.target !== '_blank'/);
+  assert.match(css, /\.ie-tab\.is-active \{/);
+  assert.match(css, /\.ie-info-bar \{[^}]*background:#ffffe1/);
 });
 
 test('Biblio opens in its own Internet Explorer window instead of a new tab', () => {
