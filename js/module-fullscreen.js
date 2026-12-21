@@ -38,6 +38,8 @@
       'blackjack': 'Blackjack',
       'brainrot-slots': 'Brainrot Bonanza',
       'todo-folder': 'To Do',
+      messenger: 'Sign On',
+      'messenger-im': 'Instant Message',
       'solitaire': 'Solitaire',
       'chess': 'Chess',
       'unit-converter': 'Unit Converter',

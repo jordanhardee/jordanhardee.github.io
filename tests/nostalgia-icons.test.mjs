@@ -16,8 +16,9 @@ test('all vintage app icons, Floppa, and the Club Penguin penguins use local PNG
   // title bar and taskbar icon). The Space Cadet Pinball icon appears on the
   // desktop, in its title bar, in Start > Games, and on the taskbar. The
   // jailbreak icons now sit on the iPod, which draws them from js/jpod.js.
-  assert.equal(requested.length, 25);
-  assert.equal(new Set(requested).size, 20);
+  // AIM became JH Messenger, with its own goldfish artwork (assets/messenger/).
+  assert.equal(requested.length, 24);
+  assert.equal(new Set(requested).size, 19);
   for (const relativePath of requested) {
     assert.ok(existsSync(join(root, relativePath)), `${relativePath} is missing`);
     const bytes = readFileSync(join(root, relativePath));
