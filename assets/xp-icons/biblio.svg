@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="green" cx="27%" cy="19%" r="81%"><stop stop-color="#c8ffb0"/><stop offset=".48" stop-color="#2fb52f"/><stop offset="1" stop-color="#0b5a12"/></radialGradient>
+<radialGradient id="spine" cx="27%" cy="19%" r="81%"><stop stop-color="#7fe06a"/><stop offset=".55" stop-color="#16851d"/><stop offset="1" stop-color="#05380a"/></radialGradient>
+<radialGradient id="paper" cx="27%" cy="19%" r="81%"><stop stop-color="#ffffff"/><stop offset=".48" stop-color="#fbfaf0"/><stop offset="1" stop-color="#d9d2b0"/></radialGradient>
+<radialGradient id="gold" cx="27%" cy="19%" r="81%"><stop stop-color="#fffabe"/><stop offset=".48" stop-color="#ffc233"/><stop offset="1" stop-color="#c15c06"/></radialGradient>
+<filter id="relief" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+  <feDropShadow result="base" dx="0.8" dy="1.2" stdDeviation=".45" flood-color="#10214c" flood-opacity=".85"/>
+  <feSpecularLighting in="SourceAlpha" surfaceScale="2" specularConstant=".65" specularExponent="28" lighting-color="white" result="rim">
+    <feDistantLight azimuth="225" elevation="48"/>
+  </feSpecularLighting>
+  <feComposite in="rim" in2="SourceAlpha" operator="in" result="edge"/>
+  <feMerge><feMergeNode in="base"/><feMergeNode in="edge"/></feMerge>
+</filter>
+</defs>
+<g filter="url(#relief)">
+  <!-- pages seen from the fore-edge -->
+  <path d="M13 8 41 5 43 39 15 43Z" fill="url(#paper)" stroke="#7d7558"/>
+  <path d="M41 9 42.5 37M39.5 8 41 38" fill="none" stroke="#bdb38e" stroke-width=".8"/>
+  <!-- Esperanto-green cover -->
+  <path d="M6 9 38 6 40 41 8 45Z" fill="url(#green)" stroke="#063a0c"/>
+  <!-- spine -->
+  <path d="M6 9 11 8.5 13 44.4 8 45Z" fill="url(#spine)" stroke="#063a0c"/>
+  <path d="M7.5 15 12 14.6M8 38 12.6 37.6" stroke="#ffd34a" stroke-width="1.3" fill="none"/>
+  <!-- white canton with the green star, like the Esperanto flag -->
+  <path d="M16 12 29 11 29.8 23.5 16.6 24.6Z" fill="#fff" stroke="#0b5a12"/>
+  <path d="M22.9 13.4 24.3 16.9 28 17 25.1 19.3 26.2 22.8 23.1 20.8 20.1 23 21.1 19.4 18.1 17.3 21.8 17.1Z" fill="#139c1b" stroke="#085e0e" stroke-width=".6"/>
+  <!-- gold title plate -->
+  <path d="M17 29 34 27.8 34.5 33.5 17.4 34.8Z" fill="url(#gold)" stroke="#8a4107"/>
+  <path d="M20 31.6 31.5 30.8" stroke="#8a4107" stroke-width="1.2" fill="none"/>
+  <!-- gloss -->
+  <path d="M13 10.5Q24 8.5 36 8" stroke="#e6ffd8" stroke-width="1.6" fill="none" opacity=".8"/>
+</g>
+</svg>

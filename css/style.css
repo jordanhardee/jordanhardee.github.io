@@ -2150,10 +2150,16 @@ body .desktop-site-title {
   width: 100%;
   margin: 0;
   padding: 3px 8px 8px;
-  background: linear-gradient(#000b35c4, #00104980 75%, transparent);
+  background: none;
+  pointer-events: none;
   font: clamp(20px, 3.4vw, 40px)/1.25 "Mario", Tahoma, sans-serif;
   letter-spacing: -.02em;
   text-align: center;
+}
+
+/* Sit the title a little way down the desktop, not jammed against the top edge. */
+@media (min-width: 651px) {
+  body .desktop-site-title { top: clamp(14px, 3.2vh, 34px); }
 }
 
 /* A real stateful XP-style toggle in Start. */
@@ -3380,6 +3386,12 @@ html.desktop-dragging *,html.ipod-swiping * {user-select:none!important;-webkit-
 .xp-app-shortcut.is-selected .xp-app-shortcut-label { background: #316ac5; text-shadow: none; outline: 1px dotted #c9dcff; outline-offset: -1px; }
 .xp-app-shortcut:focus-visible { outline: 1px dotted #fff; outline-offset: -1px; }
 body .desktop-app-icons [data-app="space-cadet-pinball"] { display: none; }
+/* Guestbook sits on its own in the top-right corner of the XP desktop. */
+html:is(:not([data-desktop]),[data-desktop=xp]) .desktop-icon-museum .desktop-app-icons > [data-app="guestbook"] {
+  position: fixed;
+  top: 56px;
+  right: 10px;
+}
 @media (max-width: 1060px), (max-height: 730px) {
   .desktop-icon-museum .desktop-app-icons {--cell:74px;--row:70px;--art:40px;--caption:10px}
   .desktop-icon-museum .xp-draggable-icon {gap:2px;touch-action:pan-y}

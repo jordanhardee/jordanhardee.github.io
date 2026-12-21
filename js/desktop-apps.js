@@ -70,7 +70,7 @@
     const cell = parseFloat(style.getPropertyValue('--cell'));
     const row = parseFloat(style.getPropertyValue('--row'));
     const count = [...desk.querySelectorAll(':scope > :not(#linux-desktop), #linux-desktop > button')]
-      .filter(el => getComputedStyle(el).display !== 'none').length;
+      .filter(el => { const st = getComputedStyle(el); return st.display !== 'none' && st.position !== 'fixed'; }).length;
     const rows = Math.max(1, Math.floor(desk.clientHeight / row));
     const limit = Math.max(1, Math.floor(innerWidth * .57 / cell));
     const columns = Math.min(limit, Math.ceil(count / rows));
