@@ -3453,3 +3453,7 @@ img.xp-art, .xp-app-shortcut img.xp-art {
 .desktop-app-icons .xp-draggable-icon.is-selected > span:last-child {
   color:white;background:var(--active);text-shadow:none;outline:1px dotted #fff;outline-offset:-1px;
 }
+
+/* Bitcoin Wallet desktop icon: a link, so it opens in a new tab like any other. */
+a.bitcoin-wallet-shortcut { color:inherit; text-decoration:none; text-shadow:inherit; cursor:pointer; }
+a.bitcoin-wallet-shortcut:focus-visible { outline:2px solid #fff15c; outline-offset:1px; }

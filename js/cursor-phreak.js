@@ -5,7 +5,8 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const launcher = $('ie-cursor-phreak'), tree = $('cursor-phreak-tree');
+  // Every Internet Explorer window (SmolNet and Biblio) carries the MyWebSearch toolbar's Cursor Mania button.
+  const launchers = [...document.querySelectorAll('.ie-cursor-phreak-hotspot')], launcher = launchers[0], tree = $('cursor-phreak-tree');
   const grid = $('cursor-phreak-grid'), status = $('cursor-phreak-status');
   const code = $('cursor-phreak-code'), image = $('cursor-phreak-current-img');
   const cssButton = $('cursor-phreak-css'), jsButton = $('cursor-phreak-js');
@@ -264,7 +265,7 @@
         if (selectedId !== id) return;
         image.src = url;
       }).catch(() => {});
-      launcher.title = `Cursor Mania — cursor #${id} active`;
+      for (const button of launchers) button.title = `Cursor Mania — cursor #${id} active`;
       updateSelection();
       say(`Cursor #${id} selected${cursor.frames.length > 1 ? ` · ${cursor.frames.length} animated frames` : ''} · refresh to reset`);
     } catch (error) {
@@ -278,7 +279,7 @@
   function resetCursor() {
     ++generation; stopAnimation(); selectedId = null; pendingId = null; snippets = null;
     image.hidden = true; image.removeAttribute('src');
-    launcher.title = 'Cursor Mania — choose a cursor';
+    for (const button of launchers) button.title = 'Cursor Mania — choose a cursor';
     document.documentElement.classList.remove('cursorphreak-active');
     document.documentElement.style.removeProperty('--cursorphreak-cursor');
     updateSelection(); say('Default cursor restored.');
@@ -361,7 +362,7 @@
     return loading;
   }
 
-  launcher.addEventListener('click', () => {
+  for (const button of launchers) button.addEventListener('click', () => {
     document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: 'cursor-phreak' } }));
     loadCatalog();
   });

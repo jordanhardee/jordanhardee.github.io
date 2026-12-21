@@ -6,7 +6,7 @@
     <link rel="icon" href="/assets/img/icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Jordan's personal website.">
-    <link rel="stylesheet" href="css/style.css?v=mixed-1">
+    <link rel="stylesheet" href="css/style.css?v=wallet-1">
     <link rel="stylesheet" href="css/luna.css?v=tank-1">
     <link rel="stylesheet" href="css/player.css?v=rtm-8">
     <link rel="stylesheet" href="css/linux-themes.css?v=tank-1">
@@ -136,6 +136,7 @@
           </button>
           <button class="nostalgia-desktop-icon nostalgia-launcher club-penguin-shortcut" id="club-penguin-shortcut" data-launch="club-penguin" type="button" title="Play Club Penguin.exe"><img src="assets/nostalgia/club-penguin/orange-penguin.png" alt=""><span>Club Penguin</span></button>
           <button class="nostalgia-desktop-icon nostalgia-launcher xp-folder-shortcut" id="ios-folder-shortcut" data-launch="ios-device" type="button" title="Open iPod touch"><img src="assets/xp-icons/ipod-touch.svg" alt=""><span>iOS</span></button>
+          <a class="nostalgia-desktop-icon bitcoin-wallet-shortcut" id="bitcoin-wallet-shortcut" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer" title="Bitcoin Wallet — open your wallet"><img src="assets/xp-icons/bitcoin-wallet.svg" alt=""><span>Bitcoin Wallet</span></a>
         </div>
       </section>
       <section class="nostalgia-icon-section nostalgia-mac-section" aria-label="Additional classic application shortcuts">
@@ -346,6 +347,39 @@
             <input id="biblio-address" type="text" value="https://biblio.jordanhardee.com/" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Biblio address">
             <button type="submit" title="Go to this Biblio address">Go <span aria-hidden="true">➜</span></button>
           </form>
+          <div class="ie-nostalgia-scroll" aria-label="Vintage MyWebSearch toolbar; Cursor Mania opens CursorPhreak, other buttons are decorative">
+            <div class="ie-nostalgia-toolbar-art">
+              <span class="ie-mws-brand" aria-hidden="true"><span class="ie-mws-my">my</span><strong>web</strong><span class="ie-mws-search-name">search</span><span class="ie-mws-caret"></span></span>
+              <span class="ie-mws-query" aria-hidden="true"></span>
+              <span class="ie-mws-search" aria-hidden="true"><svg viewBox="0 0 18 18" fill="none"><circle cx="7" cy="7" r="5" stroke="#587c94" stroke-width="2"/><path d="m11 11 5 5" stroke="#587c94" stroke-width="2"/></svg>Search<span class="ie-mws-caret"></span></span>
+              <span class="ie-mws-separator" aria-hidden="true"></span>
+              <span class="ie-mws-tool" aria-hidden="true"><svg class="ie-mws-monitor-icon" aria-hidden="true" width="16" height="17" viewBox="0 0 16 17">
+                <defs><linearGradient id="biblio-mws-crt"><stop stop-color="#3e8de0"/><stop offset=".53" stop-color="#174682"/><stop offset="1" stop-color="#08172f"/></linearGradient></defs>
+                <path fill="#ccc" stroke="#555" d="M6.5 12v2l-3 1v1h10v-1l-3-1v-2"/>
+                <rect x=".5" y=".5" width="15" height="12" rx="1" fill="#bdbdbd" stroke="#444"/>
+                <path fill="white" d="M1 1h14v1H2v9H1zM5 15h6v1H5z"/>
+                <rect x="2" y="2" width="12" height="9" rx="1" fill="#10151f"/>
+                <path fill="url(#biblio-mws-crt)" d="M3 3h10v7H3z"/><path fill="#57ec66" d="M12 11h2v1h-2z"/>
+              </svg>Screensavers</span>
+              <span class="ie-mws-tool" aria-hidden="true"><svg class="ie-mws-smiley-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <circle cx="8" cy="8" r="7.5" stroke="#171600" fill="#ffff58"/>
+                <path d="M2 5Q6-2 13 4" stroke="white" fill="none"/>
+                <path d="M5 3.5h1v5H5zm4 0h1v5H9z"/>
+                <path d="M3 8q4 10 10 0m-11 1 2-1m8 0 2 1" fill="none" stroke="#111"/>
+              </svg>Smiley Central</span>
+              <button id="biblio-cursor-phreak" class="ie-mws-tool ie-cursor-phreak-hotspot" type="button" aria-label="Cursor Mania — choose a cursor" title="Cursor Mania — choose a cursor"><svg class="ie-cursor-phreak-preview" aria-hidden="true" width="13" height="18" viewBox="0 0 13 18">
+                <defs><linearGradient id="biblio-mws-arrow" x2="1" y2=".35"><stop stop-color="#76d9fa"/><stop offset="1" stop-color="#106495"/></linearGradient></defs>
+                <path fill="url(#biblio-mws-arrow)" stroke="#10151d" d="M.5 1.2 11 11.5H5.5l-5 5z"/>
+                <path stroke="#d2faff" d="M1.5 4v10"/>
+              </svg><span class="ie-cursor-phreak-label" aria-hidden="true">Cursor Mania</span></button>
+              <span class="ie-mws-tool" aria-hidden="true"><svg class="ie-mws-info-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <defs><radialGradient id="biblio-mws-blue" cx=".3" cy=".25" r=".8"><stop stop-color="#155ea1"/><stop offset="1" stop-color="#001644"/></radialGradient></defs>
+                <circle cx="8" cy="8" r="8" fill="url(#biblio-mws-blue)"/>
+                <path fill="white" d="M7 2h2v2H7zM6 6h3v6h1v1H6v-1h1V7H6z"/>
+              </svg>My Info</span>
+              <span class="ie-mws-more" aria-hidden="true">»</span>
+            </div>
+          </div>
         </div>
         <div class="xp-app-body ie-browser-body">
           <iframe id="biblio-frame" title="Biblio" data-src="https://biblio.jordanhardee.com/" referrerpolicy="no-referrer" loading="lazy"></iframe>
@@ -1282,7 +1316,7 @@
     <script src="js/window-text-size.js?v=20261029-first-launch"></script>
     <script src="js/window-manager.js?v=biblio-1"></script>
     <script src="js/internet-explorer.js?v=20261221-biblio"></script>
-    <script src="js/cursor-phreak.js?v=20261104-fixed-toolbar-icon"></script>
+    <script src="js/cursor-phreak.js?v=biblio-1"></script>
     <script src="js/visitor-counter.js?v=20261104-visitor-counter"></script>
     <script src="js/nostalgia-apps.js?v=20261103-kali-sana"></script>
     <script src="js/space-cadet-pinball.js?v=20261220-self-hosted-pinball"></script>

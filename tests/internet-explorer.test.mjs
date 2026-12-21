@@ -122,3 +122,17 @@ test('Biblio opens in its own Internet Explorer window instead of a new tab', ()
   assert.match(script, /const home = 'https:\/\/biblio\.jordanhardee\.com\/';/);
   assert.match(script, /event\.detail\?\.window !== 'biblio'/);
 });
+
+test('Biblio carries the MyWebSearch toolbar with a working Cursor Mania button', () => {
+  const biblio = html.slice(html.indexOf('data-window="biblio" aria-labelledby'), html.indexOf('id="biblio-frame"'));
+  assert.match(biblio, /class="ie-nostalgia-scroll"/);
+  assert.match(biblio, /id="biblio-cursor-phreak" class="ie-mws-tool ie-cursor-phreak-hotspot"/);
+  assert.doesNotMatch(biblio, /id="(ie-cursor-phreak|mws-crt|mws-arrow|mws-blue)"/, 'no duplicate ids');
+  const cursor = readFileSync(new URL('../js/cursor-phreak.js', import.meta.url), 'utf8');
+  assert.match(cursor, /querySelectorAll\('\.ie-cursor-phreak-hotspot'\)/);
+});
+
+test('The Bitcoin Wallet desktop icon rickrolls in a new tab', () => {
+  assert.match(html, /<a class="nostalgia-desktop-icon bitcoin-wallet-shortcut"[^>]+href="https:\/\/www\.youtube\.com\/watch\?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer"[^>]*><img src="assets\/xp-icons\/bitcoin-wallet\.svg" alt=""><span>Bitcoin Wallet<\/span><\/a>/);
+  assert.match(readFileSync(new URL('../assets/xp-icons/bitcoin-wallet.svg', import.meta.url), 'utf8'), /^<svg /);
+});
