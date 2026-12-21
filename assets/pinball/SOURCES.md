@@ -1,9 +1,10 @@
 # 3D Pinball for Windows – Space Cadet in the browser
 
 The original Windows pinball game, running in your browser from a WebAssembly
-build of a reverse-engineered source port. There is no game server, account or
-telemetry; options and high scores stay in your browser's local storage
-(IndexedDB) on this site.
+build of a reverse-engineered source port. There is no account or telemetry.
+Options stay in your browser's storage (IndexedDB) on this site; the High
+Scores table is shared between visitors and kept on the site's own server
+(`js/pinball-scores.js`, `infrastructure/pinball-scores/`).
 
 - Engine glue (`SpaceCadetPinball.js`), WebAssembly (`SpaceCadetPinball.wasm`)
   and bundled game data (`SpaceCadetPinball.data`):
