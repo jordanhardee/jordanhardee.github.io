@@ -2817,6 +2817,13 @@ body.solitaire-drag-active { cursor:grabbing !important; user-select:none; }
 .pinball-viewport iframe { position:absolute; left:0; top:0; display:block; width:600px; height:440px; border:0; background:#000; }
 .xp-pinball-icon { width:16px; height:16px; object-fit:contain; }
 .nostalgia-icon-grid .pinball-shortcut { cursor:pointer; }
+/* TorrentXP (torrent/index.html) runs in its own frame so its service worker
+   scope, styles and scripts stay contained. */
+.torrent-panel { width:min(940px,calc(100vw - 30px)); height:min(620px,calc(100dvh - 65px)); }
+.xp-app-window .torrent-body { margin:4px; background:#ece9d8; }
+.torrent-body iframe { display:block; width:100%; height:100%; border:0; background:#ece9d8; }
+.xp-torrent-icon { width:16px; height:16px; object-fit:contain; }
+.nostalgia-icon-grid .torrent-shortcut { cursor:pointer; }
 .nostalgia-icon-grid .pinball-shortcut .xp-desktop-shortcut-label { white-space:normal; }
 
 /* Libreboot boot screen (js/libreboot-boot.js). The head script adds

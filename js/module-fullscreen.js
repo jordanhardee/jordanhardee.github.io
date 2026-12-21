@@ -28,6 +28,7 @@
       'club-penguin': 'Club Penguin',
       doom: 'DOOM',
       'space-cadet-pinball': '3D Pinball',
+      torrent: 'TorrentXP',
       'control-panel': 'Control Panel',
       'qube-manager': 'Qube Manager', 'linux-files': 'Home Folder',
       'media-player': 'Windows Media Player',
