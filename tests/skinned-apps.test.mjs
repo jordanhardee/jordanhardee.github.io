@@ -51,7 +51,9 @@ test('the desktop collapses with the aquarium and the sign calls you a FISH MURD
   assert.match(collapse, /if \(stage === 5\) collapse\(\);/);
   assert.match(collapse, /else if \(stage === 0 \|\| stage === 7\) restore\(\);/);
   assert.match(collapse, /3 \* GRAVITY \/ \(2 \* swing\.length\)/);
-  assert.match(tank, /const gravity = 2600 \/ Math\.max\(300, height\);/);
+  // Fish go down with the water, strand and flop; they don't fall through the air.
+  assert.match(tank, /const empty = drain\.level >= floor - \.02;/);
+  assert.doesNotMatch(tank, /const gravity = 2600/);
 });
 
 test('tapping the glass annoys a fish, who dings, glares and eventually steals the pointer', () => {
@@ -59,7 +61,10 @@ test('tapping the glass annoys a fish, who dings, glares and eventually steals t
   assert.match(tank, /function knock\(\)/);
   assert.match(tank, /\[\[2093, \.22\], \[4186, \.07\], \[6279, \.03\]\]/); // high piano C7 ding
   assert.match(tank, /context\.fillStyle = '#ffd90f';\n\s+context\.fillText\('!', 0, 0\);/);
-  assert.match(tank, /grudge\.taps >= 4 && event\.pointerType === 'mouse' && !reducedMotion/);
+  assert.match(tank, /const ANNOYED_AT = 3;\n  const STEAL_AT = 6;/);
+  assert.match(tank, /if \(grudge\.taps < ANNOYED_AT\) return;/); // the first taps only knock
+  assert.match(tank, /grudge\.taps >= STEAL_AT && event\.pointerType === 'mouse' && !reducedMotion/);
+  assert.match(tank, /!press\.moved && performance\.now\(\) - press\.at < 500/); // drags don't count
   assert.match(tank, /'html\.fish-has-cursor, html\.fish-has-cursor \* \{ cursor: none !important; \}'/);
   assert.match(tank, /if \(now - \(heist\.at0 \?\? now\) > 14\) endHeist\(\);/); // never keeps the pointer for long
   assert.match(tank, /event\.key === 'Escape' && grudge\.heist/);

@@ -66,38 +66,28 @@
     if (f.removed || !f.flight) return false;
     const flight = f.flight;
     if (drain.stage === 5) {
-      // The whole front is open. Each fish keeps swimming until the falling
-      // waterline passes it, then drops under real gravity, tumbling. It
-      // bounces and flops on the gravel, and the last of the water washes it
-      // off the bottom of the screen.
+      // The whole front is open and the water rushes out. Fish don't fall
+      // through the air: they stay in the water and go down with it (the
+      // normal swim code keeps each one under the dropping surface). When the
+      // tank is empty they're stranded, flopping on the gravel, and the last
+      // rush of water carries them off the bottom of the screen.
       if (drain.progress >= 1) { f.removed = true; f.pose = null; return true; }
-      if (!flight.fall) {
-        const below = drain.level + .015 < f.y;
-        if (below && drain.progress < flight.delay + .5) return false;
-        flight.fall = { x: f.x, y: f.y, vx: (Math.sin(f.phase * 3.1) * .12 + f.vx * 3), vy: -.04, rot: 0,
-          vr: (Math.cos(f.phase * 2.3) > 0 ? 1 : -1) * (2.5 + (f.phase % 1) * 3), bounces: 0 };
-      }
-      const fall = flight.fall;
-      const step = Math.min(.05, dt);
-      const gravity = 2600 / Math.max(300, height); // px/s² in screen fractions
-      fall.vy += gravity * step;
-      fall.x += fall.vx * step;
-      fall.y += fall.vy * step;
-      fall.rot += fall.vr * step;
       const floor = .9;
-      if (drain.progress < .82 && fall.y > floor && fall.vy > 0) {
-        fall.y = floor;
-        fall.bounces++;
-        fall.vy = fall.bounces < 3 ? -fall.vy * (.42 - fall.bounces * .1) : 0;
-        fall.vr = (fall.vr > 0 ? -1 : 1) * (4 + fall.bounces * 2); // flop
-        fall.vx *= .5;
-      }
-      if (fall.bounces >= 3 && drain.progress < .82) {
-        fall.y = floor;
-        fall.rot = Math.PI / 2 + Math.sin(elapsed * 22 + f.phase) * .5; // flopping on its side
-      }
-      if (fall.y > 1.3) { f.removed = true; f.pose = null; return true; }
-      f.pose = { x: fall.x, y: fall.y, rotation: fall.rot, scale: 1, outflow: true };
+      const empty = drain.level >= floor - .02;
+      if (!empty && !flight.stranded) return false;
+      if (!flight.stranded) flight.stranded = { x: f.x, y: Math.min(f.y, floor), at: drain.progress, side: f.vx < 0 ? -1 : 1 };
+      const st = flight.stranded;
+      const settle = Math.min(1, (drain.progress - st.at) / .08);
+      const flop = Math.sin(elapsed * (9 + (f.phase % 1) * 5) + f.phase * 4);
+      const hop = Math.max(0, flop) * .012 * (1 - Math.min(1, (drain.progress - st.at) / .5));
+      // Washed out: the last of the water slides them down and away.
+      const wash = Math.max(0, Math.min(1, (drain.progress - .86) / .14));
+      const slide = wash * wash;
+      const y = st.y + (floor - st.y) * settle - hop + slide * .45;
+      const x = st.x + st.side * slide * .08;
+      if (y > 1.25) { f.removed = true; f.pose = null; return true; }
+      // Lying on its side and flipping its tail, like a fish out of water.
+      f.pose = { x, y, rotation: st.side * (.55 + flop * .35) * settle, scale: 1, outflow: true };
       return true;
     }
     const p = Math.max(0, Math.min(1, (drain.progress - flight.delay) / flight.duration));
@@ -217,15 +207,21 @@
     return { x: f.x * width + facing * w * .46, y: f.y * height + Math.sin(elapsed * 1.4 + f.phase) * 7 };
   }
 
+  // Every tap knocks. The third tap in a row (each within 4 s of the last)
+  // annoys the nearest fish: "!" and a ding, and he charges the glass. Each
+  // tap after that makes him angrier, and the sixth gets the pointer stolen.
+  const ANNOYED_AT = 3;
+  const STEAL_AT = 6;
   function tapGlass(event) {
     if (scene === 'off' || drain.stage !== 0 || grudge.heist) return;
     knock();
     mouse.x = event.clientX; mouse.y = event.clientY;
     const now = performance.now() / 1000;
     const px = event.clientX / width, py = event.clientY / height;
-    if (now - grudge.lastTap > 4) grudge.taps = 0;
+    if (now - grudge.lastTap > 4) { grudge.taps = 0; grudge.fish = null; }
     grudge.lastTap = now;
     grudge.taps++;
+    if (grudge.taps < ANNOYED_AT) return;
     if (!grudge.fish || grudge.fish.removed) {
       grudge.fish = fish.filter(f => !f.removed && !f.pose)
         .sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py))[0] || null;
@@ -234,17 +230,30 @@
     grudge.bangAt = now;
     grudge.target = { x: px, y: py, until: now + 2.4 };
     ding();
-    if (grudge.taps >= 4 && event.pointerType === 'mouse' && !reducedMotion) {
+    if (grudge.taps >= STEAL_AT && event.pointerType === 'mouse' && !reducedMotion) {
       grudge.heist = { phase: 'charge', started: now, pull: 0, tug: 0, lastX: event.clientX, lastY: event.clientY };
       grudge.taps = 0;
     }
     startLoop();
   }
+  // A tap is a quick click on empty desktop without moving the mouse. Dragging
+  // a selection box over the desktop isn't a tap.
+  const DESKTOP = 'body, html, .page-wrapper, .content, .sidebar-left, .sidebar-right, .desktop-icon-museum, .desktop-app-icons, #site-aquarium-canvas';
+  let press = null;
   document.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || !event.isTrusted) return;
-    if (!event.target.matches?.('body, html, .page-wrapper, .content, .sidebar-left, .sidebar-right, .desktop-icon-museum, .desktop-app-icons, #site-aquarium-canvas')) return;
-    tapGlass(event);
+    press = event.button === 0 && event.isTrusted && event.target.matches?.(DESKTOP)
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY, at: performance.now(), moved: false }
+      : null;
   });
+  document.addEventListener('pointermove', event => {
+    if (press && event.pointerId === press.id && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 4) press.moved = true;
+  }, { passive: true });
+  document.addEventListener('pointerup', event => {
+    const tap = press && event.pointerId === press.id && !press.moved && performance.now() - press.at < 500;
+    press = null;
+    if (tap) tapGlass(event);
+  });
+  document.addEventListener('pointercancel', () => { press = null; });
 
   window.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') { mouse.x = event.clientX; mouse.y = event.clientY; } }, { passive: true });
   function endHeist() {
