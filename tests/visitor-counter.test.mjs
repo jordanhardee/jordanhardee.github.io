@@ -45,8 +45,8 @@ function request(method, session = sessionId, requestOrigin = origin) {
   });
 }
 
-test('the counter is hidden until a real HTTPS Worker endpoint is configured', () => {
-  assert.match(html, /id="site-visit-counter"[^>]*data-api-endpoint=""[^>]*hidden/);
+test('the counter points at the self-hosted HTTPS endpoint and starts hidden', () => {
+  assert.match(html, /id="site-visit-counter"[^>]*data-api-endpoint="https:\/\/biblio\.jordanhardee\.com\/api\/visits"[^>]*hidden/);
   assert.match(html, /data-window="visitor-stats"/);
   assert.match(html, /data-window="visitor-stats" aria-label="Restore Visitor Statistics"/);
   assert.match(html, /js\/visitor-counter\.js/);
@@ -137,4 +137,36 @@ test('Worker rejects cross-origin writes, malformed IDs, and oversized bodies', 
   assert.equal((await worker.fetch(request('OPTIONS'), env)).status, 204);
   assert.equal((await worker.fetch(new Request('https://counter.example.workers.dev/other'), env)).status, 404);
   assert.equal(env.VISITS_DB.sessions.size, 0);
+});
+
+test('self-hosted VPS server matches the Worker API and stores only digests', async t => {
+  const { spawn } = await import('node:child_process');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const dir = mkdtempSync(join(tmpdir(), 'visits-'));
+  const port = String(20000 + Math.floor(Math.random() * 20000));
+  const script = fileURLToPath(new URL('../infrastructure/visitor-counter/server.py', import.meta.url));
+  const child = spawn('python3', [script], { env: { ...process.env, VISITS_DB: join(dir, 'v.sqlite3'), VISITS_PORT: port }, stdio: 'ignore' });
+  t.after(() => { child.kill(); rmSync(dir, { recursive: true, force: true }); });
+  const url = `http://127.0.0.1:${port}/api/visits`;
+  const post = (id, from = origin) => fetch(url, { method: 'POST', headers: { Origin: from, 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: id }) });
+  let before;
+  for (let i = 0; i < 50 && !before; i++) {
+    before = await fetch(url, { headers: { Origin: origin } }).catch(() => null);
+    if (!before) await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  assert.ok(before, 'server did not start');
+  assert.deepEqual(await before.json(), { total: 0, today: 0, since: null });
+  assert.equal(before.headers.get('access-control-allow-origin'), origin);
+  assert.equal(before.headers.get('cache-control'), 'no-store');
+  assert.equal((await (await post(sessionId)).json()).total, 1);
+  assert.equal((await (await post(sessionId)).json()).total, 1);
+  const other = await (await post('8e0d3178-6eba-494c-a3d2-e29979c3e021')).json();
+  assert.equal(other.total, 2);
+  assert.equal(other.today, 2);
+  assert.equal((await post('8e0d3178-6eba-494c-a3d2-e29979c3e022', 'https://evil.example')).status, 403);
+  assert.equal((await post('not-a-uuid')).status, 400);
+  assert.equal((await fetch(`http://127.0.0.1:${port}/other`)).status, 404);
 });

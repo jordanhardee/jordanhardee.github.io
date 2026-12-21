@@ -226,8 +226,8 @@
         </section>
       </aside>
     </div><!-- /.page-wrapper -->
-    <!-- Enabled only after the Cloudflare Worker endpoint is configured. -->
-    <button class="site-visit-counter" id="site-visit-counter" type="button" data-api-endpoint="" aria-label="Open visitor statistics" title="Open visitor statistics" hidden>
+    <!-- Count-only visitor counter, self-hosted on the VPS (infrastructure/visitor-counter/server.py). Stays hidden if it can't be reached. -->
+    <button class="site-visit-counter" id="site-visit-counter" type="button" data-api-endpoint="https://biblio.jordanhardee.com/api/visits" aria-label="Open visitor statistics" title="Open visitor statistics" hidden>
       <span class="site-visit-caption">YOU ARE VISITOR NUMBER</span>
       <span class="site-visit-digits" id="site-visit-digits" aria-hidden="true">00000000</span>
     </button>

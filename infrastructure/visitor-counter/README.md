@@ -1,8 +1,32 @@
 # Jordanhardee.com visitor counter
 
 The GitHub Pages frontend is in `index.html`, `css/style.css`, and `js/visitor-counter.js`.
-This optional Cloudflare Worker supplies **real**, persistent visit counts using D1.
-The frontend counter remains hidden until an actual Worker endpoint is configured.
+The counter stays hidden whenever its endpoint can't be reached.
+
+## Live setup: self-hosted on the VPS
+
+The site uses `server.py`, a small Python (standard library only) server on the
+Biblio VPS. Caddy sends `https://biblio.jordanhardee.com/api/visits` to it, and
+that path is excluded from Caddy's access log (`skip_log`), so no IP address or
+user agent is written anywhere for these requests. It speaks the same API as
+the Cloudflare Worker below and stores the same two columns in SQLite at
+`/var/lib/jordanhardee-visitors/visits.sqlite3`.
+
+Install or update it from the Mac (safe to re-run; counts are kept):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/jordanhardee/jordanhardee.github.io/master/infrastructure/visitor-counter/setup-vps.sh | ssh root@100.96.43.17 'bash -s'
+```
+
+The script installs the `jordanhardee-visitors` systemd service, adds the
+`/api/visits` route to the `biblio.jordanhardee.com` block of the Caddyfile
+(original kept as `Caddyfile.before-site-counter`), and puts the old Caddy
+config back if the route doesn't answer.
+
+## Alternative: Cloudflare Worker
+
+This optional Cloudflare Worker supplies the same counts using D1, if the
+counter ever moves off the VPS. Point `data-api-endpoint` at the Worker URL.
 
 ## What it counts
 
