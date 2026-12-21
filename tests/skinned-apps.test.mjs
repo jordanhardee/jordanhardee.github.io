@@ -51,8 +51,9 @@ test('the desktop collapses with the aquarium and the sign calls you a FISH MURD
   assert.match(collapse, /if \(stage === 5\) collapse\(\);/);
   assert.match(collapse, /else if \(stage === 0 \|\| stage === 7\) restore\(\);/);
   assert.match(collapse, /3 \* GRAVITY \/ \(2 \* swing\.length\)/);
-  // Fish go down with the water, strand and flop; they don't fall through the air.
-  assert.match(tank, /const empty = drain\.level >= floor - \.02;/);
+  // Fish wash out with the water before the tank runs dry: no flopping on the gravel.
+  assert.match(tank, /const lastCatch = Math\.max\(\.04, Math\.min\(\.25, emptiesAt\(drain\.anchor\.y\) - CARRY \* \.55\)\);/);
+  assert.doesNotMatch(tank, /stranded|flop/);
   assert.doesNotMatch(tank, /const gravity = 2600/);
 });
 

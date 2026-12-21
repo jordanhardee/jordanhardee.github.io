@@ -62,32 +62,45 @@
     }
   }
 
+  const CARRY = .3; // share of the emptying each fish spends being washed out
+  // When the falling water reaches the gravel (the level eases in, like the
+  // construction script's smoothstep), so every fish can be gone before then.
+  function emptiesAt(anchorY) {
+    for (let p = 0; p <= 1; p += .01) {
+      const s = p * p * (3 - 2 * p);
+      if (anchorY + (1.05 - anchorY) * s >= .88) return p;
+    }
+    return 1;
+  }
   function updateSuction(f, dt = .033) {
     if (f.removed || !f.flight) return false;
     const flight = f.flight;
     if (drain.stage === 5) {
-      // The whole front is open and the water rushes out. Fish don't fall
-      // through the air: they stay in the water and go down with it (the
-      // normal swim code keeps each one under the dropping surface). When the
-      // tank is empty they're stranded, flopping on the gravel, and the last
-      // rush of water carries them off the bottom of the screen.
+      // The whole front pane is gone and the water pours out over the bottom
+      // edge, taking the fish with it. Each fish keeps swimming in the falling
+      // water until the current catches it (lowest first), then it's swept
+      // down and out with the flow: nose turned down by the current, carried
+      // faster and faster, off the bottom of the screen while there's still
+      // water. Nobody is left stuck on the dry gravel.
       if (drain.progress >= 1) { f.removed = true; f.pose = null; return true; }
-      const floor = .9;
-      const empty = drain.level >= floor - .02;
-      if (!empty && !flight.stranded) return false;
-      if (!flight.stranded) flight.stranded = { x: f.x, y: Math.min(f.y, floor), at: drain.progress, side: f.vx < 0 ? -1 : 1 };
-      const st = flight.stranded;
-      const settle = Math.min(1, (drain.progress - st.at) / .08);
-      const flop = Math.sin(elapsed * (9 + (f.phase % 1) * 5) + f.phase * 4);
-      const hop = Math.max(0, flop) * .012 * (1 - Math.min(1, (drain.progress - st.at) / .5));
-      // Washed out: the last of the water slides them down and away.
-      const wash = Math.max(0, Math.min(1, (drain.progress - .86) / .14));
-      const slide = wash * wash;
-      const y = st.y + (floor - st.y) * settle - hop + slide * .45;
-      const x = st.x + st.side * slide * .08;
-      if (y > 1.25) { f.removed = true; f.pose = null; return true; }
-      // Lying on its side and flipping its tail, like a fish out of water.
-      f.pose = { x, y, rotation: st.side * (.55 + flop * .35) * settle, scale: 1, outflow: true };
+      if (drain.progress < flight.delay) return false;
+      const c = flight.carry ??= { x: f.x, y: f.y, at: flight.delay, side: (f.facing ?? (f.vx < 0 ? -1 : 1)) < 0 ? -1 : 1, drift: ((f.phase * 7.3) % 1 - .5) * .1 };
+      const t = (drain.progress - c.at) / CARRY;
+      if (t >= 1) { f.removed = true; f.pose = null; return true; }
+      const ease = t * t; // the current speeds up as it pours over the edge
+      const x = c.x + (c.side * .05 + c.drift) * t + Math.sin(t * 4 + f.phase) * .012 * (1 - t);
+      const y = c.y + ease * (1.32 - c.y);
+      // Heading of travel, and how far the current has turned him toward it.
+      const heading = Math.atan2(2 * t * (1.32 - c.y) * height + 1, (c.side * .05 + c.drift) * width);
+      const turned = Math.min(.8, t * 2.2);
+      let toward = c.side > 0 ? heading : heading - Math.PI;
+      toward = Math.atan2(Math.sin(toward), Math.cos(toward));
+      f.pose = {
+        x, y, mirror: c.side,
+        rotation: toward * turned + Math.sin(elapsed * 2.6 + f.phase) * .12,
+        scale: 1 + t * .18, // tipping out of the open front, toward you
+        outflow: true,
+      };
       return true;
     }
     const p = Math.max(0, Math.min(1, (drain.progress - flight.delay) / flight.duration));
@@ -502,7 +515,7 @@
     stats.fishRemaining = String(remaining);
     stats.fishEscaped = String(fish.length - remaining);
     stats.waterLevel = drain.level.toFixed(4);
-    stats.swimSpeed = drain.stage === 5 && drain.progress >= 1 ? '0' : [4, 5].includes(drain.stage) ? '12' : '1';
+    stats.swimSpeed = drain.stage === 5 ? drain.progress >= 1 ? '0' : '3' : drain.stage === 4 ? '12' : '1';
     stats.phase = drain.stage === 7 ? 'restocking'
       : drain.stage === 6 ? drain.repair === 'pane' ? 'installing' : 'refilling'
       : drain.stage === 5 ? drain.progress >= 1 ? 'dry' : 'emptying'
@@ -541,10 +554,14 @@
       const survivors = fish.filter(f => !f.removed).sort((a, b) => b.y - a.y);
       // Leave at least three fish in the lower pool, including on short phone layouts.
       const lower = new Set(survivors.filter((f, i) => i < 3 || f.y >= drain.anchor.y - .012));
+      // Emptying: the lowest fish are caught by the outflow first, and the last
+      // is on its way out before the tank runs dry.
+      const lastCatch = Math.max(.04, Math.min(.25, emptiesAt(drain.anchor.y) - CARRY * .55));
       survivors.forEach((f, i) => {
         if (state.stage === 4 && lower.has(f)) return;
         f.flight = {
-          delay: state.stage === 4 ? .035 + Math.min(1, f.y / drain.anchor.y) * .28 + i % 3 * .025 : .025 + i % 4 * .03,
+          delay: state.stage === 4 ? .035 + Math.min(1, f.y / drain.anchor.y) * .28 + i % 3 * .025
+            : .02 + lastCatch * i / Math.max(1, survivors.length - 1),
           duration: state.stage === 4 ? .38 + Math.abs(f.x - drain.anchor.x) * .12 : .68,
           start: null,
         };
@@ -634,7 +651,7 @@
         context.save();
         const pose = f.pose;
         context.translate((pose?.x ?? f.x) * width, (pose?.y ?? f.y) * height + (pose ? 0 : Math.sin(elapsed * 1.4 + f.phase) * 7));
-        if (pose) { context.rotate(pose.rotation); context.scale(pose.scale, pose.scale); }
+        if (pose) { context.rotate(pose.rotation); context.scale(pose.scale * (pose.mirror ?? 1), pose.scale); }
         else {
           const yaw = f.yaw ?? (f.vx < 0 ? Math.PI : 0);
           const side = Math.cos(yaw);
@@ -733,7 +750,9 @@
       }
       f.vx = Math.max(-.035, Math.min(.035, f.vx));
       f.vy *= Math.max(0, 1 - dt * 1.4);
-      const panic = [4, 5].includes(drain.stage) ? 12 : 1;
+      // Frantic while the water's being sucked down the hole; once the front's
+      // gone they're just trying to hold their place in the rushing water.
+      const panic = drain.stage === 4 ? 12 : drain.stage === 5 ? 3 : 1;
       // Turning: rather than mirroring in one frame, the fish yaws round over
       // about half a second (drawn as a horizontal squeeze through edge-on),
       // easing off while it turns. A small dead zone stops a fish dithering
@@ -747,7 +766,8 @@
       const cruising = panic > 1 ? 1 : .3 + .7 * Math.abs(Math.cos(f.yaw));
       f.x += f.vx * dt * panic * cruising;
       f.y += f.vy * dt * panic;
-      if (panic > 1) f.y += Math.sin(elapsed * 13 + f.phase) * dt * .075;
+      if (panic > 1 && drain.stage !== 5) f.y += Math.sin(elapsed * 13 + f.phase) * dt * .075;
+      if (drain.stage === 5) f.y += dt * .09; // the outflow drags at everyone before it takes them
       const edge = Math.min(.16, Math.max(.075, 60 / width));
       if (f.x < edge || f.x > 1 - edge) f.vx = -f.vx;
       f.x = Math.max(edge, Math.min(1 - edge, f.x));
