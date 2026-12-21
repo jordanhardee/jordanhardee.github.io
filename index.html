@@ -637,37 +637,37 @@
           </div>
         </div>
       </section>
-      <section class="xp-app-window guestbook-panel module-closed" data-window="guestbook" aria-labelledby="guestbook-heading">
+      <section class="xp-app-window guestbook-panel module-closed" data-window="guestbook" data-api-endpoint="https://biblio.jordanhardee.com/api/guestbook" aria-labelledby="guestbook-heading">
         <div class="xp-app-header">
           <h2 id="guestbook-heading"><img class="xp-app-icon xp-art" src="assets/xp-icons/guestbook.svg" alt=""> Guestbook.exe</h2>
           <span class="xp-window-controls"><button class="xp-text-decrease" type="button" aria-label="Decrease Guestbook text size" title="Smaller text">−</button><button class="xp-text-increase" type="button" aria-label="Increase Guestbook text size" title="Larger text">+</button><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize Guestbook to taskbar" title="Minimize to taskbar">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize Guestbook" title="Maximize Guestbook">□</button><button class="xp-close module-close-button" type="button" aria-label="Close Guestbook" title="Close Guestbook">×</button></span>
         </div>
         <div class="xp-app-body guestbook-body">
           <div class="guestbook-intro">
-            <h3>Leave a note? (Sorry requires a GitHub account)</h3>
-            <p>Sign the guestbook, say hi, or leave whatever's on your mind.</p>
+            <h3>Sign the guestbook</h3>
+            <p>Say hi, or leave whatever's on your mind. No account needed.</p>
           </div>
-          <div class="guestbook-captcha-gate" id="guestbook-captcha-gate">
-            <div class="guestbook-captcha-title">Human verification</div>
-            <p>Enter the characters in the picture to open the guestbook.</p>
-            <canvas id="guestbook-captcha-image" width="340" height="112" role="img" aria-label="Five-character visual challenge; use the alternate math challenge if you cannot read it"></canvas>
-            <p id="guestbook-captcha-math" class="guestbook-captcha-math" hidden></p>
-            <div class="guestbook-captcha-actions">
-              <label for="guestbook-captcha-answer">Answer</label>
-              <input id="guestbook-captcha-answer" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="5" aria-describedby="guestbook-captcha-feedback">
-              <button id="guestbook-captcha-submit" type="button">Continue</button>
-              <button id="guestbook-captcha-refresh" type="button" title="New challenge" aria-label="New challenge">↻</button>
+          <form class="guestbook-form" id="guestbook-form" autocomplete="off" novalidate>
+            <label for="guestbook-name">Name</label>
+            <input id="guestbook-name" name="name" type="text" maxlength="40" required spellcheck="false">
+            <label for="guestbook-message">Message</label>
+            <textarea id="guestbook-message" name="message" rows="4" maxlength="600" required aria-describedby="guestbook-count"></textarea>
+            <span class="guestbook-count" id="guestbook-count" aria-live="off">0 / 600</span>
+            <div class="guestbook-hp" aria-hidden="true"><label for="guestbook-website">Leave this field empty</label><input id="guestbook-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <div class="guestbook-captcha">
+              <span class="guestbook-robot" id="guestbook-robot" role="checkbox" tabindex="0" aria-checked="false" aria-labelledby="guestbook-robot-label" data-state="idle"></span>
+              <span id="guestbook-robot-label">I'm not a robot</span>
+              <span class="guestbook-captcha-brand" title="Proof-of-work CAPTCHA: your browser solves a small puzzle. No tracking, no cookies.">Proof-of-work<br>CAPTCHA</span>
             </div>
-            <button id="guestbook-captcha-alternate" class="guestbook-captcha-alternate" type="button">Can't read it? Use a math question.</button>
-            <p id="guestbook-captcha-feedback" role="status" aria-live="polite"></p>
-          </div>
-          <div class="guestbook-unlocked" id="guestbook-unlocked" hidden>
-            <p id="guestbook-status" role="status" aria-live="polite">Connecting to GitHub Discussions…</p>
-            <div class="giscus guestbook-discussions" id="guestbook-discussions"></div>
-            <p class="guestbook-fallback" id="guestbook-fallback" hidden>Comments aren't available inside the window yet. You can <a href="https://github.com/jordanhardee/jordanhardee.github.io/discussions" target="_blank" rel="noopener noreferrer">open the Discussions forum on GitHub</a>.</p>
-          </div>
+            <div class="guestbook-actions">
+              <button id="guestbook-submit" type="submit">Sign guestbook</button>
+              <p id="guestbook-form-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+          <p id="guestbook-status" role="status" aria-live="polite">Loading the guestbook…</p>
+          <ol class="guestbook-entries" id="guestbook-entries" aria-label="Guestbook entries" reversed></ol>
         </div>
-        <div class="xp-app-footer"><span>POWERED BY GITHUB DISCUSSIONS</span><span>GITHUB SIGN-IN REQUIRED</span></div>
+        <div class="xp-app-footer"><span>SELF-HOSTED · NO ACCOUNT NEEDED</span><span>NO COOKIES · NO TRACKING</span></div>
       </section>
       <section class="xp-app-window blackjack-panel module-closed" data-window="blackjack" aria-labelledby="blackjack-heading">
         <div class="xp-app-header">
