@@ -9,3 +9,6 @@
 /assets/pinball/SpaceCadetPinball.js
 /assets/pinball/SpaceCadetPinball.wasm
 /assets/pinball/SpaceCadetPinball.data
+
+__pycache__/
+*.pyc
