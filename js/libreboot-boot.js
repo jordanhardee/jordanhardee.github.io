@@ -600,7 +600,7 @@
     skipButton.remove();
     overlay.querySelector('.libreboot-status').textContent = 'TempleOS is running. Refresh the page to return to jordanhardee.com.';
     overlay.setAttribute('aria-label', 'TempleOS');
-    overlay.classList.add('is-templeos', 'has-pointer');
+    overlay.classList.add('is-templeos');
     const templeos = document.createElement('iframe');
     templeos.className = 'templeos-screen';
     templeos.title = 'TempleOS';
@@ -722,7 +722,6 @@
     const art = screen.trisquel || {};
     const step = ((2 * 3.14) / 50) * 0.25; // logo.opacity_angle per refresh
     const state = { status: 'normal', angle: 0, bullets: 0, dialog: false, quit: false, clock: performance.now() };
-    overlay.classList.add('has-pointer'); // the graphical splash is where a pointer first makes sense
     const draw = (image, x, y) => ctx.drawImage(image, Math.trunc(x), Math.trunc(y));
     const phase = setPhase({
       font: fonts.vga,

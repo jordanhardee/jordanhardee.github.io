@@ -188,7 +188,7 @@ test('the USB search finds a TempleOS drive that boots TempleOS Tribute until a 
   assert.match(site, /<h3>TempleOS USB drive<\/h3>/);
 });
 
-test('no pointer shows on the boot screens until the graphical splash', () => {
-  assert.match(css, /#libreboot-boot:not\(\.has-pointer\), #libreboot-boot:not\(\.has-pointer\) \* \{ cursor:none !important; \}/);
-  assert.match(boot.slice(boot.indexOf('function trisquelSplash()')), /overlay\.classList\.add\('has-pointer'\)/);
+test('the boot shows a plain arrow; the site cursor waits for the desktop', () => {
+  assert.match(css, /#libreboot-boot, #libreboot-boot \* \{ cursor:default !important; \}/);
+  assert.doesNotMatch(css + boot, /has-pointer/);
 });
