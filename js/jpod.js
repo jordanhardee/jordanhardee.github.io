@@ -913,6 +913,20 @@
         ],
       };
       const initials = name => name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      // Each app's real 2010 icon lives at assets/jpod/appstore/<slug>.png
+      // (see the README there) and is listed in ART once added. Until then a
+      // lettered tile in its colors stands in.
+      const ART = new Set([]);
+      const slug = name => name.toLowerCase().replace(/®/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const icon = (name, top, bottom) => {
+        const tile = el('span', { class: 'jpod-as-icon', style: `--as-top:${top};--as-bottom:${bottom}`, 'aria-hidden': 'true', text: initials(name) });
+        if (!ART.has(slug(name))) return tile;
+        const img = el('img', { class: 'jpod-as-art', alt: '', src: `assets/jpod/appstore/${slug(name)}.png`, loading: 'lazy' });
+        img.addEventListener('load', () => tile.classList.add('has-art'));
+        img.addEventListener('error', () => img.remove());
+        tile.append(img);
+        return tile;
+      };
       const list = el('ol', { class: 'jpod-as-list', 'aria-label': 'Top apps' });
       const note = el('p', { class: 'jpod-as-note' });
       const segments = el('div', { class: 'jpod-as-segments', role: 'tablist', 'aria-label': 'Chart' });
@@ -920,7 +934,7 @@
       function show(which) {
         segments.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.chart === which)));
         list.replaceChildren(...CHARTS[which].map(([name, maker, price, top, bottom], i) => el('li', { class: 'jpod-as-row' },
-          el('span', { class: 'jpod-as-icon', style: `--as-top:${top};--as-bottom:${bottom}`, 'aria-hidden': 'true', text: initials(name) }),
+          icon(name, top, bottom),
           el('span', { class: 'jpod-as-text' },
             el('b', { text: `${i + 1}. ${name}` }),
             el('small', { text: maker })),
@@ -935,11 +949,11 @@
         ? { type: 'button', class: 'is-current' }
         : { type: 'button', 'aria-disabled': 'true', tabindex: '-1' }, tabGlyph(d), label);
       root.append(el('div', { class: 'jpod-as' },
-        el('div', { class: 'jpod-nav jpod-as-nav' }, el('span', { class: 'jpod-nav-button jpod-as-categories', 'aria-hidden': 'true', text: 'Categories' }), segments),
+        el('div', { class: 'jpod-nav jpod-as-nav' }, segments),
         scroller,
         el('div', { class: 'jpod-tabbar jpod-ios-tabs' },
           tab('Featured', ['M12 2.5l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 17.3l-5.9 3.4 1.5-6.7-5.1-4.6 6.8-.7z']),
-          tab('Genius', ['M12 10.3a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4z', 'M12 3c-2 0-3.2 4-3.2 9s1.2 9 3.2 9 3.2-4 3.2-9-1.2-9-3.2-9zm0 1.6c.9 0 1.8 3.3 1.8 7.4s-.9 7.4-1.8 7.4-1.8-3.3-1.8-7.4.9-7.4 1.8-7.4z']),
+          tab('Categories', ['M3 4.5h18v4.2H3zM4.5 10.4h15v4.2h-15zM6 16.3h12v4.2H6z']),
           tab('Top 25', ['M3 4.5h4v4H3zM9 5h12v3H9zM3 10h4v4H3zM9 10.5h12v3H9zM3 15.5h4v4H3zM9 16h12v3H9z'], true),
           tab('Search', ['M10 2.5a7.5 7.5 0 1 0 4.4 13.6l5.3 5.3 1.8-1.8-5.3-5.3A7.5 7.5 0 0 0 10 2.5zm0 2.6a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8z']),
           tab('Updates', ['M11 2.5h2v9.2l3.3-3.3 1.4 1.4L12 15.5 6.3 9.8l1.4-1.4 3.3 3.3zM3.5 17h17v3.5h-17z']))));

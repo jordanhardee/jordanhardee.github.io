@@ -808,9 +808,8 @@ button.jpod-row::after { content: '›'; color: #8a8f96; font-size: 24px; }
 
 /* ---------- App Store (iOS 4) ---------- */
 .jpod-as { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; }
-.jpod-as-nav { grid-template-columns: 86px 1fr 6px; }
-.jpod-as-categories { grid-column: 1; display: inline-flex; align-items: center; cursor: default; }
-.jpod-as-segments { grid-column: 2; justify-self: center; display: flex; height: 30px; border: 1px solid #2f4a5e; border-radius: 5px; overflow: hidden; box-shadow: 0 1px #ffffff33; }
+.jpod-as-nav { grid-template-columns: 1fr; }
+.jpod-as-segments { grid-column: 1; justify-self: center; display: flex; height: 30px; border: 1px solid #2f4a5e; border-radius: 5px; overflow: hidden; box-shadow: 0 1px #ffffff33; }
 .jpod-as-segments button { padding: 0 10px; border: 0; border-left: 1px solid #2f4a5e; background: linear-gradient(#8faec2, #5e7f95 50%, #4f7188 51%, #5c7d93); color: #fff; font: bold 12px/1 Helvetica, Arial, sans-serif; text-shadow: 0 -1px #2f4a5e; cursor: pointer; }
 .jpod-as-segments button:first-child { border-left: 0; }
 .jpod-as-segments button[aria-selected="true"] { background: linear-gradient(#5a7d9c, #39607f 50%, #2c5373 51%, #3a6385); box-shadow: inset 0 1px 3px #0006; }
@@ -818,6 +817,9 @@ button.jpod-row::after { content: '›'; color: #8a8f96; font-size: 24px; }
 .jpod-as-list { margin: 0; padding: 0; list-style: none; }
 .jpod-as-row { display: grid; grid-template-columns: 57px 1fr auto; align-items: center; gap: 9px; min-height: 73px; padding: 0 8px; border-bottom: 1px solid #d3d3d3; background: linear-gradient(#ffffff, #f4f4f4); }
 .jpod-as-icon { position: relative; display: grid; place-items: center; width: 57px; height: 57px; overflow: hidden; border-radius: 10px; background: linear-gradient(var(--as-top), var(--as-bottom)); box-shadow: 0 1px 2px #0007; color: #fff; font: bold 21px Helvetica, Arial, sans-serif; text-shadow: 0 -1px 1px #0008; }
+.jpod-as-art { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+.jpod-as-icon.has-art { color: transparent; text-shadow: none; }
+.jpod-as-icon.has-art::after { display: none; } /* 2010 icons came with their own gloss */
 .jpod-as-icon::after { content: ''; position: absolute; left: -20%; right: -20%; top: -48%; height: 95%; border-radius: 0 0 50% 50%; background: linear-gradient(#ffffffa8, #ffffff26); }
 .jpod-as-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .jpod-as-text b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: #000; font: bold 13px/1.2 Helvetica, Arial, sans-serif; }

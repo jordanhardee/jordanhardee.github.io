@@ -263,3 +263,10 @@ test('Cydia opens with its five 2010 tabs', () => {
   for (const tab of ["'home', 'Cydia'", "'sections', 'Sections'", "'changes', 'Changes'", "'manage', 'Manage'", "'search', 'Search'"]) assert.ok(jpod.includes(`[${tab}`), tab);
   assert.match(jpod, /rightLabel: 'Upgrade \(2\)'/);
 });
+
+test('the iPod App Store has the iOS 4 iPhone/iPod tab bar: no Genius tab', () => {
+  const tabs = [...jpod.matchAll(/tab\('([A-Za-z0-9 ]+)', \[/g)].map(m => m[1]);
+  assert.deepEqual(tabs, ['Featured', 'Categories', 'Top 25', 'Search', 'Updates']);
+  assert.doesNotMatch(jpod, /Genius/);
+  assert.ok(existsSync(new URL('assets/jpod/appstore/README.md', root)));
+});
