@@ -9,7 +9,3 @@
 /assets/pinball/SpaceCadetPinball.js
 /assets/pinball/SpaceCadetPinball.wasm
 /assets/pinball/SpaceCadetPinball.data
-# Local-only Cloudflare deployment configuration and state.
-/infrastructure/visitor-counter/wrangler.toml
-/infrastructure/visitor-counter/.wrangler/
-/infrastructure/visitor-counter/node_modules/

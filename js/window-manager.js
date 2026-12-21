@@ -89,6 +89,7 @@
         'release-cats': [360, 255],
         'happy-exe': [290, 560],
         'zoom-exe': [480, 520],
+        'visitor-stats': [540, 600],
       };
       const [preferredWidth, preferredHeight] = sizes[module.dataset.window] || [540, 385];
       const width = Math.min(preferredWidth, window.innerWidth - 30);
