@@ -195,3 +195,6 @@
 .aim-chat-now:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
 .aim-signon-buttons { justify-content: flex-start; gap: 12px; margin: 2px 4px 0; }
 .aim-chat-now > img, .aim-chat-now > span { flex: none; margin: 0; position: static; }
+
+/* Messages loaded from the server's history when you join a room. */
+.aim-time { color: #808080; font-size: .85em; }

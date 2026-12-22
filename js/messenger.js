@@ -37,6 +37,14 @@
   let current = CHANNEL;
   let chatOpen = false;
   const rooms = new Map(); // lowercase name -> name as typed
+  // IRCv3 capabilities the server agreed to. With chathistory, joining a room
+  // loads its recent messages from the server (Ergo keeps them like a
+  // bouncer), so every device sees the same conversation.
+  const WANT = ['batch', 'server-time', 'message-tags', 'draft/chathistory', 'chathistory'];
+  const HISTORY = 100;
+  let caps = new Set();
+  let offered = [];
+  const batches = new Map(); // batch id -> { room, count }
   const style = { bold: false, italic: false, underline: false, color: null };
 
   // ---------- Screen names (this browser only) ----------
@@ -115,9 +123,13 @@
       showDialog('Sign On Failed', "The chat server isn't reachable right now.");
       return;
     }
+    caps = new Set();
+    offered = [];
+    batches.clear();
     socket.addEventListener('open', () => {
       opened = true;
       setConnecting('Verifying screen name...');
+      send('CAP LS 302');
       send(`NICK ${nick}`);
       send(`USER ${nick.toLowerCase().slice(0, 20)} 0 * :AIM-style local chat visitor`);
     });
@@ -146,7 +158,16 @@
   // ---------- IRC ----------
   function parse(line) {
     let rest = line;
-    if (rest.startsWith('@')) rest = rest.slice(rest.indexOf(' ') + 1);
+    const tags = {};
+    if (rest.startsWith('@')) {
+      for (const pair of rest.slice(1, rest.indexOf(' ')).split(';')) {
+        const at = pair.indexOf('=');
+        const name = at < 0 ? pair : pair.slice(0, at);
+        const value = at < 0 ? '' : pair.slice(at + 1).replace(/\\(.)/g, (_, c) => ({ ':': ';', s: ' ', r: '\r', n: '\n' }[c] ?? c));
+        if (name) tags[name] = value;
+      }
+      rest = rest.slice(rest.indexOf(' ') + 1);
+    }
     let prefix = '';
     if (rest.startsWith(':')) { const at = rest.indexOf(' '); prefix = rest.slice(1, at); rest = rest.slice(at + 1); }
     const trailingAt = rest.indexOf(' :');
@@ -155,7 +176,7 @@
     const parts = rest.split(' ').filter(Boolean);
     const command = (parts.shift() || '').toUpperCase();
     if (trailing !== null) parts.push(trailing);
-    return { from: prefix.split('!')[0], command, params: parts };
+    return { from: prefix.split('!')[0], command, params: parts, tags };
   }
   const key = room => String(room).toLowerCase();
   // "the room" while you're only in one; the room's name once there are more.
@@ -166,9 +187,32 @@
   }
 
   function receive(line) {
-    const { from, command, params } = parse(line);
+    const { from, command, params, tags } = parse(line);
     switch (command) {
       case 'PING': send(`PONG :${params[0] || ''}`); break;
+      case 'CAP': {
+        const sub = (params[1] || '').toUpperCase();
+        if (sub === 'LS') {
+          const more = params[2] === '*';
+          offered.push(...(params[more ? 3 : 2] || '').split(' ').map(c => c.split('=')[0]).filter(Boolean));
+          if (more) break;
+          const wanted = WANT.filter(c => offered.includes(c));
+          if (wanted.length) send(`CAP REQ :${wanted.join(' ')}`); else send('CAP END');
+        } else if (sub === 'ACK') {
+          for (const c of (params[2] || '').split(' ')) if (c) caps.add(c);
+          send('CAP END');
+        } else if (sub === 'NAK') send('CAP END');
+        break;
+      }
+      case 'BATCH': {
+        const id = (params[0] || '').slice(1);
+        if (params[0]?.startsWith('+') && /chathistory/.test(params[1] || '')) batches.set(id, { room: params[2] || current, count: 0 });
+        else if (params[0]?.startsWith('-') && batches.has(id)) {
+          if (batches.get(id).count) system('— You are caught up —');
+          batches.delete(id);
+        }
+        break;
+      }
       case '001':
         registered = true;
         nick = params[0] || nick;
@@ -187,6 +231,7 @@
           rooms.set(key(room), room);
           if (!chatOpen) { current = room; openChat(); }
           else { enter(room); system(`You have entered ${room}. Messages you send now go here.`); }
+          if (caps.has('draft/chathistory') || caps.has('chathistory')) send(`CHATHISTORY LATEST ${room} * ${HISTORY}`);
         } else system(`${from} has entered ${where(room)}.`);
         break;
       }
@@ -228,8 +273,11 @@
         const action = /^\x01ACTION (.*)\x01$/.exec(text);
         if (/^\x01/.test(text) && !action) break; // other CTCP requests: ignore
         const room = !isPrivate && key(target) !== key(current) ? target : '';
+        const past = batches.get(tags.batch);
+        if (past && !past.count++) system(`Earlier in ${past.room}:`);
         if (!from || from.includes('.')) system(text); // server notices
-        else message(from, action ? action[1] : text, { private: isPrivate, action: Boolean(action), notice: command === 'NOTICE', room });
+        else message(from, action ? action[1] : text, { private: isPrivate, action: Boolean(action), notice: command === 'NOTICE', room,
+          self: Boolean(past) && same(from, nick), time: past ? tags.time : '' });
         break;
       }
       case '353': system(`In the room: ${(params[3] || '').split(' ').map(n => n.replace(/^[~&@%+]/, '')).join(', ')}`); break;
@@ -271,9 +319,17 @@
     p.textContent = stripCodes(text);
     append(p);
   }
-  function message(from, text, { private: isPrivate = false, action = false, notice = false, self = false, room = '' } = {}) {
+  // "(4:31 PM)" for today, "(Dec 20, 4:31 PM)" for older messages.
+  function stamp(iso) {
+    const when = new Date(iso);
+    if (Number.isNaN(when.getTime())) return '';
+    const today = when.toDateString() === new Date().toDateString();
+    return `(${when.toLocaleString([], today ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}) `;
+  }
+  function message(from, text, { private: isPrivate = false, action = false, notice = false, self = false, room = '', time = '' } = {}) {
     const p = document.createElement('p');
     if (isPrivate) p.classList.add('aim-private');
+    if (time) { p.classList.add('aim-history'); p.append(Object.assign(document.createElement('span'), { className: 'aim-time', textContent: stamp(time) })); }
     const name = document.createElement('span');
     name.className = `aim-name ${self ? 'is-self' : 'is-other'}`;
     const tag = room ? `[${room}] ` : '';

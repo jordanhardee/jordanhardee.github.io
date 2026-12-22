@@ -34,8 +34,10 @@ test('the client speaks IRC over a WebSocket to the site\'s own server and never
   vm.runInNewContext(client.replace("if (!signon || !imWindow || !form) return;", 'window.JHMessenger = { _test: { parse, stripCodes } }; return;'),
     { window, document: fake, localStorage: { getItem: () => null }, String, JSON, Option: class {} });
   const { parse, stripCodes } = window.JHMessenger._test;
-  assert.deepEqual(JSON.parse(JSON.stringify(parse(':Floppa!f@h PRIVMSG #lobby :hello there'))), { from: 'Floppa', command: 'PRIVMSG', params: ['#lobby', 'hello there'] });
-  assert.deepEqual(JSON.parse(JSON.stringify(parse('@time=x :irc 001 Jordan :Welcome'))), { from: 'irc', command: '001', params: ['Jordan', 'Welcome'] });
+  assert.deepEqual(JSON.parse(JSON.stringify(parse(':Floppa!f@h PRIVMSG #lobby :hello there'))), { from: 'Floppa', command: 'PRIVMSG', params: ['#lobby', 'hello there'], tags: {} });
+  assert.deepEqual(JSON.parse(JSON.stringify(parse('@time=x :irc 001 Jordan :Welcome'))), { from: 'irc', command: '001', params: ['Jordan', 'Welcome'], tags: { time: 'x' } });
+  assert.deepEqual(JSON.parse(JSON.stringify(parse('@batch=h1;time=2026-12-22T04:56:00.000Z;x=a\\sb :Banjo!u@h PRIVMSG #lobby :hello world'))).tags,
+    { batch: 'h1', time: '2026-12-22T04:56:00.000Z', x: 'a b' });
   assert.equal(stripCodes('\x02bold\x02 \x0304,01red\x03'), 'bold red');
 });
 
@@ -94,4 +96,11 @@ test('generated screen names are harmless: no ages, genders or loaded words', ()
   }
   assert.doesNotMatch(client, /'Babe'|'Boi'|'Grl'|'Lil'|'Kid'/);
   assert.match(client, /!BLOCKED\.test\(savedNick\)/);
+});
+
+test('joining a room loads its recent messages from the server, so every device sees the conversation', () => {
+  assert.match(client, /send\('CAP LS 302'\)/);
+  assert.match(client, /const WANT = \['batch', 'server-time', 'message-tags', 'draft\/chathistory', 'chathistory'\]/);
+  assert.match(client, /send\(`CHATHISTORY LATEST \$\{room\} \* \$\{HISTORY\}`\)/);
+  assert.match(client, /system\(`Earlier in \$\{past\.room\}:`\)/);
 });
