@@ -138,6 +138,13 @@
   for (const type of ['pointerup','pointercancel']) window.addEventListener(type, event => {
     if (event.pointerId === box?.id) clearBox();
   });
+  document.addEventListener('aquarium:cursor-locked', () => {
+    clearBox();
+    if (drag) { const { icon, id, moving } = drag; drag = null;
+      try { if (icon.hasPointerCapture(id)) icon.releasePointerCapture(id); } catch { /* already released */ }
+      if (moving) settle(icon);
+    }
+  });
   window.addEventListener('blur', clearBox);
   window.addEventListener('keydown', event => {
     if (box && event.key === 'Escape') clearBox();

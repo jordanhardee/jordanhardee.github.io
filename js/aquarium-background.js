@@ -35,6 +35,8 @@
   document.addEventListener('aquarium:scene', event => {
     scene = event.detail;
     if (scene === 'off') {
+      if (grudge.heist) endHeist();
+      glassTap = null;
       cancelAnimationFrame(frame);
       frame = 0;
     } else {
@@ -53,6 +55,8 @@
   let drain = { stage: 0, progress: 0, level: 0, anchor: { x: .8, y: .7 }, outlet: { x: .8, y: .7 } };
   let catfishBlend = 0;
   let catfishTarget = 0;
+  let cursorShield = null, inputLocked = false, suppressClickUntil = -1;
+  const blockedPointers = new Set();
   let glassTap = null; // A small, capped avoidance response that builds over a few taps.
 
   function startLoop() {
@@ -525,9 +529,48 @@
   document.addEventListener('pointercancel', () => { press = null; });
 
   window.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') { mouse.x = event.clientX; mouse.y = event.clientY; } }, { passive: true });
+  function lockCursorInput() {
+    if (inputLocked) return;
+    inputLocked = true;
+    press = null;
+    cursorShield = document.createElement('div');
+    cursorShield.id = 'fish-cursor-input-shield';
+    cursorShield.setAttribute('aria-hidden', 'true');
+    Object.assign(cursorShield.style, {
+      position: 'fixed', inset: '0', zIndex: '2147482999',
+      background: 'transparent', cursor: 'none', touchAction: 'none',
+      userSelect: 'none', pointerEvents: 'auto'
+    });
+    document.body.append(cursorShield);
+    document.dispatchEvent(new CustomEvent('aquarium:cursor-locked'));
+  }
+  function unlockCursorInput() {
+    inputLocked = false;
+    cursorShield?.remove();
+    cursorShield = null;
+  }
+  function blockCursorAction(event) {
+    const id = event.pointerId;
+    if (inputLocked && event.type === 'pointerdown') blockedPointers.add(id);
+    const blockedRelease = ['pointerup', 'pointercancel'].includes(event.type) && blockedPointers.has(id);
+    if (blockedRelease) {
+      blockedPointers.delete(id);
+      suppressClickUntil = performance.now() + 400;
+    }
+    if (!inputLocked && !blockedRelease &&
+        !(event.type === 'click' && performance.now() < suppressClickUntil)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+  // Capture before app controls. Leave pointermove free for tugging.
+  for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'mouseup',
+    'click', 'dblclick', 'auxclick', 'contextmenu', 'dragstart', 'selectstart', 'wheel', 'touchstart', 'touchend']) {
+    window.addEventListener(type, blockCursorAction, { capture: true, passive: false });
+  }
   function endHeist() {
     const heist = grudge.heist;
     grudge.heist = null;
+    unlockCursorInput();
     window.sparkleHeld = false;
     if (heist?.fish) { heist.fish.zoom = 1; heist.fish.frontal = 0; }
     if (heist?.front) return; // the finger biter just swims on
@@ -554,31 +597,27 @@
     if (!glassTap || drain.stage !== 0) return { x: 0, y: 0 };
     const level = glassTap.intensity;
     const age = (now - glassTap.at) / 1000;
-    const duration = 1.05 + .4 * (level - 1);
+    const duration = 1.65 + .55 * (level - 1);
     if (age >= duration) return { x: 0, y: 0 };
     const dx = f.x * width - glassTap.x;
     const dy = f.y * height - glassTap.y;
     const distance = Math.hypot(dx, dy);
-    const radius = Math.min(490, Math.max(160, Math.hypot(width, height) * .19)) * (1 + .23 * (level - 1));
+    const radius = Math.hypot(width, height) * (.34 + .09 * (level - 1));
     if (distance >= radius) return { x: 0, y: 0 };
-    const proximity = 1 - distance / radius;
-    const fade = Math.pow(1 - Math.max(0, age) / duration, 1.5);
-    const nx = distance < 1 ? Math.sign(f.vx || 1) : dx / distance;
-    const ny = distance < 1 ? 0 : dy / distance;
-    // Repeated knocks gently steer the fish's actual swimming direction.
-    // Normal yaw handles the turn; never accelerate the school into a dash.
+    const proximity = Math.sqrt(1 - distance / radius);
+    const fade = Math.min(1, (duration - age) / .8);
+    let nx = distance < 1 ? Math.sign(f.vx || 1) : dx / distance;
+    let ny = distance < 1 ? 0 : dy / distance;
     const edge = Math.min(.16, Math.max(.075, 60 / width));
     const hasRoom = nx < 0 ? f.x > edge + .02 : f.x < 1 - edge - .02;
-    if (level > 1 && Math.abs(nx) > .25 && hasRoom) {
+    if (!hasRoom) { nx = 0; ny = Math.sign(ny || (.5 - f.y)); }
+    if (Math.abs(nx) > .16) {
       const desired = Math.sign(nx) * Math.abs(f.initial.vx);
-      const steer = Math.min(1, dt * (level === 2 ? 3 : 4.5) * proximity * fade);
+      const steer = Math.min(1, dt * (5 + level) * proximity * fade);
       f.vx += (desired - f.vx) * steer;
     }
-    const strength = (34 + 13 * (level - 1)) * proximity * fade;
-    return {
-      x: hasRoom ? nx * strength / width : 0,
-      y: ny * strength / height,
-    };
+    const strength = Math.min(98, 48 + 19 * (level - 1)) * proximity * fade;
+    return { x: nx * strength / width, y: ny * strength / height };
   }
   // Returns true when this fish's movement was handled here.
   function updateGrudge(f, dt) {
@@ -665,6 +704,7 @@
           heist.chomped = true;
           chomp();
           window.sparkleHeld = true; // the sparkle trail goes down his throat
+          lockCursorInput();
         }
         if (t >= .5) {
           heist.side = f.vx < 0 ? -1 : 1; // straight on, the way he's facing, without letting go
@@ -1044,7 +1084,10 @@
     draw();
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { cancelAnimationFrame(frame); frame = 0; }
+    if (document.hidden) {
+      if (grudge.heist) endHeist();
+      cancelAnimationFrame(frame); frame = 0;
+    }
     else startLoop();
   });
   plants.onload = draw;

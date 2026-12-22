@@ -135,55 +135,36 @@ function harness({ noAudio = false, brokenAudio = false, blockedResume = false, 
   };
 }
 
-test('glass taps gently repel nearby fish, with a stronger but capped response to repeated taps', () => {
-  const control = harness({ withFish: true, noAudio: true });
-  const tapped = harness({ withFish: true, noAudio: true });
-  const repeated = harness({ withFish: true, noAudio: true });
-  const tapGlass = h => {
-    const pointer = { target: { matches: () => true }, button: 0, isTrusted: true,
-      pointerId: 1, pointerType: 'touch', clientX: 1000, clientY: 126 };
-    h.document.dispatchEvent({ type: 'pointerdown', ...pointer });
-    h.document.dispatchEvent({ type: 'pointerup', ...pointer });
-  };
-  const fishX = (h, id = ':555,55') => h.painted.find(f => f.id.endsWith(id)).x;
-  tapGlass(tapped);
-  for (let i = 0; i < 2; i++) tapGlass(repeated);
-  for (let i = 0; i < 20; i++) {
-    tapped.window.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', clientX: 450, clientY: 450 });
-    for (const h of [control, tapped, repeated]) h.advance(40, true);
+test('visible retreat increases with taps, while one angry fish charges', () => {
+  function trial(n, x) {
+    const h = harness({ withFish: true, noAudio: true });
+    for (let k = 0; k < n; k++) {
+      const p = { target: { matches: () => true }, button: 0, isTrusted: true,
+        pointerId: 1, pointerType: 'mouse', clientX: x, clientY: 126 };
+      h.document.dispatchEvent({ type: 'pointerdown', ...p });
+      h.document.dispatchEvent({ type: 'pointerup', ...p });
+    }
+    for (let k = 0; k < 25; k++) h.advance(40, true);
+    return h.painted;
   }
-  const displacement = fishX(control) - fishX(tapped);
-  assert.ok(displacement > 1 && displacement < 20, 'nearby fish move a few pixels away, not toward the tap');
-  assert.ok(fishX(repeated) < fishX(tapped) - 2, 'repeated taps encourage a more noticeable retreat');
-  assert.ok(Math.abs(fishX(control, ':12,360') - fishX(tapped, ':12,360')) < .001, 'distant fish keep cruising');
-  for (let i = 0; i < 40; i++) for (const h of [control, tapped]) h.advance(40, true);
-  assert.ok(Math.abs(fishX(control) - fishX(tapped) - displacement) < 3, 'normal swimming resumes without cursor pursuit');
+  const control = trial(0, 1000), single = trial(1, 1000), double = trial(2, 1000), angry = trial(3, 1050);
+  const get = (a, id) => a.filter(f => f.id.endsWith(id)).at(-1).x;
+  const dif = (a, id) => get(a, id) - get(control, id);
+  assert.ok(dif(single, ':555,55') < -25);
+  assert.ok(dif(double, ':555,55') < dif(single, ':555,55') - 10);
+  assert.ok(dif(angry, ':555,55') > 25);
+  assert.ok(dif(angry, ':45,55') > 15);
+  assert.ok(Math.abs(dif(single, ':12,360')) < 1);
 });
-
-test('the third rapid tap selects one angry fish; its neighbors do not swarm', () => {
-  const control = harness({ withFish: true, noAudio: true });
-  const tapped = harness({ withFish: true, noAudio: true });
-  const tapGlass = () => {
-    const pointer = { target: { matches: () => true }, button: 0, isTrusted: true,
-      pointerId: 1, pointerType: 'mouse', clientX: 1050, clientY: 126 };
-    tapped.document.dispatchEvent({ type: 'pointerdown', ...pointer });
-    tapped.document.dispatchEvent({ type: 'pointerup', ...pointer });
-  };
-  for (let i = 0; i < 3; i++) tapGlass();
-  for (let i = 0; i < 15; i++) for (const h of [control, tapped]) h.advance(40, true);
-  const fishX = (h, id) => h.painted.find(f => f.id.endsWith(id)).x;
-  assert.ok(fishX(tapped, ':555,55') > fishX(control, ':555,55') + 25, 'only the selected fish charges');
-  assert.ok(Math.abs(fishX(tapped, ':12,360') - fishX(control, ':12,360')) < .001, 'distant fish do not chase');
-  const neighborX = h => h.painted.filter(f => f.id.endsWith(':45,55')).at(-1).x;
-  assert.ok(neighborX(tapped) > neighborX(control) + 5, 'a nearby non-angry fish moves away from the tap');
+test('cursor bite activates an input shield and releases it when the heist ends', () => {
   const source = readFileSync(new URL('../js/aquarium-background.js', import.meta.url), 'utf8');
   assert.match(source, /const STEAL_AT = 6/);
   assert.match(source, /if \(f !== grudge\.fish\) return false/);
-  assert.match(source, /classList\.add\('fish-has-cursor'\)/);
-  assert.match(source, /heist\.phase = animatedCursor\(\) \? 'shake' : 'drag'/);
+  assert.match(source, /window\.sparkleHeld = true;[^\n]*\n\s*lockCursorInput\(\)/);
+  assert.match(source, /grudge\.heist = null;\s*unlockCursorInput\(\)/);
+  assert.match(source, /window\.addEventListener\(type, blockCursorAction, \{ capture: true, passive: false \}\)/);
   assert.doesNotMatch(source, /updateAnnoyedSchool/);
 });
-
 test('compact feed windows are fixed above desktop shortcuts and below the taskbar', () => {
   assert.match(css, /:is\(\.intel-panel, \.hn-panel, \.apod-panel, \.office-panel\):not\(:fullscreen\):not\(\.module-is-expanded\)\s*\{[^}]*position: fixed;[^}]*aspect-ratio: auto;[^}]*z-index: 9999;/s);
 });
