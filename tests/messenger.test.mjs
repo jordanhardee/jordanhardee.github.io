@@ -70,3 +70,15 @@ test('the chat has a public lobby plus rooms you can lock and invite people to',
   assert.match(client, /send\(`PRIVMSG \$\{current\} :\$\{line\}`\)/);
   assert.doesNotMatch(client, /isn't online yet/);
 });
+
+test('the owner script claims JordanHardee and #lobby from the VPS, asking for the password privately', () => {
+  const script = read('infrastructure/irc/register-owner.py');
+  assert.match(script, /NICK = 'JordanHardee'/);
+  assert.match(script, /ROOM = '#lobby'/);
+  assert.match(script, /getpass\.getpass\(/);
+  assert.match(script, /HOST, PORT = '127\.0\.0\.1', 8097/);
+  assert.match(script, /PRIVMSG ChanServ :REGISTER \{ROOM\}/);
+  assert.doesNotMatch(script, /argv\[\d\]|password\s*=\s*['"]/);
+  const compiled = spawnSync('python3', ['-m', 'py_compile', new URL('../infrastructure/irc/register-owner.py', import.meta.url).pathname]);
+  if (!compiled.error) assert.equal(compiled.status, 0, String(compiled.stderr));
+});

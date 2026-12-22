@@ -57,9 +57,20 @@ makes a room is its operator. A room nobody has registered disappears when the
 last person leaves; a registered screen name can keep one with
 `/msg ChanServ REGISTER #name`.
 
-After installing, Jordan should sign on, register his screen name
-(`/msg NickServ REGISTER password`) and then `/msg ChanServ REGISTER #lobby`,
-so nobody else can take over or lock the public room.
+After installing, claim the owner's name and the public room from the VPS,
+so nobody else can take over or lock #lobby. It asks for the password
+without showing it:
+
+```sh
+C=<commit>; ssh -t root@100.96.43.17 "curl -fsSL https://raw.githubusercontent.com/jordanhardee/jordanhardee.github.io/$C/infrastructure/irc/register-owner.py -o /tmp/register-owner.py && python3 -I /tmp/register-owner.py; rm -f /tmp/register-owner.py"
+```
+
+`register-owner.py` registers the account `JordanHardee`, registers `#lobby`
+with it as founder and sets the topic. Accounts and channel registrations
+don't expire, and the default strict nickname protection renames anyone who
+uses JordanHardee without the password. On the site, click Chat Now and type
+`/msg NickServ IDENTIFY JordanHardee password`; the server switches you to
+JordanHardee.
 
 ## Running it
 
