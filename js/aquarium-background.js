@@ -53,7 +53,7 @@
   let drain = { stage: 0, progress: 0, level: 0, anchor: { x: .8, y: .7 }, outlet: { x: .8, y: .7 } };
   let catfishBlend = 0;
   let catfishTarget = 0;
-  let glassTap = null; // One brief, local response; repeated taps never stack.
+  let glassTap = null; // A small, capped avoidance response that builds over a few taps.
 
   function startLoop() {
     if (scene !== 'off' && !frame && !reducedMotion && !document.hidden && !(drain.stage === 5 && drain.progress >= 1)) {
@@ -474,10 +474,14 @@
   const STEAL_AT = 6;
   const RAPID = .7;
   function tapGlass(event) {
-    if (scene === 'off' || drain.stage !== 0 || grudge.heist) return;
-    try { knock(); } catch { /* Audio failure must not interrupt swimming. */ }
-    glassTap = { x: event.clientX, y: event.clientY, at: performance.now() };
+    if (scene === 'off' || drain.stage !== 0) return;
+    const at = performance.now();
+    const intensity = glassTap && at - glassTap.at < 1250
+      ? Math.min(3, glassTap.intensity + 1) : 1;
+    glassTap = { x: event.clientX, y: event.clientY, at, intensity };
     startLoop();
+    if (grudge.heist) return; // Other fish still react; never interrupt the cursor bite.
+    try { knock(); } catch { /* Audio failure must not interrupt swimming. */ }
     mouse.x = event.clientX; mouse.y = event.clientY;
     const now = performance.now() / 1000;
     const px = event.clientX / width, py = event.clientY / height;
@@ -546,19 +550,34 @@
     const step = dt * Math.PI / .35;
     f.yaw += Math.max(-step, Math.min(step, goal - f.yaw));
   }
-  function tapAvoidance(f, now) {
+  function tapAvoidance(f, now, dt) {
     if (!glassTap || drain.stage !== 0) return { x: 0, y: 0 };
+    const level = glassTap.intensity;
     const age = (now - glassTap.at) / 1000;
-    if (age >= .85) return { x: 0, y: 0 };
+    const duration = 1.05 + .4 * (level - 1);
+    if (age >= duration) return { x: 0, y: 0 };
     const dx = f.x * width - glassTap.x;
     const dy = f.y * height - glassTap.y;
     const distance = Math.hypot(dx, dy);
-    const radius = Math.min(220, Math.max(95, width * .19));
+    const radius = Math.min(490, Math.max(160, Math.hypot(width, height) * .19)) * (1 + .23 * (level - 1));
     if (distance >= radius) return { x: 0, y: 0 };
-    const strength = 36 * (1 - distance / radius) * Math.pow(1 - Math.max(0, age) / .85, 2);
+    const proximity = 1 - distance / radius;
+    const fade = Math.pow(1 - Math.max(0, age) / duration, 1.5);
+    const nx = distance < 1 ? Math.sign(f.vx || 1) : dx / distance;
+    const ny = distance < 1 ? 0 : dy / distance;
+    // Repeated knocks gently steer the fish's actual swimming direction.
+    // Normal yaw handles the turn; never accelerate the school into a dash.
+    const edge = Math.min(.16, Math.max(.075, 60 / width));
+    const hasRoom = nx < 0 ? f.x > edge + .02 : f.x < 1 - edge - .02;
+    if (level > 1 && Math.abs(nx) > .25 && hasRoom) {
+      const desired = Math.sign(nx) * Math.abs(f.initial.vx);
+      const steer = Math.min(1, dt * (level === 2 ? 3 : 4.5) * proximity * fade);
+      f.vx += (desired - f.vx) * steer;
+    }
+    const strength = (34 + 13 * (level - 1)) * proximity * fade;
     return {
-      x: (distance < 1 ? Math.sign(f.vx || 1) : dx / distance) * strength / width,
-      y: (distance < 1 ? 0 : dy / distance) * strength / height,
+      x: hasRoom ? nx * strength / width : 0,
+      y: ny * strength / height,
     };
   }
   // Returns true when this fish's movement was handled here.
@@ -985,7 +1004,7 @@
     for (const f of fish) {
       if (f.removed || (drain.stage === 7 && updateRestock(f)) || updateSuction(f, dt)) continue;
       if (drain.stage === 0 && updateGrudge(f, dt)) continue;
-      const avoidance = tapAvoidance(f, now);
+      const avoidance = tapAvoidance(f, now, dt);
       f.vx = Math.max(-.035, Math.min(.035, f.vx));
       f.vy *= Math.max(0, 1 - dt * 1.4);
       // Frantic while the water's being sucked down the hole; once the front's

@@ -135,7 +135,7 @@ function harness({ noAudio = false, brokenAudio = false, blockedResume = false, 
   };
 }
 
-test('glass taps gently repel nearby fish without accumulating or following the pointer', () => {
+test('glass taps gently repel nearby fish, with a stronger but capped response to repeated taps', () => {
   const control = harness({ withFish: true, noAudio: true });
   const tapped = harness({ withFish: true, noAudio: true });
   const repeated = harness({ withFish: true, noAudio: true });
@@ -153,11 +153,11 @@ test('glass taps gently repel nearby fish without accumulating or following the 
     for (const h of [control, tapped, repeated]) h.advance(40, true);
   }
   const displacement = fishX(control) - fishX(tapped);
-  assert.ok(displacement > 1 && displacement < 12, 'nearby fish move a few pixels away, not toward the tap');
-  assert.ok(Math.abs(fishX(repeated) - fishX(tapped)) < .001, 'two taps do not amplify the response');
+  assert.ok(displacement > 1 && displacement < 20, 'nearby fish move a few pixels away, not toward the tap');
+  assert.ok(fishX(repeated) < fishX(tapped) - 2, 'repeated taps encourage a more noticeable retreat');
   assert.ok(Math.abs(fishX(control, ':12,360') - fishX(tapped, ':12,360')) < .001, 'distant fish keep cruising');
   for (let i = 0; i < 40; i++) for (const h of [control, tapped]) h.advance(40, true);
-  assert.ok(Math.abs(fishX(control) - fishX(tapped) - displacement) < 1, 'normal swimming resumes without cursor pursuit');
+  assert.ok(Math.abs(fishX(control) - fishX(tapped) - displacement) < 3, 'normal swimming resumes without cursor pursuit');
 });
 
 test('the third rapid tap selects one angry fish; its neighbors do not swarm', () => {
@@ -174,6 +174,8 @@ test('the third rapid tap selects one angry fish; its neighbors do not swarm', (
   const fishX = (h, id) => h.painted.find(f => f.id.endsWith(id)).x;
   assert.ok(fishX(tapped, ':555,55') > fishX(control, ':555,55') + 25, 'only the selected fish charges');
   assert.ok(Math.abs(fishX(tapped, ':12,360') - fishX(control, ':12,360')) < .001, 'distant fish do not chase');
+  const neighborX = h => h.painted.filter(f => f.id.endsWith(':45,55')).at(-1).x;
+  assert.ok(neighborX(tapped) > neighborX(control) + 5, 'a nearby non-angry fish moves away from the tap');
   const source = readFileSync(new URL('../js/aquarium-background.js', import.meta.url), 'utf8');
   assert.match(source, /const STEAL_AT = 6/);
   assert.match(source, /if \(f !== grudge\.fish\) return false/);
