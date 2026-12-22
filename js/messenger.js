@@ -41,7 +41,7 @@
   // loads its recent messages from the server (Ergo keeps them like a
   // bouncer), so every device sees the same conversation.
   const WANT = ['batch', 'server-time', 'message-tags', 'draft/chathistory', 'chathistory'];
-  const HISTORY = 100;
+  const HISTORY = 25; // the server keeps only the last 25 per room
   let caps = new Set();
   let offered = [];
   const batches = new Map(); // batch id -> { room, count }

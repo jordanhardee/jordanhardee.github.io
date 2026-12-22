@@ -100,6 +100,8 @@ test('generated screen names are harmless: no ages, genders or loaded words', ()
 
 test('joining a room loads its recent messages from the server, so every device sees the conversation', () => {
   assert.match(client, /send\('CAP LS 302'\)/);
+  assert.match(client, /const HISTORY = 25;/);
+  assert.match(read('infrastructure/irc/configure.py'), /set_in_section\(text, 'history', 'channel-length', '25'\)/);
   assert.match(client, /const WANT = \['batch', 'server-time', 'message-tags', 'draft\/chathistory', 'chathistory'\]/);
   assert.match(client, /send\(`CHATHISTORY LATEST \$\{room\} \* \$\{HISTORY\}`\)/);
   assert.match(client, /system\(`Earlier in \$\{past\.room\}:`\)/);

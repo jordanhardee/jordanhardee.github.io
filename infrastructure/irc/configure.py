@@ -89,6 +89,10 @@ def main():
         text = set_in_section(text, 'languages', 'path', args.languages)
     else:
         text = set_in_section(text, 'languages', 'enabled', 'false')
+    # Keep only the last 25 messages per room (and per private conversation);
+    # older ones are dropped, and the site shows those 25 when you join.
+    text = set_in_section(text, 'history', 'channel-length', '25')
+    text = set_in_section(text, 'history', 'client-length', '25')
     # Push notifications make the server call out to other sites; keep them off.
     if re.search(r'^webpush:', text, re.M):
         text = set_in_section(text, 'webpush', 'enabled', 'false')

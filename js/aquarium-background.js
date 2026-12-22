@@ -637,13 +637,20 @@
         const step = Math.min(1, (700 * dt) / Math.max(1, d));
         f.x += dx * step; f.y += dy * step;
         f.vx = (dx < 0 ? -1 : 1) * .03;
-        if (d < 40 || now - heist.at0 > 2.5) { heist.phase = 'face'; heist.faceAt = now; heist.yaw0 = f.yaw ?? 0; }
+        if (d < 40 || now - heist.at0 > 2.5) {
+          heist.phase = 'face'; heist.faceAt = now; heist.yaw0 = f.yaw ?? 0;
+          // Big enough to see around the finger: about 80% of a phone's width
+          // (at most 360 px) when he faces you, and bigger still at the chomp.
+          const span = Math.min(width * .8, 360);
+          heist.zFace = Math.max(1.55, span / Math.max(1, fishGeometry(f).w));
+          heist.zSnap = heist.zFace * 1.25;
+        }
       } else if (heist.phase === 'face') {
         // Turn to face you, come right up to the glass and open wide...
         const t = now - heist.faceAt;
         f.yaw = ease(heist.yaw0, Math.PI / 2, t / .35);
         f.frontal = ease(0, .34, t / .35);
-        f.zoom = ease(1, 1.55, t / .5);
+        f.zoom = ease(1, heist.zFace ?? 1.55, t / .5);
         f.x += (mouse.x / width - f.x) * Math.min(1, dt * 8);
         f.y += (mouse.y / height - f.y) * Math.min(1, dt * 8);
         heist.open = Math.min(1, Math.max(0, (t - .15) / .4));
@@ -651,7 +658,7 @@
       } else if (heist.phase === 'snap') {
         // ...lunge at the finger and CHOMP.
         const t = now - heist.snapAt;
-        f.zoom = ease(1.55, 1.95, t / .08);
+        f.zoom = ease(heist.zFace ?? 1.55, heist.zSnap ?? 1.95, t / .08);
         heist.open = Math.max(0, 1 - t / .06);
         if (!heist.chomped && t >= .05) {
           heist.chomped = true;
@@ -663,7 +670,7 @@
         if (t >= .7) { heist.phase = 'retreat'; heist.backAt = now; }
       } else if (heist.phase === 'retreat') {
         const t = now - heist.backAt;
-        f.zoom = ease(1.95, 1, t / .7);
+        f.zoom = ease(heist.zSnap ?? 1.95, 1, t / .7);
         f.frontal = ease(.34, 0, t / .7);
         heist.open = 0;
         const side = f.x < .5 ? 1 : -1;
