@@ -15,10 +15,10 @@
     'nasa-apod': ['js/apod.js?v=20261029-apod-scroll'],
     'threat-intel': ['js/threat-intel.js?v=20261029-security-news'],
     'daily-office': ['js/daily-office.js?v=20261029-xp-lazy-offices'],
-    messenger: ['css/messenger.css?v=2', 'js/messenger.js?v=2'],
+    messenger: ['css/messenger.css?v=2', 'js/messenger.js?v=rooms-1'],
     'media-player': ['css/player.css?v=rtm-8', 'assets/era/visualizations.js?v=1', 'js/media-player.js?v=rtm-8'],
     savers: ['assets/era/classic.js?v=1', 'js/maze-saver.js?v=1'],
-    jpod: ['css/jpod.css?v=appstore-icons-2', 'js/jpod.js?v=space-pause-1'],
+    jpod: ['css/jpod.css?v=appstore-icons-2', 'js/jpod.js?v=wayback-icons-1'],
   };
   // Windows that share a bundle.
   const windows = { 'messenger-im': 'messenger' };

@@ -6,7 +6,10 @@ Doodle Jump, Fruit Ninja, Cut the Rope, Pocket God, Bejeweled, Talking Tom) and 
 (Facebook's first iPhone app icon, Skype's 2006–2012 logo, The Weather
 Channel's 2005 logo, Bing's 2009 tile).
 
-Still missing (they show a lettered tile): skee-ball, all-in-1-gamebox,
-the-moron-test, words-with-friends-free, tap-tap-revenge-3, paper-toss,
-rock-band-free. To add one, save it here as <name>.png and add
+Skee-Ball, ALL-IN-1 GAMEBOX, The Moron Test, Words With Friends Free, Tap Tap
+Revenge 3 and Paper Toss are the 175×175 artwork from their 2010 iTunes App
+Store pages as saved by the Internet Archive's Wayback Machine (captures from
+February 2010 to February 2011), scaled to 114×114.
+
+Still missing (it shows a lettered tile): rock-band-free. To add one, save it here as <name>.png and add
 the name to the ART list in js/jpod.js (appstore section).

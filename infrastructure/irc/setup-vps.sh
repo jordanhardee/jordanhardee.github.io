@@ -1,7 +1,9 @@
 #!/bin/bash
 # Install or update the jordanhardee.com chat server (Ergo IRC, WebSocket only)
-# on the VPS. DON'T RUN THIS until IONOS has given written permission to run
-# IRC on the VPS, and irc.jordanhardee.com has a DNS record pointing at it.
+# on the VPS. IONOS confirmed in writing (December 2026) that a small personal
+# IRC server with public and invite-only rooms is allowed on the VPS plan, as
+# long as it isn't branded as an IONOS service. irc.jordanhardee.com needs a
+# DNS A record pointing at the VPS.
 #
 # Run from the Mac, pinned to a commit you've reviewed:
 #   C=<commit>; curl -fsSL https://raw.githubusercontent.com/jordanhardee/jordanhardee.github.io/$C/infrastructure/irc/setup-vps.sh | ssh root@100.96.43.17 "bash -s -- $C"
@@ -108,6 +110,13 @@ for i in $(seq 1 20); do up && break; sleep 0.5; done
 up || { echo "The chat server did not start:"; journalctl -u $SVC -n 30 --no-pager; exit 1; }
 
 echo "5/6 Checking that $DOMAIN points at this VPS..."
+# A brand-new DNS record can take a few minutes to show up; wait up to 15.
+for i in $(seq 1 60); do
+  getent ahosts "$DOMAIN" >/dev/null && break
+  [ "$i" = 1 ] && echo "   $DOMAIN doesn't resolve yet; waiting for the new DNS record (up to 15 minutes)..."
+  sleep 15
+done
+if getent ahosts "$DOMAIN" >/dev/null; then echo "   $DOMAIN -> $(getent ahosts "$DOMAIN" | awk 'NR==1{print $1}')"; fi
 if ! getent ahosts "$DOMAIN" >/dev/null; then
   echo "$DOMAIN has no DNS record yet. The chat server is installed and running on this"
   echo "machine only. Add an A record for $DOMAIN pointing at this VPS, then run this again."

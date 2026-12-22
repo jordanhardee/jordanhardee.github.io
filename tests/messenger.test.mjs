@@ -48,3 +48,13 @@ test('the chat server config only listens on localhost, for the site\'s origin, 
   const checked = spawnSync('bash', ['-n', new URL('../infrastructure/irc/setup-vps.sh', import.meta.url).pathname]);
   if (!checked.error) assert.equal(checked.status, 0, String(checked.stderr));
 });
+
+test('the chat has a public lobby plus rooms you can lock and invite people to', () => {
+  assert.match(client, /const CHANNEL = '#lobby'/);
+  assert.match(client, /send\(`JOIN \$\{room\}`\)/);
+  assert.match(client, /send\(`INVITE \$\{name\} \$\{roomArg\(room\)\}`\)/);
+  assert.match(client, /send\(`MODE \$\{current\} \$\{verb === 'private' \? '\+i' : '-i'\}`\)/);
+  assert.match(client, /\$\{CHANNEL\} is the public room and stays open/);
+  assert.match(client, /send\(`PRIVMSG \$\{current\} :\$\{line\}`\)/);
+  assert.doesNotMatch(client, /isn't online yet/);
+});

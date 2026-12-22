@@ -4,14 +4,17 @@ JH Messenger on the desktop (`js/messenger.js`) is an IRC client. It talks
 IRC over a WebSocket to `wss://irc.jordanhardee.com/`, served by
 [Ergo](https://ergo.chat) on the VPS behind Caddy.
 
-**Not installed yet.** IONOS needs to give written permission to run IRC on
-the VPS first. Until then the Sign On window says the chat server isn't online
-yet.
+IONOS confirmed in writing (December 2026) that a small personal IRC server
+with a public room and invite-only rooms is allowed on the VPS plan, provided
+it isn't branded as an official IONOS service and stays within normal
+acceptable use.
 
-## When IONOS says yes
+## Installing
 
 1. Add a DNS **A record** for `irc.jordanhardee.com` pointing at the VPS's
-   public IP (same as `biblio.jordanhardee.com`).
+   public IP, `69.48.207.106` (same as `biblio.jordanhardee.com`). DNS for
+   jordanhardee.com is at Namecheap: Advanced DNS → Add New Record → A Record,
+   Host `irc`, Value `69.48.207.106`. The script waits up to 15 minutes for it.
 2. From the Mac, pinned to a commit you've reviewed:
 
 ```sh
@@ -37,6 +40,20 @@ nicknames and channels are kept.
 Kept from Ergo's defaults: hostname cloaking (people can't see each other's IP
 addresses), per-IP connection limits and throttling, NickServ registration
 without email, message history, and no request logs in Caddy.
+
+## Rooms
+
+Everyone lands in `#lobby`, the public room. In the chat window, `/join #name`
+makes or enters a room, `/private` makes the room you're in invite-only
+(channel mode `+i`), `/invite Name` lets someone in, `/room #name` switches
+which room you're talking in, `/rooms` lists them and `/leave` leaves. Whoever
+makes a room is its operator. A room nobody has registered disappears when the
+last person leaves; a registered screen name can keep one with
+`/msg ChanServ REGISTER #name`.
+
+After installing, Jordan should sign on, register his screen name
+(`/msg NickServ REGISTER password`) and then `/msg ChanServ REGISTER #lobby`,
+so nobody else can take over or lock the public room.
 
 ## Running it
 

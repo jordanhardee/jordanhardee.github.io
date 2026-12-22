@@ -16,7 +16,8 @@
   if (!signon || !imWindow || !form) return;
 
   const ENDPOINT = String(window.JH_IRC_ENDPOINT || 'wss://irc.jordanhardee.com/');
-  const CHANNEL = '#lobby';
+  const CHANNEL = '#lobby'; // the public room everyone lands in
+  const ROOM_RE = /^#[^\s,:\x00-\x1f]{1,48}$/;
   const NICK_RE = /^[A-Za-z[\]\\`_^{|}][A-Za-z0-9[\]\\`_^{|}-]{0,23}$/;
   const STORE = 'jordanhardee-messenger';
 
@@ -36,6 +37,11 @@
   let nick = '';
   let registered = false;
   let quitting = false;
+  // Rooms this visitor is in. Messages go to `current`; messages from the
+  // others show with the room's name in front.
+  let current = CHANNEL;
+  let chatOpen = false;
+  const rooms = new Map(); // lowercase name -> name as typed
   const style = { bold: false, italic: false, underline: false, color: null };
 
   // ---------- Saved settings (this browser only) ----------
@@ -61,6 +67,10 @@
   savePass.addEventListener('change', () => { if (!savePass.checked) { const d = load(); delete d.password; save(d); } });
   autoLogin.addEventListener('change', () => { const d = load(); d.autoLogin = autoLogin.checked; save(d); });
 
+  const HELP = 'Commands: /me does something, /nick NewName, /msg Name text (private message), '
+    + '/join #room (make or enter a room), /room #room (talk in a room you are in), /rooms, /leave, '
+    + '/invite Name, /private (only invited people can enter this room), /public.';
+
   // ---------- Dialogs ----------
   function showDialog(heading, text) {
     $('aim-dialog-title').textContent = heading;
@@ -74,8 +84,8 @@
   $('aim-forgot').addEventListener('click', () => showDialog('Forgot Password?',
     "Passwords for this chat can't be recovered by email. Pick a new screen name, or ask Jordan to free up your old one."));
   $('aim-help').addEventListener('click', () => showDialog('Help',
-    'This chats with other visitors on irc.jordanhardee.com. Commands: /me does something, /nick NewName, /msg Name text for a private message.'));
-  $('aim-setup').addEventListener('click', () => showDialog('Setup', `Server: ${ENDPOINT.replace(/^wss:\/\//, '').replace(/\/$/, '')}\nRoom: ${CHANNEL}`));
+    `This chats with other visitors on irc.jordanhardee.com. Everyone starts in ${CHANNEL}. ${HELP}`));
+  $('aim-setup').addEventListener('click', () => showDialog('Setup', `Server: ${ENDPOINT.replace(/^wss:\/\//, '').replace(/\/$/, '')}\nRoom: ${current}`));
 
   // ---------- Connection ----------
   function setConnecting(text) {
@@ -93,6 +103,9 @@
     }
     nick = name;
     registered = false;
+    chatOpen = false;
+    rooms.clear();
+    current = CHANNEL;
     quitting = false;
     setConnecting('Connecting...');
     let opened = false;
@@ -119,7 +132,7 @@
       if (quitting) return;
       if (!opened) {
         setConnecting('');
-        showDialog('Sign On Failed', "The chat server (irc.jordanhardee.com) isn't online yet. Check back soon!");
+        showDialog('Sign On Failed', "The chat server (irc.jordanhardee.com) isn't answering right now. Please try again in a little while.");
       } else if (!registered) {
         setConnecting('');
         showDialog('Sign On Failed', 'The connection was closed during sign on. Please try again.');
@@ -146,6 +159,13 @@
     const command = (parts.shift() || '').toUpperCase();
     if (trailing !== null) parts.push(trailing);
     return { from: prefix.split('!')[0], command, params: parts };
+  }
+  const key = room => String(room).toLowerCase();
+  // "the room" while you're only in one; the room's name once there are more.
+  const where = room => (rooms.size > 1 || key(room) !== key(current) ? room : 'the room');
+  function enter(room) {
+    current = room;
+    updateTitle();
   }
 
   function receive(line, password) {
@@ -182,11 +202,42 @@
         setConnecting('');
         showDialog('Sign On Failed', command === '433' ? 'That screen name is already signed on. Please pick another.' : "That screen name isn't allowed. Please pick another.");
         break;
-      case 'JOIN':
-        if (same(from, nick)) openChat();
-        else system(`${from} has entered the room.`);
+      case 'JOIN': {
+        const room = params[0];
+        if (same(from, nick)) {
+          rooms.set(key(room), room);
+          if (!chatOpen) { current = room; openChat(); }
+          else { enter(room); system(`You have entered ${room}. Messages you send now go here.`); }
+        } else system(`${from} has entered ${where(room)}.`);
         break;
-      case 'PART': if (!same(from, nick)) system(`${from} has left the room.`); break;
+      }
+      case 'PART': case 'KICK': {
+        const room = params[0];
+        const who = command === 'KICK' ? params[1] : from;
+        if (same(who, nick)) {
+          rooms.delete(key(room));
+          system(command === 'KICK' ? `${from} removed you from ${room}.` : `You left ${room}.`);
+          if (key(room) === key(current)) {
+            const next = rooms.get(key(CHANNEL)) || rooms.values().next().value;
+            if (next) { enter(next); system(`You are talking in ${next}.`); }
+            else system(`Type /join ${CHANNEL} to go back to the main room.`);
+          }
+        } else system(command === 'KICK' ? `${from} removed ${who} from ${where(room)}.` : `${who} has left ${where(room)}.`);
+        break;
+      }
+      case 'INVITE':
+        system(`${from} invited you to ${params[1]}. Type /join ${params[1]} to go in.`);
+        break;
+      case '341': system(`Invited ${params[1]} to ${params[2]}.`); break;
+      case 'MODE':
+        if (params[0]?.startsWith('#') && /^[+-]i$/.test(params[1] || '')) {
+          system(params[1] === '+i'
+            ? `${params[0]} is now private: only people invited with /invite can enter.`
+            : `${params[0]} is now public: anyone can /join it.`);
+        }
+        break;
+      case '473': system(`${params[1]} is private. Ask someone in it to /invite you.`); break;
+      case '482': system(`Only the person who made ${params[1]} (a room operator) can do that.`); break;
       case 'QUIT': system(`${from} has signed off.`); break;
       case 'NICK':
         if (same(from, nick)) { nick = params[0]; updateTitle(); system(`You are now known as ${nick}.`); }
@@ -197,8 +248,9 @@
         const isPrivate = !target.startsWith('#');
         const action = /^\x01ACTION (.*)\x01$/.exec(text);
         if (/^\x01/.test(text) && !action) break; // other CTCP requests: ignore
+        const room = !isPrivate && key(target) !== key(current) ? target : '';
         if (!from || from.includes('.')) system(text); // server notices
-        else message(from, action ? action[1] : text, { private: isPrivate, action: Boolean(action), notice: command === 'NOTICE' });
+        else message(from, action ? action[1] : text, { private: isPrivate, action: Boolean(action), notice: command === 'NOTICE', room });
         break;
       }
       case '353': system(`In the room: ${(params[3] || '').split(' ').map(n => n.replace(/^[~&@%+]/, '')).join(', ')}`); break;
@@ -210,16 +262,17 @@
   const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 
   function updateTitle() {
-    title.textContent = `${CHANNEL} : ${nick} - Instant Message`;
-    $('aim-warning').textContent = `${CHANNEL}'s Warning Level: 0%`;
+    title.textContent = `${current} : ${nick} - Instant Message`;
+    $('aim-warning').textContent = `${current}'s Warning Level: 0%`;
   }
   function openChat() {
+    chatOpen = true;
     setConnecting('');
     updateTitle();
     transcript.replaceChildren();
     compose.disabled = false;
     $('aim-send').disabled = false;
-    system(`You have entered ${CHANNEL} on irc.jordanhardee.com.`);
+    system(`You have entered ${current} on irc.jordanhardee.com. Type /help for rooms and other commands.`);
     document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: 'messenger-im' } }));
     document.dispatchEvent(new CustomEvent('xp:close-window', { detail: { window: 'messenger' } }));
     setTimeout(() => compose.focus(), 50);
@@ -239,12 +292,13 @@
     p.textContent = stripCodes(text);
     append(p);
   }
-  function message(from, text, { private: isPrivate = false, action = false, notice = false, self = false } = {}) {
+  function message(from, text, { private: isPrivate = false, action = false, notice = false, self = false, room = '' } = {}) {
     const p = document.createElement('p');
     if (isPrivate) p.classList.add('aim-private');
     const name = document.createElement('span');
     name.className = `aim-name ${self ? 'is-self' : 'is-other'}`;
-    name.textContent = action ? `* ${from}` : `${from}${isPrivate && !self ? ' (private)' : ''}${notice ? ' (notice)' : ''}:`;
+    const tag = room ? `[${room}] ` : '';
+    name.textContent = action ? `${tag}* ${from}` : `${tag}${from}${isPrivate && !self ? ' (private)' : ''}${notice ? ' (notice)' : ''}:`;
     p.append(name, ' ');
     render(text, p);
     append(p);
@@ -307,18 +361,43 @@
     const [, command, rest = ''] = /^\/(\S+)\s*(.*)$/.exec(text) || [];
     if (command) {
       const verb = command.toLowerCase();
-      if (verb === 'me') { send(`PRIVMSG ${CHANNEL} :\x01ACTION ${rest}\x01`); message(nick, rest, { action: true, self: true }); }
+      const roomArg = name => (name ? (name.startsWith('#') ? name : `#${name}`) : '');
+      if (verb === 'me') { send(`PRIVMSG ${current} :\x01ACTION ${rest}\x01`); message(nick, rest, { action: true, self: true }); }
       else if (verb === 'nick' && NICK_RE.test(rest)) send(`NICK ${rest}`);
       else if (verb === 'msg' || verb === 'query') {
         const [, to, body] = /^(\S+)\s+(.+)$/.exec(rest) || [];
-        if (to && body && /^[^\s#,:]+$/.test(to)) { send(`PRIVMSG ${to} :${body}`); message(`${nick} → ${to}`, body, { private: true, self: true }); }
+        // Don't leave a password sitting in the transcript.
+        const shown = /^(nickserv|chanserv)$/i.test(to || '') ? String(body).replace(/^((?:register|identify|passwd)\s+(?:#\S+\s+)?)(?!#)\S.*$/i, '$1••••••') : body;
+        if (to && body && /^[^\s#,:]+$/.test(to)) { send(`PRIVMSG ${to} :${body}`); message(`${nick} → ${to}`, shown, { private: true, self: true }); }
         else system('Usage: /msg Name your message');
-      } else if (verb === 'help') system('Commands: /me does something, /nick NewName, /msg Name text');
+      } else if (verb === 'join') {
+        const room = roomArg(rest.split(' ')[0]);
+        if (!ROOM_RE.test(room)) system('Usage: /join #roomname');
+        else if (rooms.has(key(room))) { enter(rooms.get(key(room))); system(`You are talking in ${current}.`); }
+        else send(`JOIN ${room}`);
+      } else if (verb === 'room' || verb === 'switch') {
+        const room = roomArg(rest.trim());
+        if (rooms.has(key(room))) { enter(rooms.get(key(room))); system(`You are talking in ${current}.`); }
+        else system(room ? `You aren't in ${room}. Type /join ${room} first.` : 'Usage: /room #roomname');
+      } else if (verb === 'rooms') {
+        system(`Your rooms: ${[...rooms.values()].map(r => (key(r) === key(current) ? `${r} (talking here)` : r)).join(', ') || 'none'}`);
+      } else if (verb === 'leave' || verb === 'part') {
+        const room = roomArg(rest.trim()) || current;
+        if (rooms.has(key(room))) send(`PART ${room} :Left the room`);
+        else system(`You aren't in ${room}.`);
+      } else if (verb === 'invite') {
+        const [name, room = current] = rest.split(/\s+/);
+        if (name && /^[^\s#,:]+$/.test(name) && ROOM_RE.test(roomArg(room))) send(`INVITE ${name} ${roomArg(room)}`);
+        else system('Usage: /invite Name');
+      } else if (verb === 'private' || verb === 'public') {
+        if (key(current) === key(CHANNEL)) system(`${CHANNEL} is the public room and stays open. Make your own with /join #roomname, then type /private there.`);
+        else send(`MODE ${current} ${verb === 'private' ? '+i' : '-i'}`);
+      } else if (verb === 'help') system(HELP);
       else system(`Unknown command: /${command}. Type /help for commands.`);
       return;
     }
     const line = outgoing(text);
-    send(`PRIVMSG ${CHANNEL} :${line}`);
+    send(`PRIVMSG ${current} :${line}`);
     message(nick, line, { self: true });
   }
   $('aim-send').addEventListener('click', submit);

@@ -922,9 +922,10 @@
       // Each app's real 2010 icon lives at assets/jpod/appstore/<slug>.png
       // (see the README there) and is listed in ART once added. Until then a
       // lettered tile in its colors stands in.
-      // Found on each game's fan wiki and on Logopedia; the other seven
-      // (no surviving 2010 icon outside archived App Store pages) keep a tile.
-      const ART = new Set(['angry-birds', 'angry-birds-lite', 'plants-vs-zombies', 'doodle-jump-be-warned-insanely-addictive',
+      // Found on each game's fan wiki, on Logopedia, and on 2010 App Store pages
+      // saved by the Wayback Machine; Rock Band Free still keeps a tile.
+      const ART = new Set(['skee-ball', 'all-in-1-gamebox', 'the-moron-test', 'words-with-friends-free', 'tap-tap-revenge-3', 'paper-toss',
+        'angry-birds', 'angry-birds-lite', 'plants-vs-zombies', 'doodle-jump-be-warned-insanely-addictive',
         'fruit-ninja', 'cut-the-rope', 'pocket-god', 'the-weather-channel', 'bing', 'bejeweled-2-blitz', 'skype', 'facebook', 'talking-tom-cat']);
       const slug = name => name.toLowerCase().replace(/®/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const icon = (name, top, bottom) => {
