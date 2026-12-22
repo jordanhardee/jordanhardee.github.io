@@ -80,7 +80,7 @@
         blackjack: [850, 760],
         'brainrot-slots': [640, 690],
         'todo-folder': [640, 430],
-        messenger: [300, 590],
+        messenger: [300, 400],
         'messenger-im': [560, 430],
         solitaire: [1030, 710],
         chess: [940, 750],

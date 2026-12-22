@@ -126,10 +126,7 @@
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/publisher.png" alt=""><span>Publisher</span></div>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/excel.png" alt=""><span>Excel 2003</span></div>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/toontown.png" alt=""><span>ToonTown</span></div>
-          <!-- WeeChat logo by Sébastien Helleu (FlashCode), CC BY-SA 4.0, unmodified.
-               Source: https://commons.wikimedia.org/wiki/File:Weechat_logo.png
-               License: https://creativecommons.org/licenses/by-sa/4.0/ -->
-          <button class="nostalgia-desktop-icon nostalgia-launcher messenger-shortcut" id="messenger-shortcut" data-launch="messenger" data-todo type="button" title="WeeChat — chat with other visitors"><img src="assets/messenger/weechat.png" alt=""><span>WeeChat</span></button>
+          <button class="nostalgia-desktop-icon nostalgia-launcher messenger-shortcut" id="messenger-shortcut" data-launch="messenger" type="button" title="AIM — unofficial recreation, chat with other visitors"><img src="assets/messenger/aim-running-man.svg" alt=""><span>AIM</span></button>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/pirates-online.png" alt=""><span>Pirates Online</span></div>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/virtualbox.png" alt=""><span>VirtualBox</span></div>
           <button class="xp-desktop-shortcut nostalgia-launcher pinball-shortcut" id="space-cadet-pinball-shortcut" data-launch="space-cadet-pinball" type="button" aria-label="Open 3D Pinball for Windows – Space Cadet" title="3D Pinball for Windows – Space Cadet">
@@ -855,35 +852,27 @@
       </section>
       <section class="xp-app-window aim-signon-panel module-closed" data-window="messenger" aria-labelledby="aim-signon-heading">
         <div class="xp-app-header">
-          <h2 id="aim-signon-heading"><img class="xp-app-icon" src="assets/messenger/weechat.png" alt=""> Sign On</h2>
+          <h2 id="aim-signon-heading"><img class="xp-app-icon" src="assets/messenger/aim-running-man.svg" alt=""> Sign On</h2>
           <span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize Sign On" title="Minimize to taskbar">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize Sign On" title="Maximize Sign On" disabled>□</button><button class="xp-close module-close-button" type="button" aria-label="Close Sign On" title="Close Sign On">×</button></span>
         </div>
         <div class="xp-app-body aim-signon-body">
-          <div class="aim-banner"><img src="assets/messenger/weechat.png" alt=""><p>WeeChat</p></div>
-          <div class="aim-unofficial">Jordanhardee.com visitor chat</div>
+          <div class="aim-banner"><img src="assets/messenger/aim-running-man.svg" alt=""><p>AOL Instant Messenger</p></div>
+          <div class="aim-unofficial">Unofficial AIM recreation · jordanhardee.com chat</div>
           <form class="aim-signon-form" id="aim-signon-form" autocomplete="off" novalidate>
-            <label class="aim-screenname-label" for="aim-screenname"><span>ScreenName</span><img src="assets/messenger/key.svg" alt=""></label>
-            <div class="aim-combo"><input id="aim-screenname" type="text" maxlength="24" spellcheck="false" autocapitalize="off" autocomplete="off" list="aim-screenname-list" required><datalist id="aim-screenname-list"></datalist><span class="aim-combo-arrow" aria-hidden="true"></span></div>
-            <button class="aim-link" type="button" id="aim-get-name">Get a Screen Name</button>
-            <label class="aim-password-label" for="aim-password">Password <small>(optional)</small></label>
-            <input id="aim-password" type="password" maxlength="64" autocomplete="new-password" placeholder="Local chat password only">
-            <button class="aim-link" type="button" id="aim-forgot">Forgot Password?</button>
-            <p class="aim-safety">If you use a password here, choose one just for this chat.</p>
-            <div class="aim-checks"><label><input type="checkbox" id="aim-save-password"> Save password</label><label><input type="checkbox" id="aim-auto-login"> Auto-login</label></div>
             <div class="aim-signon-buttons">
               <button type="button" class="aim-tool" id="aim-help"><img src="assets/messenger/help.svg" alt=""><span><u>H</u>elp</span></button>
               <button type="button" class="aim-tool" id="aim-setup"><img src="assets/messenger/setup.svg" alt=""><span><u>S</u>etup</span></button>
               <button type="submit" class="aim-tool aim-signon-button" id="aim-signon"><img src="assets/messenger/signon.svg" alt=""><span>Sign On</span></button>
             </div>
-            <p class="aim-version">Web chat client · Version: 1.0.2026</p>
+            <p class="aim-version">AIM-style client · Version: 1.0.2026</p>
           </form>
-          <div class="aim-connecting" id="aim-connecting" hidden><img src="assets/messenger/weechat.png" alt=""><p id="aim-connecting-text" role="status">Connecting...</p><button type="button" class="aim-xp-button" id="aim-cancel">Cancel</button></div>
+          <div class="aim-connecting" id="aim-connecting" hidden><img src="assets/messenger/aim-running-man.svg" alt=""><p id="aim-connecting-text" role="status">Connecting...</p><button type="button" class="aim-xp-button" id="aim-cancel">Cancel</button></div>
           <div class="aim-dialog" id="aim-dialog" role="alertdialog" aria-labelledby="aim-dialog-title" hidden><div><h3 id="aim-dialog-title">Sign On Failed</h3><p id="aim-dialog-text"></p><button type="button" class="aim-xp-button" id="aim-dialog-ok">OK</button></div></div>
         </div>
       </section>
       <section class="xp-app-window aim-im-panel module-closed" data-window="messenger-im" aria-labelledby="aim-im-heading">
         <div class="xp-app-header">
-          <h2 id="aim-im-heading"><img class="xp-app-icon" src="assets/messenger/weechat.png" alt=""> <span id="aim-im-title">#lobby - Instant Message</span></h2>
+          <h2 id="aim-im-heading"><img class="xp-app-icon" src="assets/messenger/aim-running-man.svg" alt=""> <span id="aim-im-title">#lobby - Instant Message</span></h2>
           <span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize Instant Message" title="Minimize to taskbar">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize Instant Message" title="Maximize Instant Message">□</button><button class="xp-close module-close-button" type="button" aria-label="Close Instant Message" title="Close Instant Message">×</button></span>
         </div>
         <div class="aim-im-menu"><span>File</span><span>Edit</span><span>Insert</span><span>People</span><span class="aim-warning" id="aim-warning">#lobby's Warning Level: 0%</span></div>
@@ -1396,8 +1385,8 @@
         <button class="xp-task-button module-task-hidden" type="button" data-window="about" aria-label="Restore About Me" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/about.svg" alt=""><span class="xp-task-label">About Me</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="wikipedia-featured" aria-label="Restore Wikipedia Article of the Day" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/wikipedia.svg" alt=""><span class="xp-task-label">Wikipedia</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="news" aria-label="Restore News" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/news.svg" alt=""><span class="xp-task-label">News</span></button>
-        <button class="xp-task-button module-task-hidden" type="button" data-window="messenger" aria-label="Restore Sign On" aria-pressed="false"><img class="xp-task-image-icon" src="assets/messenger/weechat.png" alt=""><span class="xp-task-label">Sign On</span></button>
-        <button class="xp-task-button module-task-hidden" type="button" data-window="messenger-im" aria-label="Restore Instant Message" aria-pressed="false"><img class="xp-task-image-icon" src="assets/messenger/weechat.png" alt=""><span class="xp-task-label">Instant Message</span></button>
+        <button class="xp-task-button module-task-hidden" type="button" data-window="messenger" aria-label="Restore Sign On" aria-pressed="false"><img class="xp-task-image-icon" src="assets/messenger/aim-running-man.svg" alt=""><span class="xp-task-label">Sign On</span></button>
+        <button class="xp-task-button module-task-hidden" type="button" data-window="messenger-im" aria-label="Restore Instant Message" aria-pressed="false"><img class="xp-task-image-icon" src="assets/messenger/aim-running-man.svg" alt=""><span class="xp-task-label">Instant Message</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="todo-folder" aria-label="Restore To Do" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/folder-todo.svg" alt=""><span class="xp-task-label">To Do</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="credits" aria-label="Restore Credits" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/credits.svg" alt=""><span class="xp-task-label">Credits</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="patrick-stewart" aria-label="Restore Patrick Stewart Memorial" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/memorial.svg" alt=""><span class="xp-task-label">Patrick Stewart</span></button>
@@ -1411,10 +1400,10 @@
     </footer>
     <script src="js/matrix-rain.js?v=20261029-japanese-rain"></script>
     <script src="js/aquarium-background.js?v=visible-retreat-input-lock-5"></script>
-    <script src="js/lazy-apps.js?v=rooms-1"></script>
+    <script src="js/lazy-apps.js?v=aim-back-1"></script>
     <script src="js/module-fullscreen.js?v=lazy-1"></script>
     <script src="js/window-text-size.js?v=20261029-first-launch"></script>
-    <script src="js/window-manager.js?v=layers-1"></script>
+    <script src="js/window-manager.js?v=aim-signon-1"></script>
     <script src="js/internet-explorer.js?v=tabs-1"></script>
     <script src="js/seasonal-cursor.js?v=1"></script>
     <script src="js/cursor-phreak.js?v=seasonal-1"></script>

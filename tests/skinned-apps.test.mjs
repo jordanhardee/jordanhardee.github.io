@@ -87,7 +87,7 @@ test('apps load their files the first time they open, not with the page', () => 
   assert.match(html, /<img loading="lazy" [^>]*src="assets\/era\/DisplayProperties\.png/);
 });
 
-test('the fish bites with big teeth, the title anchors are invisible, and WeeChat waits in To Do', () => {
+test('the fish bites with big teeth, the title anchors are invisible, and AIM is back on the desktop', () => {
   const tank = read('js/aquarium-background.js');
   assert.match(tank, /function drawJaws\(x, y, dir, size, open, tone = \[196, 122, 110\]\)/);
   assert.match(tank, /function drawFrontMouth\(x, y, r, open, tone\)/);
@@ -98,7 +98,8 @@ test('the fish bites with big teeth, the title anchors are invisible, and WeeCha
   assert.match(tank, /if \(t >= 1 \|\| !cursor\) \{\n\s+if \(cursor\) popOff\(/);
   assert.match(tank, /heist\.phase === 'shake' \|\| heist\.phase === 'drag'/); // jaws stay clamped while shaking
   assert.match(read('css/style.css'), /\.title-pin \{ position: fixed; z-index: 51; width: 0; height: 0; pointer-events: none; \}/);
-  assert.match(html, /id="messenger-shortcut" data-launch="messenger" data-todo type="button"/);
-  assert.match(html, /<img src="assets\/messenger\/weechat\.png" alt=""><span>WeeChat<\/span>/);
+  // The chat server is live, so AIM left the To Do folder.
+  assert.match(html, /id="messenger-shortcut" data-launch="messenger" type="button"/);
+  assert.match(html, /<img src="assets\/messenger\/aim-running-man\.svg" alt=""><span>AIM<\/span>/);
   assert.match(read('js/desktop-apps.js'), /!el\.matches\('button, a'\) \|\| el\.hasAttribute\('data-todo'\)/);
 });

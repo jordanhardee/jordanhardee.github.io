@@ -177,3 +177,8 @@
   .aim-send-meter { width: 38px; }
   #aim-smiley-popup { left: auto; right: 0; }
 }
+
+/* No screen name or password to type any more: Sign On is the whole form. */
+.aim-signon-panel { height: min(392px, calc(100dvh - 60px)); }
+.aim-signon-form { padding-top: 8px; }
+.aim-signon-buttons { margin-top: 4px; }

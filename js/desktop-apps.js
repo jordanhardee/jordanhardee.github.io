@@ -61,7 +61,7 @@
   // Icons that open something stay on the desktop. The purely nostalgic ones
   // that don't do anything yet (plain <div> icons) go in a To Do folder, so
   // nobody clicks Publisher and wonders why nothing happens.
-  // An icon marked data-todo also goes in the folder (WeeChat, until its chat
+  // An icon marked data-todo also goes in the folder (AIM was, until its chat
   // server is live) but still opens when clicked.
   const working = vintage.filter(el => el.matches('button, a') && !el.hasAttribute('data-todo'));
   const decorative = vintage.filter(el => !el.matches('button, a') || el.hasAttribute('data-todo'));

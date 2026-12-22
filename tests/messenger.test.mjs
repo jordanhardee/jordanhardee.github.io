@@ -8,16 +8,20 @@ const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'
 const html = read('index.html');
 const client = read('js/messenger.js');
 
-test('WeeChat keeps its To Do launcher, chat windows, and local password guidance', () => {
+test('AIM is back: running man, AOL Instant Messenger banner, and a Sign On with no login', () => {
   assert.match(html, /data-window="messenger" aria-labelledby="aim-signon-heading"/);
   assert.match(html, /data-window="messenger-im" aria-labelledby="aim-im-heading"/);
-  assert.match(html, /id="messenger-shortcut" data-launch="messenger" data-todo[^>]*><img src="assets\/messenger\/weechat\.png" alt=""><span>WeeChat<\/span>/);
-  assert.match(html, /If you use a password here, choose one just for this chat\./);
-  assert.match(html, /id="aim-password" type="password" maxlength="64" autocomplete="new-password"/);
+  assert.match(html, /id="messenger-shortcut" data-launch="messenger" type="button"[^>]*><img src="assets\/messenger\/aim-running-man\.svg" alt=""><span>AIM<\/span>/);
+  assert.match(html, /<p>AOL Instant Messenger<\/p>/);
+  assert.match(html, /Unofficial AIM recreation · jordanhardee\.com chat/);
+  assert.match(html, /id="aim-signon"><img src="assets\/messenger\/signon\.svg" alt=""><span>Sign On<\/span>/);
+  // No screen name or password to type: Sign On hands out a screen name.
+  assert.doesNotMatch(html, /id="aim-screenname"|id="aim-password"|type="password"/);
+  assert.doesNotMatch(html, /weechat/i);
+  assert.match(client, /function screenName\(\)/);
+  assert.match(client, /if \(!registered\) \{ nick = screenName\(\); send\(`NICK \$\{nick\}`\); \}/);
+  assert.doesNotMatch(client, /AUTHENTICATE|CAP REQ :sasl/);
   assert.doesNotMatch(html, /assets\/nostalgia\/xp\/aim\.png/);
-  assert.match(html, /<p>WeeChat<\/p>/);
-  assert.match(html, /Jordanhardee\.com visitor chat/);
-  assert.doesNotMatch(html, /AOL Instant Messenger|assets\/messenger\/aim-running-man\.svg/);
   assert.doesNotMatch(html, /assets\/messenger\/goldfish\.svg/);
 });
 

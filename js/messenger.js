@@ -2,10 +2,10 @@
 //
 // It speaks IRC over a WebSocket (the IRCv3 "text.ircv3.net" subprotocol) to
 // wss://irc.jordanhardee.com/, an Ergo server on the VPS that only accepts
-// pages from jordanhardee.com (infrastructure/irc/). The screen name is the IRC
-// nickname; the optional password logs in to a nickname registered with
-// NickServ (sent with SASL PLAIN, only over the encrypted connection).
-// Everything other people type is shown as text, never as HTML.
+// pages from jordanhardee.com (infrastructure/irc/). There's no login: Sign On
+// hands you an AIM-era screen name (kept in this browser for next time; change
+// it any time with /nick). Everything other people type is shown as text,
+// never as HTML.
 (function () {
   'use strict';
 
@@ -21,11 +21,6 @@
   const NICK_RE = /^[A-Za-z[\]\\`_^{|}][A-Za-z0-9[\]\\`_^{|}-]{0,23}$/;
   const STORE = 'jordanhardee-messenger';
 
-  const nameInput = $('aim-screenname');
-  const passInput = $('aim-password');
-  const savePass = $('aim-save-password');
-  const autoLogin = $('aim-auto-login');
-  const nameList = $('aim-screenname-list');
   const connecting = $('aim-connecting');
   const connectingText = $('aim-connecting-text');
   const dialog = $('aim-dialog');
@@ -44,28 +39,32 @@
   const rooms = new Map(); // lowercase name -> name as typed
   const style = { bold: false, italic: false, underline: false, color: null };
 
-  // ---------- Saved settings (this browser only) ----------
+  // ---------- Screen names (this browser only) ----------
   function load() {
     try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch { return {}; }
   }
   function save(data) {
     try { localStorage.setItem(STORE, JSON.stringify(data)); } catch { /* private mode */ }
   }
-  const saved = load();
-  for (const name of (saved.names || []).slice(0, 8)) nameList.append(new Option(name));
-  if (saved.names?.[0]) nameInput.value = saved.names[0];
-  if (saved.password) { passInput.value = saved.password; savePass.checked = true; }
-  autoLogin.checked = Boolean(saved.autoLogin);
-
-  function remember() {
-    const data = load();
-    data.names = [nick, ...(data.names || []).filter(n => n.toLowerCase() !== nick.toLowerCase())].slice(0, 8);
-    if (savePass.checked && passInput.value) data.password = passInput.value; else delete data.password;
-    data.autoLogin = autoLogin.checked;
-    save(data);
+  const pick = list => list[Math.floor(Math.random() * list.length)];
+  // Straight out of a 2004 buddy list.
+  function screenName() {
+    const word = pick(['Goldfish', 'Sk8er', 'Skater', 'Pixel', 'Ninja', 'Dragon', 'Angel', 'Punk', 'Rocker', 'Surfer',
+      'Gamer', 'Pirate', 'Wizard', 'Bubbles', 'Sparkle', 'Shadow', 'Kitty', 'Monkey', 'Cowboy', 'Glitter', 'Emo',
+      'Hacker', 'Penguin', 'Fishy', 'Tiger', 'Starz', 'Rawr', 'Bandit', 'Cheeto', 'Napster', 'Limewire', 'Tamagotchi']);
+    const pre = pick(['', '', 'Lil', 'xo', 'Mr', 'Its', 'Da', 'Crazy', 'Sweet', 'Dark', 'Fuzzy', 'Super']);
+    const year = String(1984 + Math.floor(Math.random() * 23));
+    const num = pick([year, year.slice(2), String(Math.floor(Math.random() * 900) + 100), '4life', '2cool', '88', '07']);
+    const name = pick([
+      () => `xX${pre}${word}${num}Xx`,
+      () => `${pre}${word}${num}`,
+      () => `${word}_${pre || 'Lil'}${num}`,
+      () => `${pre}${word}${pick(['Grl', 'Boi', 'Kid', 'Dude', 'Babe', 'Man'])}${num}`,
+    ])();
+    return name.slice(0, 24);
   }
-  savePass.addEventListener('change', () => { if (!savePass.checked) { const d = load(); delete d.password; save(d); } });
-  autoLogin.addEventListener('change', () => { const d = load(); d.autoLogin = autoLogin.checked; save(d); });
+  function remember() { const data = load(); data.nick = nick; delete data.names; delete data.password; save(data); }
+  const savedNick = load().nick;
 
   const HELP = 'Commands: /me does something, /nick NewName, /msg Name text (private message), '
     + '/join #room (make or enter a room), /room #room (talk in a room you are in), /rooms, /leave, '
@@ -78,14 +77,11 @@
     dialog.hidden = false;
     $('aim-dialog-ok').focus();
   }
-  $('aim-dialog-ok').addEventListener('click', () => { dialog.hidden = true; nameInput.focus(); });
-  $('aim-get-name').addEventListener('click', () => showDialog('Get a Screen Name',
-    'Pick any screen name (letters, numbers, - and _) and click Sign On. To keep it for good, sign on and type: /msg NickServ REGISTER yourpassword'));
-  $('aim-forgot').addEventListener('click', () => showDialog('Forgot Password?',
-    "Passwords for this chat can't be recovered by email. Pick a new screen name, or ask Jordan to free up your old one."));
+  $('aim-dialog-ok').addEventListener('click', () => { dialog.hidden = true; $('aim-signon').focus(); });
   $('aim-help').addEventListener('click', () => showDialog('Help',
-    `This chats with other visitors on irc.jordanhardee.com. Everyone starts in ${CHANNEL}. ${HELP}`));
-  $('aim-setup').addEventListener('click', () => showDialog('Setup', `Server: ${ENDPOINT.replace(/^wss:\/\//, '').replace(/\/$/, '')}\nRoom: ${current}`));
+    `Click Sign On to chat with other visitors on irc.jordanhardee.com. You get a screen name automatically; change it with /nick NewName. Everyone starts in ${CHANNEL}. ${HELP}`));
+  $('aim-setup').addEventListener('click', () => showDialog('Setup',
+    `Server: ${ENDPOINT.replace(/^wss:\/\//, '').replace(/\/$/, '')}\nRoom: ${current}\nScreen name: ${nick || savedNick || 'picked when you sign on'}`));
 
   // ---------- Connection ----------
   function setConnecting(text) {
@@ -96,12 +92,8 @@
     if (socket && socket.readyState === WebSocket.OPEN) socket.send(line.replace(/[\r\n]+/g, ' '));
   }
   function signOn() {
-    const name = nameInput.value.trim();
-    if (!NICK_RE.test(name)) {
-      showDialog('Invalid Screen Name', 'Screen names start with a letter and use only letters, numbers, - and _ (up to 24 characters).');
-      return;
-    }
-    nick = name;
+    if (socket) return;
+    nick = NICK_RE.test(savedNick || '') ? savedNick : screenName();
     registered = false;
     chatOpen = false;
     rooms.clear();
@@ -116,16 +108,14 @@
       showDialog('Sign On Failed', "The chat server isn't reachable right now.");
       return;
     }
-    const password = passInput.value;
     socket.addEventListener('open', () => {
       opened = true;
       setConnecting('Verifying screen name...');
-      if (password) send('CAP REQ :sasl');
       send(`NICK ${nick}`);
       send(`USER ${nick.toLowerCase().slice(0, 20)} 0 * :AIM-style local chat visitor`);
     });
     socket.addEventListener('message', event => {
-      for (const line of String(event.data).split(/\r?\n/)) if (line) receive(line, password);
+      for (const line of String(event.data).split(/\r?\n/)) if (line) receive(line);
     });
     socket.addEventListener('close', () => {
       socket = null;
@@ -168,27 +158,10 @@
     updateTitle();
   }
 
-  function receive(line, password) {
+  function receive(line) {
     const { from, command, params } = parse(line);
     switch (command) {
       case 'PING': send(`PONG :${params[0] || ''}`); break;
-      case 'CAP':
-        if (params[1] === 'ACK' && /\bsasl\b/.test(params[2] || '')) send('AUTHENTICATE PLAIN');
-        else if (params[1] === 'NAK') send('CAP END');
-        break;
-      case 'AUTHENTICATE':
-        if (params[0] === '+') {
-          const bytes = new TextEncoder().encode(`${nick}\0${nick}\0${password}`);
-          send(`AUTHENTICATE ${btoa(String.fromCharCode(...bytes))}`);
-        }
-        break;
-      case '903': send('CAP END'); break; // logged in
-      case '902': case '904': case '905': case '906':
-        quitting = true;
-        socket?.close();
-        setConnecting('');
-        showDialog('Sign On Failed', 'Incorrect password for that screen name. Leave the password empty if the name is not registered.');
-        break;
       case '001':
         registered = true;
         nick = params[0] || nick;
@@ -196,11 +169,10 @@
         setConnecting('Starting services...');
         send(`JOIN ${CHANNEL}`);
         break;
-      case '433': case '432':
-        quitting = true;
-        socket?.close();
-        setConnecting('');
-        showDialog('Sign On Failed', command === '433' ? 'That screen name is already signed on. Please pick another.' : "That screen name isn't allowed. Please pick another.");
+      case '433': case '432': case '435': case '437':
+        // Someone already has it (or it's reserved): during sign on, just take another.
+        if (!registered) { nick = screenName(); send(`NICK ${nick}`); }
+        else system(params[params.length - 1] || "That screen name isn't available.");
         break;
       case 'JOIN': {
         const room = params[0];
@@ -240,7 +212,7 @@
       case '482': system(`Only the person who made ${params[1]} (a room operator) can do that.`); break;
       case 'QUIT': system(`${from} has signed off.`); break;
       case 'NICK':
-        if (same(from, nick)) { nick = params[0]; updateTitle(); system(`You are now known as ${nick}.`); }
+        if (same(from, nick)) { nick = params[0]; remember(); updateTitle(); system(`You are now known as ${nick}.`); }
         else system(`${from} is now known as ${params[0]}.`);
         break;
       case 'PRIVMSG': case 'NOTICE': {
@@ -465,12 +437,10 @@
       socket.close();
     }
   });
-  let autoTried = false;
   document.addEventListener('xp:window-opened', event => {
     if (event.detail?.window !== 'messenger') return;
     dialog.hidden = true;
-    if (autoLogin.checked && !autoTried && !socket && NICK_RE.test(nameInput.value.trim())) { autoTried = true; signOn(); }
-    else setTimeout(() => nameInput.focus(), 50);
+    setTimeout(() => $('aim-signon').focus(), 50);
   });
   compose.disabled = true;
   $('aim-send').disabled = true;
