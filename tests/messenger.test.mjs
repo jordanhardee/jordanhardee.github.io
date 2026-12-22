@@ -82,3 +82,16 @@ test('the owner script claims JordanHardee and #lobby from the VPS, asking for t
   const compiled = spawnSync('python3', ['-m', 'py_compile', new URL('../infrastructure/irc/register-owner.py', import.meta.url).pathname]);
   if (!compiled.error) assert.equal(compiled.status, 0, String(compiled.stderr));
 });
+
+test('generated screen names are harmless: no ages, genders or loaded words', () => {
+  const body = client.slice(client.indexOf('  const pick ='), client.indexOf('  function remember()'));
+  const screenName = new Function(`${body}; return screenName;`)();
+  const BLOCKED = /sex|xxx|69|420|88|666|kid|teen|babe|boi|boy|grl|girl|lil|hot|nazi|kkk|rape|pedo|loli/i;
+  for (let i = 0; i < 5000; i++) {
+    const name = screenName();
+    assert.doesNotMatch(name, BLOCKED, name);
+    assert.match(name, /^[A-Za-z][A-Za-z0-9_]{0,23}$/, name);
+  }
+  assert.doesNotMatch(client, /'Babe'|'Boi'|'Grl'|'Lil'|'Kid'/);
+  assert.match(client, /!BLOCKED\.test\(savedNick\)/);
+});

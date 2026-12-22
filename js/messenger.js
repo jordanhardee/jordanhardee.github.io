@@ -47,21 +47,27 @@
     try { localStorage.setItem(STORE, JSON.stringify(data)); } catch { /* private mode */ }
   }
   const pick = list => list[Math.floor(Math.random() * list.length)];
-  // Straight out of a 2004 buddy list.
+  // Straight out of a 2004 buddy list, but harmless: no ages, genders, years,
+  // "lil"/"babe"-type words or loaded numbers, and a final check rejects
+  // anything that slipped through, so no name can read as creepy.
+  const ADJ = ['Cosmic', 'Turbo', 'Mega', 'Super', 'Happy', 'Lucky', 'Rad', 'Retro', 'Neon', 'Fuzzy', 'Sparkly',
+    'Jumbo', 'Groovy', 'Funky', 'Speedy', 'Sleepy', 'Bouncy', 'Shiny', 'Wacky', 'Crispy', 'Mighty', 'Spicy'];
+  const NOUN = ['Goldfish', 'Penguin', 'Dolphin', 'Comet', 'Rocket', 'Taco', 'Waffle', 'Pickle', 'Cactus', 'Robot',
+    'Wizard', 'Pirate', 'Ninja', 'Dragon', 'Panda', 'Otter', 'Llama', 'Toaster', 'Floppy', 'Modem', 'Pixel',
+    'Noodle', 'Muffin', 'Walrus', 'Narwhal', 'Hamster', 'Bubble', 'Yeti', 'Banjo', 'Meteor', 'Gecko', 'Pretzel'];
+  const BLOCKED = /sex|xxx|69|420|88|666|kid|teen|babe|boi|boy|grl|girl|lil|hot|nazi|kkk|cum|ass|dic?k|tit|nig|fag|rape|pedo|loli/i;
   function screenName() {
-    const word = pick(['Goldfish', 'Sk8er', 'Skater', 'Pixel', 'Ninja', 'Dragon', 'Angel', 'Punk', 'Rocker', 'Surfer',
-      'Gamer', 'Pirate', 'Wizard', 'Bubbles', 'Sparkle', 'Shadow', 'Kitty', 'Monkey', 'Cowboy', 'Glitter', 'Emo',
-      'Hacker', 'Penguin', 'Fishy', 'Tiger', 'Starz', 'Rawr', 'Bandit', 'Cheeto', 'Napster', 'Limewire', 'Tamagotchi']);
-    const pre = pick(['', '', 'Lil', 'xo', 'Mr', 'Its', 'Da', 'Crazy', 'Sweet', 'Dark', 'Fuzzy', 'Super']);
-    const year = String(1984 + Math.floor(Math.random() * 23));
-    const num = pick([year, year.slice(2), String(Math.floor(Math.random() * 900) + 100), '4life', '2cool', '88', '07']);
-    const name = pick([
-      () => `xX${pre}${word}${num}Xx`,
-      () => `${pre}${word}${num}`,
-      () => `${word}_${pre || 'Lil'}${num}`,
-      () => `${pre}${word}${pick(['Grl', 'Boi', 'Kid', 'Dude', 'Babe', 'Man'])}${num}`,
-    ])();
-    return name.slice(0, 24);
+    for (;;) {
+      const num = String(Math.floor(Math.random() * 900) + 100);
+      const adj = pick(ADJ), noun = pick(NOUN);
+      const name = pick([
+        () => `xX${adj}${noun}Xx`,
+        () => `${adj}${noun}${num}`,
+        () => `${noun}${num}`,
+        () => `${adj}_${noun}`,
+      ])();
+      if (!BLOCKED.test(name) && name.length <= 24) return name;
+    }
   }
   function remember() { const data = load(); data.nick = nick; delete data.names; delete data.password; save(data); }
   const savedNick = load().nick;
@@ -93,7 +99,8 @@
   }
   function signOn() {
     if (socket) return;
-    nick = NICK_RE.test(savedNick || '') ? savedNick : screenName();
+    // A name saved from the old generator (Lil..., ...Boi, ...Babe) is dropped for a new one.
+    nick = NICK_RE.test(savedNick || '') && !BLOCKED.test(savedNick) ? savedNick : screenName();
     registered = false;
     chatOpen = false;
     rooms.clear();
