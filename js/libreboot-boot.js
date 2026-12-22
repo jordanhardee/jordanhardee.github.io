@@ -147,24 +147,24 @@
   }
   const wait = ms => cancellable((done, job) => { job.timer = setTimeout(done, ms); });
 
-  // Keep the original boot path usable if a clip is unavailable or playback is
-  // blocked. The same overlay owns the video, the skip button and cancellation.
-  let hackersVideo = null;
-  function playHackersBoot(name) {
+  // Prepare Crash Override during Libreboot. Keep the same media buffer at unlock.
+  const hackersVideo = document.createElement('video');
+  hackersVideo.playsInline = true;
+  hackersVideo.preload = 'auto';
+  hackersVideo.src = HACKERS_BOOT + 'crash-override.mp4';
+  hackersVideo.load();
+
+  function playHackersBoot() {
     return cancellable((done, job) => {
-      // Reuse the media element: some browsers grant playback per element.
-      const video = hackersVideo ||= document.createElement('video');
-      video.replaceChildren();
+      const video = hackersVideo;
       video.className = 'libreboot-video';
-      video.setAttribute('aria-label', name === 'cereal-killer' ? 'Cereal Killer boot animation' : 'Crash Override boot animation');
-      video.playsInline = true;
-      video.preload = 'auto';
+      video.setAttribute('aria-label', 'Crash Override boot animation');
       video.muted = false;
       video.volume = 1;
       const sound = document.createElement('button');
       sound.type = 'button';
       sound.className = 'libreboot-video-sound';
-      const startLabel = name === 'cereal-killer' ? 'Start boot' : 'Continue boot';
+      const startLabel = 'Continue boot';
       sound.textContent = startLabel;
       // Some browsers leave play() pending instead of rejecting promptly.
       // Keep the gesture button available from the outset, until playback starts.
@@ -172,7 +172,7 @@
       let active = true;
       let started = false;
 
-      let needsReload = false;
+      let needsReload = !!video.error;
       let attempt = 0;
       const listeners = new AbortController();
       const bind = (element, event, handler) => element.addEventListener(event, handler, { signal: listeners.signal });
@@ -185,9 +185,6 @@
         sound.textContent = 'Retry boot animation';
         sound.hidden = false;
       };
-      const first = name === 'cereal-killer';
-      video.poster = first ? HACKERS_BOOT + 'cereal-start.jpg' : '';
-      video.src = HACKERS_BOOT + name + '.mp4';
       video.classList.add('is-playing');
       job.cleanup = () => {
         active = false;
@@ -235,14 +232,7 @@
       bind(video, 'error', showRetry);
       overlay.insertBefore(video, skipButton);
       overlay.insertBefore(sound, skipButton);
-      video.load();
-      // Give the overlay a paint before starting the two-second intro.
-      // A background tab must not consume the intro while it is invisible.
-      if (first) {
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (active && !attempt && !needsReload) startPlayback();
-        }));
-      } else startPlayback();
+      startPlayback();
     });
   }
 
@@ -775,7 +765,7 @@
     const splash = trisquelSplash();
     await wait(700);
     await splashPassword(splash);
-    if (await playHackersBoot('crash-override')) return;
+    if (await playHackersBoot()) return;
     // Missing/blocked video: preserve the normal Trisquel splash and completion.
     await wait(5200);
     splash.state.quit = true; // quit_callback (): the logo returns to full opacity
@@ -930,7 +920,7 @@
     fetch(`${ASSETS}boot-fonts.json?v=20261220`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
     loadImage(`${ASSETS}gnulove.jpg`),
   ]);
-  Promise.all([assets, wait(900), playHackersBoot('cereal-killer')])
+  Promise.all([assets, wait(900)])
     .then(([[fontData, image]]) => {
       fonts = { grub: grubFont(fontData.grub), vga: vgaFont(fontData.vga) };
       screen.image = image;
