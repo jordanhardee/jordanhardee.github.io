@@ -106,6 +106,10 @@
     if (flyout() && allProgramsToggle?.getAttribute('aria-expanded') === 'true') showAllPrograms(false);
   });
   menuDismiss?.addEventListener('click', () => showMenu(false));
+  document.getElementById('xp-clippy-launch')?.addEventListener('click', () => {
+    showMenu(false);
+    document.dispatchEvent(new CustomEvent('xp:show-clippy'));
+  });
 
   // The prank: after every boot the button says "start", like a normal XP
   // taskbar. The first click lets one rip and only then does it say "fart".

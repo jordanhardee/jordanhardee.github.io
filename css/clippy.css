@@ -1,0 +1,88 @@
+/* Classic Office Assistant balloon and original 124 × 93 pixel agent frames. */
+.xp-clippy[hidden], .xp-clippy-actions button[hidden] { display:none !important; }
+.xp-clippy {
+  position:fixed;
+  right:max(22px, env(safe-area-inset-right));
+  bottom:calc(var(--xp-taskbar-height, 34px) + 116px);
+  width:min(222px, calc(100vw - 32px));
+  z-index:9999;
+  pointer-events:none;
+  color:#000;
+  font:13px/1.3 Tahoma, "Microsoft Sans Serif", sans-serif;
+}
+.xp-clippy-balloon {
+  position:relative;
+  width:100%;
+  box-sizing:border-box;
+  padding:12px 23px 10px 10px;
+  border:1px solid #000;
+  border-radius:6px;
+  background:#ffffcc;
+  box-shadow:1px 2px 2px #0003;
+  pointer-events:auto;
+}
+.xp-clippy-balloon::after {
+  content:"";
+  position:absolute;
+  right:48px;
+  top:100%;
+  width:12px;
+  height:15px;
+  clip-path:polygon(0 0, 100% 0, 100% 100%);
+  background:#000;
+}
+.xp-clippy-balloon::before {
+  content:"";
+  position:absolute;
+  z-index:1;
+  right:49px;
+  top:calc(100% - 1px);
+  width:10px;
+  height:13px;
+  clip-path:polygon(0 0, 100% 0, 100% 100%);
+  background:#ffffcc;
+}
+.xp-clippy-balloon p { margin:0; padding:0; color:#000; font:inherit; text-shadow:none; }
+.xp-clippy-close {
+  position:absolute;
+  right:4px; top:4px;
+  width:17px; height:17px;
+  padding:0;
+  border:1px solid #77775b;
+  border-radius:2px;
+  background:linear-gradient(#fffef0,#e5e4bd);
+  color:#000;
+  font:bold 15px/13px Tahoma,sans-serif;
+  cursor:pointer;
+}
+.xp-clippy-actions { display:flex; justify-content:flex-end; margin-top:9px; }
+.xp-clippy-actions:has(button[hidden]) { display:none; }
+.xp-clippy-actions button {
+  min-width:62px;
+  padding:3px 9px;
+  border:1px solid #7d7b64;
+  border-radius:3px;
+  background:linear-gradient(#fff,#ece9d8);
+  color:#000;
+  font:11px Tahoma,sans-serif;
+  cursor:pointer;
+}
+.xp-clippy button:focus-visible { outline:1px dotted #000; outline-offset:2px; }
+.xp-clippy-sprite {
+  width:124px; height:93px;
+  margin:10px 8px 0 auto;
+  background:url("../assets/clippy/map.png") no-repeat 0 0;
+}
+.xp-clippy-menu-icon {
+  display:block;
+  flex:0 0 32px;
+  width:32px; height:24px;
+  background:url("../assets/clippy/map.png") no-repeat 0 0;
+  background-size:864px auto;
+}
+@media(max-width:650px) {
+  .xp-clippy { right:max(12px, env(safe-area-inset-right)); bottom:calc(var(--xp-taskbar-height, 34px) + 66px); z-index:10000; }
+}
+@media(max-height:400px) {
+  .xp-clippy { bottom:calc(var(--xp-taskbar-height, 34px) + 8px); }
+}
