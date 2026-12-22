@@ -53,7 +53,7 @@
   let drain = { stage: 0, progress: 0, level: 0, anchor: { x: .8, y: .7 }, outlet: { x: .8, y: .7 } };
   let catfishBlend = 0;
   let catfishTarget = 0;
-  const pointer = { active: false, x: 0, y: 0, speed: 0, lastAt: 0 };
+  let glassTap = null; // One brief, local response; repeated taps never stack.
 
   function startLoop() {
     if (scene !== 'off' && !frame && !reducedMotion && !document.hidden && !(drain.stage === 5 && drain.progress >= 1)) {
@@ -130,14 +130,8 @@
   }
 
   // ---------- Tapping on the glass ----------
-  // A click on the empty desktop is a tap on the aquarium glass. The nearest
-  // fish takes it personally: a yellow "!" and a sharp piano ding, and he
-  // charges the spot while the other fish turn and swim toward the pointer.
-  // Keep tapping and he bites the mouse pointer and drags it
-  // off the screen while you tug back. (The real pointer is hidden and a
-  // stand-in arrow is drawn in his mouth; it comes back a moment later.)
-  const mouse = { x: 0, y: 0 };
-  const grudge = { fish: null, taps: 0, lastTap: 0, bangAt: -10, target: null, heist: null };
+  // Fish ignore cursor movement. A tap gives only nearby fish a small,
+  // rapidly fading nudge away from the fixed point on the glass.
   let audio = null;
   function sound() {
     if (!audio) {
@@ -173,331 +167,27 @@
     click.connect(band).connect(clickGain).connect(ac.destination);
     click.start(now);
   }
-  function ding() {
-    const ac = sound();
-    if (!ac) return;
-    const now = ac.currentTime;
-    // A high piano key (C7) with a quick hammer attack and a ringing decay.
-    for (const [freq, level] of [[2093, .22], [4186, .07], [6279, .03]]) {
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq * (1 + (Math.random() - .5) * .002);
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(level, now + .004);
-      gain.gain.exponentialRampToValueAtTime(.0008, now + .9);
-      osc.connect(gain).connect(ac.destination);
-      osc.start(now); osc.stop(now + .95);
-    }
-  }
-
-  // The bite itself: a wet thump of jaws meeting, a crunch of teeth, and a
-  // tiny click as they lock.
-  function chomp() {
-    const ac = sound();
-    if (!ac) return;
-    const now = ac.currentTime;
-    const thump = ac.createOscillator();
-    const thumpGain = ac.createGain();
-    thump.type = 'triangle';
-    thump.frequency.setValueAtTime(170, now);
-    thump.frequency.exponentialRampToValueAtTime(55, now + .1);
-    thumpGain.gain.setValueAtTime(.55, now);
-    thumpGain.gain.exponentialRampToValueAtTime(.001, now + .16);
-    thump.connect(thumpGain).connect(ac.destination);
-    thump.start(now); thump.stop(now + .17);
-    const length = Math.floor(ac.sampleRate * .11);
-    const buffer = ac.createBuffer(1, length, ac.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) {
-      // Crunch: noise in a few gritty bursts, fading fast.
-      const grit = Math.sin(i / length * Math.PI * 7) > -.2 ? 1 : .25;
-      data[i] = (Math.random() * 2 - 1) * grit * Math.pow(1 - i / length, 2.2);
-    }
-    const crunch = ac.createBufferSource();
-    const low = ac.createBiquadFilter();
-    const crunchGain = ac.createGain();
-    low.type = 'lowpass'; low.frequency.value = 2200; low.Q.value = 1.2;
-    crunchGain.gain.value = .7;
-    crunch.buffer = buffer;
-    crunch.connect(low).connect(crunchGain).connect(ac.destination);
-    crunch.start(now + .008);
-    const click = ac.createOscillator();
-    const clickGain = ac.createGain();
-    click.type = 'square';
-    click.frequency.value = 3400;
-    clickGain.gain.setValueAtTime(.06, now + .03);
-    clickGain.gain.exponentialRampToValueAtTime(.0005, now + .055);
-    click.connect(clickGain).connect(ac.destination);
-    click.start(now + .03); click.stop(now + .06);
-  }
-
-  // The stand-in pointer he carries off, made the first time a fish bites.
-  let fakeCursor = null;
-  function cursorArt() {
-    if (fakeCursor) return fakeCursor;
-    const style = document.createElement('style');
-    // :root outranks the animated-cursor rule (html.cursorphreak-active body *).
-    style.textContent = ':root.fish-has-cursor, :root.fish-has-cursor body, :root.fish-has-cursor body * { cursor: none !important; }'
-      + '.fish-stolen-cursor { position: fixed; left: 0; top: 0; z-index: 2147483000; width: 22px; height: 32px; pointer-events: none; filter: drop-shadow(1px 1px 1px #0007); }'
-      + 'img.fish-flung-cursor { position: fixed; left: 0; top: 0; z-index: 2147483001; width: 32px !important; height: 32px !important; max-width: none; margin: 0; padding: 0; border: 0; pointer-events: none; image-rendering: pixelated; filter: drop-shadow(1px 1px 1px #0007); }';
-    document.head.append(style);
-    fakeCursor = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    fakeCursor.setAttribute('viewBox', '0 0 22 32');
-    fakeCursor.setAttribute('class', 'fish-stolen-cursor');
-    fakeCursor.setAttribute('aria-hidden', 'true');
-    fakeCursor.innerHTML = '<path d="M1 1v24l6-6 4 10 4-2-4-9h8z" fill="#fff" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>';
-    fakeCursor.style.display = 'none';
-    document.body.append(fakeCursor);
-    return fakeCursor;
-  }
-
-  // The animated cursor (holiday or CursorPhreak pick) rides on top of the plain
-  // arrow until he shakes it loose. Read live from the page's cursor variable,
-  // so it keeps animating while it's in his mouth and while it falls.
-  function animatedCursor() {
-    const root = document.documentElement;
-    if (!root.classList.contains('cursorphreak-active')) return null;
-    const value = getComputedStyle(root).getPropertyValue('--cursorphreak-cursor');
-    const match = /url\(\s*["']?([^"')]+)["']?\s*\)\s*(\d+)?\s*(\d+)?/.exec(value);
-    return match ? { src: match[1], hx: +(match[2] || 0), hy: +(match[3] || 0) } : null;
-  }
-  let flung = null;
-  function flungArt() {
-    if (flung) return flung;
-    cursorArt();
-    flung = document.createElement('img');
-    flung.className = 'fish-flung-cursor';
-    flung.alt = '';
-    flung.setAttribute('aria-hidden', 'true');
-    flung.style.display = 'none';
-    document.body.append(flung);
-    return flung;
-  }
-  function placeFlung(cursor, x, y, angle) {
-    const img = flungArt();
-    if (img.getAttribute('src') !== cursor.src) img.src = cursor.src;
-    img.style.display = '';
-    img.style.transformOrigin = `${cursor.hx}px ${cursor.hy}px`;
-    img.style.transform = `translate(${x - cursor.hx}px, ${y - cursor.hy}px) rotate(${angle}deg)`;
-  }
-  // Shaken loose: it flies off, tumbling, and falls off the bottom of the screen.
-  let fall = null;
-  function popOff(x, y, side, angle) {
-    knock();
-    fall = { x, y, vx: -side * (140 + Math.random() * 120), vy: -420, angle, spin: -side * (540 + Math.random() * 360), last: performance.now() };
-    const step = nowMs => {
-      if (!fall) return;
-      const dt = Math.min(.05, (nowMs - fall.last) / 1000);
-      fall.last = nowMs;
-      fall.vy += 1700 * dt;
-      fall.x += fall.vx * dt; fall.y += fall.vy * dt; fall.angle += fall.spin * dt;
-      const cursor = animatedCursor() || fall.cursor;
-      if (cursor) { fall.cursor = cursor; placeFlung(cursor, fall.x, fall.y, fall.angle); }
-      if (fall.y > height + 80 || !cursor) { fall = null; flungArt().style.display = 'none'; return; }
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
-
-  // Lip color for each fish, sampled once from the front of its own picture
-  // and pushed a little toward flesh, so the lips belong to that fish.
-  const lipTones = [];
-  function lipTone(f) {
-    const i = f.sprite;
-    if (lipTones[i]) return lipTones[i];
-    let rgb = [190, 120, 105];
-    try {
-      const [cx, cy, cw, ch] = regions[i];
-      const sx = sprites.naturalWidth / 1536, sy = sprites.naturalHeight / 1024;
-      const probe = document.createElement('canvas');
-      probe.width = probe.height = 24;
-      const g = probe.getContext('2d', { willReadFrequently: true });
-      g.drawImage(sprites, (cx + cw * .8) * sx, (cy + ch * .35) * sy, cw * .18 * sx, ch * .3 * sy, 0, 0, 24, 24);
-      const d = g.getImageData(0, 0, 24, 24).data;
-      let r = 0, gg = 0, b = 0, n = 0;
-      for (let k = 0; k < d.length; k += 4) if (d[k + 3] > 200) { r += d[k]; gg += d[k + 1]; b += d[k + 2]; n++; }
-      if (n > 20) rgb = [r / n, gg / n, b / n];
-    } catch { /* no canvas here: keep the default */ }
-    const mix = (a, t, w) => Math.round(a * (1 - w) + t * w);
-    return (lipTones[i] = [mix(rgb[0], 214, .4), mix(rgb[1], 128, .35), mix(rgb[2], 122, .35)]);
-  }
-  const shade = ([r, g, b], k, a = 1) => `rgba(${Math.min(255, Math.round(r * k))},${Math.min(255, Math.round(g * k))},${Math.min(255, Math.round(b * k))},${a})`;
-  function tooth(x0, base, length, pointing, L) {
-    // A conical, slightly curved ivory tooth.
-    const tip = pointing * length;
-    const g = context.createLinearGradient(x0, 0, x0 + base, 0);
-    g.addColorStop(0, '#d9cfae'); g.addColorStop(.45, '#fffbea'); g.addColorStop(1, '#cbbf98');
-    context.fillStyle = g;
-    context.beginPath();
-    context.moveTo(x0, 0);
-    context.quadraticCurveTo(x0 + base * .15, tip * .6, x0 + base * .58, tip);
-    context.quadraticCurveTo(x0 + base * .85, tip * .5, x0 + base, 0);
-    context.closePath();
-    context.fill();
-    context.strokeStyle = 'rgba(90,70,40,.45)';
-    context.lineWidth = Math.max(.6, L * .012);
-    context.stroke();
-  }
-
-  // The fish's jaws, side on, over his mouth: open = 0 shut .. 1 wide.
-  // Fleshy lips in his own color, shaded and wet, with teeth set behind them.
-  function drawJaws(x, y, dir, size, open, tone = [196, 122, 110]) {
-    const L = size;
-    const angle = open * .58;
-    context.save();
-    context.translate(x, y);
-    context.scale(dir, 1);
-    context.translate(-L * .82, 0); // hinge, behind the lips
-    const tip = sgn => [Math.cos(sgn * angle) * L, Math.sin(sgn * angle) * L];
-    if (open > .04) {
-      const [ux, uy] = tip(-1), [lx, ly] = tip(1);
-      const throat = context.createRadialGradient(L * .3, 0, 0, L * .3, 0, L * .8);
-      throat.addColorStop(0, '#120203'); throat.addColorStop(.6, '#3b0910'); throat.addColorStop(1, '#6e1a22');
-      context.fillStyle = throat;
-      context.beginPath(); context.moveTo(0, 0); context.lineTo(ux, uy); context.quadraticCurveTo(L * 1.02, 0, lx, ly); context.closePath(); context.fill();
-      const tongue = context.createLinearGradient(0, Math.sin(angle) * L * .3, 0, Math.sin(angle) * L * .6);
-      tongue.addColorStop(0, '#c4566a'); tongue.addColorStop(1, '#7d2335');
-      context.fillStyle = tongue;
-      context.beginPath(); context.ellipse(L * .42, Math.sin(angle) * L * .42, L * .3, L * .09 * open, 0, 0, Math.PI * 2); context.fill();
-    }
-    for (const sgn of [-1, 1]) { // upper jaw, then lower
-      context.save();
-      context.rotate(sgn * angle);
-      // The jaw's flesh, fading into the body toward the hinge.
-      const flesh = context.createLinearGradient(0, 0, L * .4, 0);
-      flesh.addColorStop(0, shade(tone, .8, 0)); flesh.addColorStop(1, shade(tone, .8, 1));
-      context.fillStyle = flesh;
-      context.beginPath();
-      context.moveTo(0, 0); context.lineTo(L * .3, sgn * L * .02); context.lineTo(L * .3, sgn * L * .2); context.lineTo(0, sgn * L * .12);
-      context.closePath(); context.fill();
-      // Teeth, rooted just inside the lip, pointing into the mouth.
-      const count = 6;
-      for (let i = 0; i < count; i++) {
-        const k = i / (count - 1);
-        const base = L * (.09 + .04 * k);
-        const length = L * (.1 + .09 * k) * (sgn < 0 ? 1.1 : 1);
-        context.save();
-        context.translate(0, sgn * L * .045);
-        tooth(L * .32 + k * L * .5 + (sgn > 0 ? base * .45 : 0), base, length, -sgn, L);
-        context.restore();
-      }
-      // The lip: a thick, rounded roll of flesh along the jaw's edge.
-      const lip = context.createLinearGradient(0, sgn * L * .22, 0, -sgn * L * .02);
-      lip.addColorStop(0, shade(tone, .62)); lip.addColorStop(.55, shade(tone, 1.02)); lip.addColorStop(1, shade(tone, 1.18));
-      context.fillStyle = lip;
-      context.beginPath();
-      context.moveTo(L * .22, sgn * L * .12);
-      context.quadraticCurveTo(L * .62, sgn * L * .23, L * .93, sgn * L * .19);
-      context.bezierCurveTo(L * 1.1, sgn * L * .16, L * 1.11, -sgn * L * .035, L * .96, -sgn * L * .03);
-      context.quadraticCurveTo(L * .6, sgn * L * .035, L * .22, sgn * L * .07);
-      context.closePath();
-      context.fill();
-      context.strokeStyle = shade(tone, .45, .7);
-      context.lineWidth = Math.max(1, L * .018);
-      context.stroke();
-      // Wet shine along the lip's crest.
-      context.strokeStyle = 'rgba(255,255,255,.38)';
-      context.lineWidth = Math.max(1, L * .025);
-      context.lineCap = 'round';
-      context.beginPath();
-      context.moveTo(L * .42, sgn * L * (sgn < 0 ? .14 : .07));
-      context.quadraticCurveTo(L * .75, sgn * L * (sgn < 0 ? .17 : .085), L * .95, sgn * L * (sgn < 0 ? .1 : .02));
-      context.stroke();
-      context.restore();
-    }
-    context.restore();
-  }
-
-  // Head-on mouth, for biting a finger through the glass (touch screens).
-  function drawFrontMouth(x, y, r, open, tone) {
-    context.save();
-    context.translate(x, y);
-    const gape = r * .5 * open;
-    if (open > .03) {
-      const throat = context.createRadialGradient(0, 0, 0, 0, 0, r * .7);
-      throat.addColorStop(0, '#0d0102'); throat.addColorStop(.7, '#3a0910'); throat.addColorStop(1, '#6b1a22');
-      context.fillStyle = throat;
-      context.beginPath(); context.ellipse(0, 0, r * .62, gape + r * .02, 0, 0, Math.PI * 2); context.fill();
-      const tongue = context.createLinearGradient(0, gape * .3, 0, gape);
-      tongue.addColorStop(0, '#c4566a'); tongue.addColorStop(1, '#7d2335');
-      context.fillStyle = tongue;
-      context.beginPath(); context.ellipse(0, gape * .62, r * .34, gape * .3, 0, 0, Math.PI * 2); context.fill();
-      for (const sgn of [-1, 1]) { // upper teeth point down, lower point up
-        for (let i = 0; i < 7; i++) {
-          const k = i / 6 - .5;
-          const along = Math.sqrt(Math.max(0, 1 - (k * 1.7) ** 2));
-          const big = 1 - Math.abs(k) * .7;
-          context.save();
-          context.translate(k * r * 1.05, sgn * gape * along * .95);
-          tooth(-r * .06 * big, r * .12 * big, r * .2 * big * Math.min(1, open * 1.6), -sgn, r);
-          context.restore();
-        }
-      }
-    }
-    // Lips: a thick fleshy ring, lit from above, that purses shut.
-    const ring = context.createLinearGradient(0, -gape - r * .25, 0, gape + r * .25);
-    ring.addColorStop(0, shade(tone, 1.18)); ring.addColorStop(.45, shade(tone, .95)); ring.addColorStop(1, shade(tone, .6));
-    context.strokeStyle = ring;
-    context.lineWidth = r * .26;
-    context.beginPath(); context.ellipse(0, 0, r * .66, gape + r * .1, 0, 0, Math.PI * 2); context.stroke();
-    if (open < .15) { // shut: the seam between the lips
-      context.strokeStyle = shade(tone, .35, .9);
-      context.lineWidth = Math.max(1.5, r * .035);
-      context.beginPath(); context.moveTo(-r * .6, 0); context.quadraticCurveTo(0, r * .05, r * .6, 0); context.stroke();
-    }
-    context.strokeStyle = 'rgba(255,255,255,.4)';
-    context.lineWidth = Math.max(1, r * .045);
-    context.lineCap = 'round';
-    context.beginPath(); context.ellipse(0, -r * .03, r * .58, gape + r * .1, 0, Math.PI * 1.18, Math.PI * 1.82); context.stroke();
-    context.restore();
-  }
-
-  function fishGeometry(f) {
-    const nominalWidth = Math.max(80, Math.min(width * .135, height * .26, 210));
-    const [, , cropW, cropH] = regions[f.sprite];
-    const w = nominalWidth * f.size;
-    return { w, h: w * cropH / cropW };
-  }
-  function mouthOf(f) {
-    const { w } = fishGeometry(f);
-    const facing = Math.cos(f.yaw ?? (f.vx < 0 ? Math.PI : 0)) < 0 ? -1 : 1;
-    return { x: f.x * width + facing * w * .46, y: f.y * height + Math.sin(elapsed * 1.4 + f.phase) * 7 };
-  }
-
-  // Every tap knocks, but only a quick burst of taps bothers a fish: each
-  // tap has to come within RAPID seconds of the one before, or the streak
-  // starts over. The third rapid tap annoys the nearest fish ("!" and a
-  // ding, and he charges the glass); keep rapping and the sixth gets the
-  // pointer stolen. Slow, occasional taps never add up.
-  const ANNOYED_AT = 3;
-  const STEAL_AT = 6;
-  const RAPID = .7;
   function tapGlass(event) {
-    if (scene === 'off' || drain.stage !== 0 || grudge.heist) return;
-    knock();
-    mouse.x = event.clientX; mouse.y = event.clientY;
-    const now = performance.now() / 1000;
-    const px = event.clientX / width, py = event.clientY / height;
-    if (now - grudge.lastTap > RAPID) { grudge.taps = 0; grudge.fish = null; }
-    grudge.lastTap = now;
-    grudge.taps++;
-    if (grudge.taps < ANNOYED_AT) return;
-    if (!grudge.fish || grudge.fish.removed) {
-      grudge.fish = fish.filter(f => !f.removed && !f.pose)
-        .sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py))[0] || null;
-    }
-    if (!grudge.fish) return;
-    grudge.bangAt = now;
-    grudge.target = { x: px, y: py, until: now + 2.4 };
-    ding();
-    if (grudge.taps >= STEAL_AT && !reducedMotion) {
-      // With a mouse he steals the pointer; on a touch screen there's no
-      // pointer, so he comes at the glass head-on and bites the finger.
-      grudge.heist = { phase: 'charge', started: now, pull: 0, tug: 0, lastX: event.clientX, lastY: event.clientY, front: event.pointerType !== 'mouse' };
-      grudge.taps = 0;
-    }
+    if (scene === 'off' || drain.stage !== 0) return;
+    try { knock(); } catch { /* Audio must not interrupt the aquarium. */ }
+    glassTap = { x: event.clientX, y: event.clientY, at: performance.now() };
     startLoop();
+  }
+
+  function tapAvoidance(f, now) {
+    if (!glassTap || drain.stage !== 0) return { x: 0, y: 0 };
+    const age = (now - glassTap.at) / 1000;
+    if (age >= .85) return { x: 0, y: 0 };
+    const dx = f.x * width - glassTap.x;
+    const dy = f.y * height - glassTap.y;
+    const distance = Math.hypot(dx, dy);
+    const radius = Math.min(220, Math.max(95, width * .19));
+    if (distance >= radius) return { x: 0, y: 0 };
+    const strength = 36 * (1 - distance / radius) * Math.pow(1 - Math.max(0, age) / .85, 2);
+    return {
+      x: (distance < 1 ? Math.sign(f.vx || 1) : dx / distance) * strength / width,
+      y: (distance < 1 ? 0 : dy / distance) * strength / height,
+    };
   }
   // A tap is a quick click on empty desktop without moving the mouse. Dragging
   // a selection box over the desktop isn't a tap.
@@ -518,209 +208,6 @@
   });
   document.addEventListener('pointercancel', () => { press = null; });
 
-  window.addEventListener('pointermove', event => { if (event.pointerType === 'mouse') { mouse.x = event.clientX; mouse.y = event.clientY; } }, { passive: true });
-  function endHeist() {
-    const heist = grudge.heist;
-    grudge.heist = null;
-    window.sparkleHeld = false;
-    if (heist?.fish) { heist.fish.zoom = 1; heist.fish.frontal = 0; }
-    if (heist?.front) return; // the finger biter just swims on
-    if (fakeCursor) fakeCursor.style.display = 'none';
-    if (flung && !fall) flung.style.display = 'none'; // still in his mouth: gone with him
-    document.documentElement.classList.remove('fish-has-cursor');
-    if (heist?.fish) {
-      // He swims back in from the side he left by, pleased with himself.
-      heist.fish.x = heist.side > 0 ? .95 : .05;
-      heist.fish.vx = -heist.side * .02;
-    }
-  }
-  window.addEventListener('keydown', event => { if (event.key === 'Escape' && grudge.heist) endHeist(); });
-  window.addEventListener('blur', () => { if (grudge.heist) endHeist(); });
-
-  function turn(f, dt) {
-    f.facing = f.vx < 0 ? -1 : 1;
-    const goal = f.facing < 0 ? Math.PI : 0;
-    if (f.yaw === undefined) f.yaw = goal;
-    const step = dt * Math.PI / .35;
-    f.yaw += Math.max(-step, Math.min(step, goal - f.yaw));
-  }
-  function updateAnnoyedSchool(f, dt, wall) {
-    if (f === grudge.fish || f.pose || !grudge.target || wall >= grudge.target.until) return false;
-    if (grudge.heist && grudge.heist.phase !== 'charge') return false;
-
-    const dx = Math.max(.05, Math.min(.95, mouse.x / width)) - f.x;
-    const dy = Math.max(.1, Math.min(.86, mouse.y / height)) - f.y;
-    const distance = Math.hypot(dx * width, dy * height);
-    const standOff = fishGeometry(f).w * .65 + 28;
-    if (Math.abs(dx * width) > 3) f.vx = Math.sign(dx) * .025;
-    f.vy = 0;
-    turn(f, dt);
-
-    // Let the fish turn before accelerating, and keep them from piling up.
-    const forward = Math.max(0, Math.cos(f.yaw) * f.facing);
-    const travel = Math.min(Math.max(0, distance - standOff), 420 * dt * (.2 + .8 * forward));
-    const step = travel / Math.max(1, distance);
-    f.x += dx * step;
-    f.y += dy * step;
-    return true;
-  }
-
-  // Returns true when this fish's movement was handled here.
-  function updateGrudge(f, dt) {
-    if (f !== grudge.fish) return false;
-    if ((grudge.heist && !grudge.heist.front) || (!grudge.heist && grudge.target)) turn(f, dt);
-    const now = elapsed;
-    const heist = grudge.heist;
-    if (heist?.front) {
-      heist.fish = f;
-      heist.at0 ??= now;
-      const ease = (a, b, k) => a + (b - a) * Math.min(1, k);
-      if (heist.phase === 'charge') {
-        // Swim to the finger, side on.
-        turn(f, dt);
-        const tx = mouse.x / width, ty = mouse.y / height;
-        const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx * width, dy * height);
-        const step = Math.min(1, (700 * dt) / Math.max(1, d));
-        f.x += dx * step; f.y += dy * step;
-        f.vx = (dx < 0 ? -1 : 1) * .03;
-        if (d < 40 || now - heist.at0 > 2.5) { heist.phase = 'face'; heist.faceAt = now; heist.yaw0 = f.yaw ?? 0; }
-      } else if (heist.phase === 'face') {
-        // Turn to face you, come right up to the glass and open wide...
-        const t = now - heist.faceAt;
-        f.yaw = ease(heist.yaw0, Math.PI / 2, t / .35);
-        f.frontal = ease(0, .34, t / .35);
-        f.zoom = ease(1, 1.55, t / .5);
-        f.x += (mouse.x / width - f.x) * Math.min(1, dt * 8);
-        f.y += (mouse.y / height - f.y) * Math.min(1, dt * 8);
-        heist.open = Math.min(1, Math.max(0, (t - .15) / .4));
-        if (t >= .62) { heist.phase = 'snap'; heist.snapAt = now; }
-      } else if (heist.phase === 'snap') {
-        // ...lunge at the finger and CHOMP.
-        const t = now - heist.snapAt;
-        f.zoom = ease(1.55, 1.95, t / .08);
-        heist.open = Math.max(0, 1 - t / .06);
-        if (!heist.chomped && t >= .05) {
-          heist.chomped = true;
-          chomp();
-          try { navigator.vibrate?.([40, 30, 70]); } catch { /* not supported */ }
-        }
-        // Shake his head with it clamped, like he's got hold of something.
-        f.x += (Math.sin(t * 46) * 4 * Math.min(1, t * 4)) / width;
-        if (t >= .7) { heist.phase = 'retreat'; heist.backAt = now; }
-      } else if (heist.phase === 'retreat') {
-        const t = now - heist.backAt;
-        f.zoom = ease(1.95, 1, t / .7);
-        f.frontal = ease(.34, 0, t / .7);
-        heist.open = 0;
-        const side = f.x < .5 ? 1 : -1;
-        f.yaw = ease(Math.PI / 2, side > 0 ? 0 : Math.PI, t / .7);
-        f.vx = side * .03;
-        if (t >= .7) { grudge.target = null; endHeist(); }
-      }
-      if (now - heist.at0 > 8) endHeist();
-      return true;
-    }
-    if (heist) {
-      heist.fish = f;
-      const mouth = mouthOf(f);
-      if (heist.phase === 'charge') {
-        // Dash to the pointer.
-        // Aim his mouth, not his middle, at the pointer.
-        const facing = mouse.x >= f.x * width ? 1 : -1;
-        const tx = (mouse.x - facing * fishGeometry(f).w * .46) / width, ty = mouse.y / height;
-        const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx * width, dy * height);
-        const step = Math.min(1, (900 * dt) / Math.max(1, d));
-        f.x += dx * step; f.y += dy * step;
-        f.vx = facing * .03; // always face the pointer, so the mouth leads
-        if (Math.hypot(mouth.x - mouse.x, mouth.y - mouse.y) < 70 || (heist.at0 !== undefined && now - heist.at0 > 3)) {
-          heist.phase = 'bite';
-          heist.biteAt = now;
-        }
-        heist.at0 ??= now;
-      } else if (heist.phase === 'bite') {
-        // Face the pointer, open wide, then lunge and clamp down on it.
-        const t = now - heist.biteAt;
-        const facing = mouse.x >= f.x * width ? 1 : -1;
-        f.vx = facing * .03;
-        const reach = fishGeometry(f).w * (.46 + (t > .42 ? .05 : -.08));
-        const tx = (mouse.x - facing * reach) / width, ty = mouse.y / height;
-        f.x += (tx - f.x) * Math.min(1, dt * 10);
-        f.y += (ty - f.y) * Math.min(1, dt * 10);
-        if (t >= .42 && !heist.chomped) {
-          heist.chomped = true;
-          chomp();
-          window.sparkleHeld = true; // the sparkle trail goes down his throat
-        }
-        if (t >= .5) {
-          heist.side = f.vx < 0 ? -1 : 1; // straight on, the way he's facing, without letting go
-          heist.lastX = mouse.x; heist.lastY = mouse.y;
-          // A fancy animated cursor gets shaken off first; the plain arrow is what he keeps.
-          heist.phase = animatedCursor() ? 'shake' : 'drag';
-          heist.shakeAt = now;
-          heist.homeY = f.y;
-          document.documentElement.classList.add('fish-has-cursor');
-          cursorArt().style.display = '';
-        }
-      } else if (heist.phase === 'shake') {
-        // Thrash his head side to side for a second, then the animated cursor flies off.
-        const t = now - heist.shakeAt;
-        const fury = Math.min(1, t / .15);
-        const wobble = Math.sin(t * 52);
-        f.y = heist.homeY + (wobble * 16 * fury) / height;
-        f.x += (Math.sin(t * 37) * 5 * fury) / width;
-        f.vx = heist.side * .03;
-        const m = mouthOf(f);
-        const angle = heist.side * -20 + wobble * 38 * fury;
-        cursorArt().style.transform = `translate(${m.x - 2}px, ${m.y - 4}px) rotate(${angle}deg)`;
-        const cursor = animatedCursor();
-        if (cursor) placeFlung(cursor, m.x, m.y, angle * 1.3);
-        if (t >= 1 || !cursor) {
-          if (cursor) popOff(m.x, m.y, heist.side, angle * 1.3);
-          heist.phase = 'drag';
-          heist.lastX = mouse.x; heist.lastY = mouse.y;
-        }
-      } else if (heist.phase === 'drag') {
-        // He pulls toward the edge; moving the mouse the other way tugs back,
-        // but he gets stronger every second and always wins.
-        const tug = (mouse.x - heist.lastX) * -heist.side;
-        heist.lastX = mouse.x; heist.lastY = mouse.y;
-        heist.pull += dt;
-        const strength = 160 + heist.pull * 140;
-        const resist = Math.max(0, Math.min(tug, 30)) * Math.max(.15, 1 - heist.pull * .25);
-        f.x += (heist.side * strength * dt - resist) / width;
-        f.y += (Math.sin(now * 9) * 40 * dt) / height;
-        f.vx = heist.side * .03;
-        const m = mouthOf(f);
-        const shake = Math.sin(now * 40) * 3;
-        cursorArt().style.transform = `translate(${m.x - 2}px, ${m.y - 4 + shake}px) rotate(${heist.side * -20 + shake * 2}deg)`;
-        if ((heist.side > 0 && f.x > 1.15) || (heist.side < 0 && f.x < -.15)) { heist.phase = 'gone'; heist.goneAt = now; cursorArt().style.display = 'none'; }
-      } else if (heist.phase === 'gone') {
-        if (now - heist.goneAt > 1.3) endHeist();
-      }
-      if (window.sparkleHeld && heist.phase !== 'gone') {
-        const m = mouthOf(f);
-        window.x = m.x + (window.scrollX || 0); // js/sparklecursor.js reads these
-        window.y = m.y + (window.scrollY || 0);
-      }
-      if (now - (heist.at0 ?? now) > 14) endHeist(); // never keep the pointer for long
-      return true;
-    }
-    const wall = performance.now() / 1000;
-    if (grudge.target && wall < grudge.target.until) {
-      const dx = grudge.target.x - f.x, dy = grudge.target.y - f.y;
-      f.vx += dx * 3 * dt;
-      f.vy += dy * 2 * dt;
-      f.vx = Math.max(-.12, Math.min(.12, f.vx));
-      f.x += f.vx * dt;
-      f.y += f.vy * dt;
-      f.vy *= Math.max(0, 1 - dt * 1.5);
-      f.x = Math.max(.05, Math.min(.95, f.x));
-      f.y = Math.max(.1, Math.min(.86, f.y));
-      return true;
-    }
-    if (grudge.target && wall >= grudge.target.until) { grudge.target = null; f.vx = Math.sign(f.vx || 1) * .02; }
-    return false;
-  }
 
   function updateRestock(f) {
     if (!f.restock) return false;
@@ -760,6 +247,7 @@
     const state = event.detail;
     if (!state || ![0, 3, 4, 5, 6, 7].includes(state.stage)) return;
     const changed = state.stage !== drain.stage;
+    if (changed) glassTap = null;
     const wasSettled = drain.progress >= 1;
     drain = {
       stage: state.stage,
@@ -890,10 +378,7 @@
           const yaw = f.yaw ?? (f.vx < 0 ? Math.PI : 0);
           const side = Math.cos(yaw);
           // Never quite a zero-width line: edge-on, a fish is a thin sliver.
-          // Head-on (biting a finger) he's narrow but not a sliver, and nearer the glass.
-          const zoom = f.zoom ?? 1;
-          context.scale(zoom, zoom);
-          context.scale((side < 0 ? -1 : 1) * Math.max(.07, Math.abs(side), f.frontal ?? 0), 1 + Math.abs(Math.sin(yaw)) * .05);
+          context.scale((side < 0 ? -1 : 1) * Math.max(.07, Math.abs(side)), 1 + Math.abs(Math.sin(yaw)) * .05);
         }
         context.scale(1 + Math.sin(elapsed * 6.5 + f.phase) * .016, 1);
         if (showCatfish < 1) {
@@ -911,45 +396,6 @@
             -fishWidth / 2, -fishHeight / 2, fishWidth, fishHeight);
         }
         context.restore();
-      }
-      const angry = grudge.fish;
-      const since = performance.now() / 1000 - grudge.bangAt;
-      if (angry && !angry.removed && (since < 1.6 || grudge.heist?.phase === 'charge')) {
-        const { h } = fishGeometry(angry);
-        const pop = Math.min(1, since / .12);
-        const x = angry.x * width;
-        const y = angry.y * height + Math.sin(elapsed * 1.4 + angry.phase) * 7 - h * .55 - 26 - Math.sin(Math.min(1, since * 6) * Math.PI) * 8;
-        context.save();
-        context.translate(x, y);
-        context.scale(pop, pop);
-        context.font = '900 46px Impact, "Arial Black", sans-serif';
-        context.textAlign = 'center';
-        context.textBaseline = 'middle';
-        context.lineWidth = 6;
-        context.strokeStyle = '#1b1100';
-        context.strokeText('!', 0, 0);
-        context.fillStyle = '#ffd90f';
-        context.fillText('!', 0, 0);
-        context.restore();
-      }
-      const heist = grudge.heist;
-      if (angry && heist?.front && ['face', 'snap', 'retreat'].includes(heist.phase) && (angry.frontal ?? 0) > .15) {
-        const { h } = fishGeometry(angry);
-        const zoom = angry.zoom ?? 1;
-        const y = angry.y * height + Math.sin(elapsed * 1.4 + angry.phase) * 7 + h * .08 * zoom;
-        context.save();
-        context.globalAlpha = Math.min(1, ((angry.frontal ?? 0) - .15) / .2);
-        drawFrontMouth(angry.x * width, y, h * .34 * zoom, heist.open ?? 0, lipTone(angry));
-        context.restore();
-      }
-      if (angry && heist && !heist.front && (heist.phase === 'bite' || heist.phase === 'shake' || heist.phase === 'drag')) {
-        const t = heist.phase === 'bite' ? elapsed - heist.biteAt : 1;
-        // Opens over 0.3 s, holds, then snaps shut at 0.42 s and stays clamped.
-        const open = heist.phase === 'drag' ? 0 : t < .3 ? t / .3 : t < .42 ? 1 : Math.max(0, 1 - (t - .42) / .06);
-        const m = mouthOf(angry);
-        const side = Math.cos(angry.yaw ?? (angry.vx < 0 ? Math.PI : 0));
-        // The jaws turn with the body (narrow when he's edge-on).
-        drawJaws(m.x, m.y, (side < 0 ? -1 : 1) * Math.max(.07, Math.abs(side)), fishGeometry(angry).h * .5, open, lipTone(angry));
       }
     }
 
@@ -981,20 +427,9 @@
     const target = catfishSprites.naturalWidth ? catfishTarget : 0;
     catfishBlend += Math.sign(target - catfishBlend) * Math.min(Math.abs(target - catfishBlend), dt / .65);
 
-    const wall = now / 1000;
     for (const f of fish) {
       if (f.removed || (drain.stage === 7 && updateRestock(f)) || updateSuction(f, dt)) continue;
-      if (drain.stage === 0 && (updateGrudge(f, dt) || updateAnnoyedSchool(f, dt, wall))) continue;
-      if (pointer.active) {
-        const dx = pointer.x - f.x;
-        const dy = pointer.y - f.y;
-        const distance = Math.max(.03, Math.hypot(dx, dy));
-        if (distance < .2) {
-          const force = pointer.speed > .001 ? -.014 : .008;
-          f.vx += dx / distance * force * dt;
-          f.vy += dy / distance * force * dt * .4;
-        }
-      }
+      const avoidance = tapAvoidance(f, now);
       f.vx = Math.max(-.035, Math.min(.035, f.vx));
       f.vy *= Math.max(0, 1 - dt * 1.4);
       // Frantic while the water's being sucked down the hole; once the front's
@@ -1002,8 +437,7 @@
       const panic = drain.stage === 4 ? 12 : drain.stage === 5 ? 3 : 1;
       // Turning: rather than mirroring in one frame, the fish yaws round over
       // about half a second (drawn as a horizontal squeeze through edge-on),
-      // easing off while it turns. A small dead zone stops a fish dithering
-      // when the pointer holds its speed near zero.
+      // easing off while it turns. A small dead zone stops dithering.
       if (f.facing === undefined) f.facing = f.vx < 0 ? -1 : 1;
       if (f.vx < -.003) f.facing = -1; else if (f.vx > .003) f.facing = 1;
       const goal = f.facing < 0 ? Math.PI : 0;
@@ -1011,8 +445,8 @@
       const step = dt * Math.PI / .55;
       f.yaw += Math.max(-step, Math.min(step, goal - f.yaw));
       const cruising = panic > 1 ? 1 : .3 + .7 * Math.abs(Math.cos(f.yaw));
-      f.x += f.vx * dt * panic * cruising;
-      f.y += f.vy * dt * panic;
+      f.x += (f.vx * panic * cruising + avoidance.x) * dt;
+      f.y += (f.vy * panic + avoidance.y) * dt;
       if (panic > 1 && drain.stage !== 5) f.y += Math.sin(elapsed * 13 + f.phase) * dt * .075;
       if (drain.stage === 5) f.y += dt * .09; // the outflow drags at everyone before it takes them
       const edge = Math.min(.16, Math.max(.075, 60 / width));
@@ -1027,15 +461,6 @@
     if (!reducedMotion && !document.hidden && !(drain.stage === 5 && drain.progress >= 1)) frame = requestAnimationFrame(tick);
   }
 
-  window.addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch') return;
-    const now = performance.now();
-    const x = event.clientX / width;
-    const y = event.clientY / height;
-    pointer.speed = pointer.lastAt ? Math.hypot(x - pointer.x, y - pointer.y) / Math.max(1, now - pointer.lastAt) : 0;
-    Object.assign(pointer, { x, y, active: true, lastAt: now });
-  }, { passive: true });
-  window.addEventListener('pointerleave', () => { pointer.active = false; });
   window.addEventListener('resize', resize);
   document.addEventListener('xp:cats-state', event => {
     catfishTarget = event.detail?.released ? 1 : 0;

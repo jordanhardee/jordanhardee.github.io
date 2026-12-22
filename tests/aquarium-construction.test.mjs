@@ -135,34 +135,33 @@ function harness({ noAudio = false, brokenAudio = false, blockedResume = false, 
   };
 }
 
-test('the third rapid tap makes the other fish turn and follow the mouse', () => {
-  const h = harness({ withFish: true, noAudio: true });
-  const tapGlass = () => {
-    const pointer = {
-      target: { matches: () => true }, button: 0, isTrusted: true,
-      pointerId: 1, pointerType: 'mouse', clientX: 1250, clientY: 410,
-    };
+test('glass taps gently repel nearby fish without accumulating or following the pointer', () => {
+  const control = harness({ withFish: true, noAudio: true });
+  const tapped = harness({ withFish: true, noAudio: true });
+  const repeated = harness({ withFish: true, noAudio: true });
+  const tapGlass = h => {
+    const pointer = { target: { matches: () => true }, button: 0, isTrusted: true,
+      pointerId: 1, pointerType: 'touch', clientX: 1000, clientY: 126 };
     h.document.dispatchEvent({ type: 'pointerdown', ...pointer });
     h.document.dispatchEvent({ type: 'pointerup', ...pointer });
   };
-  const fishX = () => h.painted.find(fish => fish.id.endsWith(':555,55')).x;
-  const swim = () => { for (let i = 0; i < 10; i++) h.advance(40, true); };
+  const fishX = (h, id = ':555,55') => h.painted.find(f => f.id.endsWith(id)).x;
+  tapGlass(tapped);
+  for (let i = 0; i < 8; i++) tapGlass(repeated);
+  for (let i = 0; i < 20; i++) {
+    tapped.window.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', clientX: 450, clientY: 450 });
+    for (const h of [control, tapped, repeated]) h.advance(40, true);
+  }
+  const displacement = fishX(control) - fishX(tapped);
+  assert.ok(displacement > 1 && displacement < 12, 'nearby fish move a few pixels away, not toward the tap');
+  assert.ok(Math.abs(fishX(repeated) - fishX(tapped)) < .001, 'rapid taps do not amplify the response');
+  assert.ok(Math.abs(fishX(control, ':12,360') - fishX(tapped, ':12,360')) < .001, 'distant fish keep cruising');
+  for (let i = 0; i < 40; i++) for (const h of [control, tapped]) h.advance(40, true);
+  assert.ok(Math.abs(fishX(control) - fishX(tapped) - displacement) < 1, 'normal swimming resumes without cursor pursuit');
+});
 
-  const startX = fishX();
-  tapGlass();
-  tapGlass();
-  swim();
-  assert.ok(fishX() < startX, 'two taps leave the left-swimming fish alone');
-
-  const beforeWarning = fishX();
-  tapGlass();
-  swim();
-  assert.ok(fishX() > beforeWarning + 20, 'the warning draws another fish toward the glass tap');
-
-  const beforeMove = fishX();
-  h.window.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', clientX: 450, clientY: 450 });
-  swim();
-  assert.ok(fishX() < beforeMove - 20, 'the fish changes direction when the mouse moves');
+test('compact feed windows are fixed above desktop shortcuts and below the taskbar', () => {
+  assert.match(css, /:is\(\.intel-panel, \.hn-panel, \.apod-panel, \.office-panel\):not\(:fullscreen\):not\(\.module-is-expanded\)\s*\{[^}]*position: fixed;[^}]*aspect-ratio: auto;[^}]*z-index: 9999;/s);
 });
 
 test('three taps break the glass and the separate repair button stops the waterfall and allows replay', () => {
