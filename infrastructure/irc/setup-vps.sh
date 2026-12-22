@@ -1,9 +1,13 @@
 #!/bin/bash
 # Install or update the jordanhardee.com chat server (Ergo IRC, WebSocket only)
-# on the VPS. IONOS confirmed in writing (December 2026) that a small personal
-# IRC server with public and invite-only rooms is allowed on the VPS plan, as
-# long as it isn't branded as an IONOS service. irc.jordanhardee.com needs a
-# DNS A record pointing at the VPS.
+# on the VPS (Debian 13). IONOS confirmed in writing (December 2026) that a
+# small personal IRC server with public and invite-only rooms is allowed on
+# the VPS plan, as long as it isn't branded as an IONOS service.
+# irc.jordanhardee.com needs a DNS A record pointing at the VPS.
+#
+# Ergo comes from Debian's own "ergochat" package, so unattended-upgrades keeps
+# it patched; whenever the package is upgraded, the chat server rebuilds its
+# config from the new defaults and restarts by itself.
 #
 # Run from the Mac, pinned to a commit you've reviewed:
 #   C=<commit>; curl -fsSL https://raw.githubusercontent.com/jordanhardee/jordanhardee.github.io/$C/infrastructure/irc/setup-vps.sh | ssh root@100.96.43.17 "bash -s -- $C"
@@ -12,48 +16,92 @@ set -euo pipefail
 REF="${1:-master}"
 case "$REF" in *[!A-Za-z0-9._/-]*|"") echo "Invalid commit or branch: $REF" >&2; exit 1;; esac
 CONFIGURE="https://raw.githubusercontent.com/jordanhardee/jordanhardee.github.io/$REF/infrastructure/irc/configure.py"
-# Ergo release, pinned with the SHA-256 published in its checksums file.
-VERSION=2.19.1
-TARBALL="ergo-$VERSION-linux-x86_64.tar.gz"
-SHA256=c275f2de8e8eb074c38707136392290172400b5b78616cb9f660351527924b47
 SVC=jordanhardee-irc
-APP_DIR=/usr/local/lib/$SVC
-STATE=/var/lib/$SVC
+LIB=/usr/local/lib/$SVC        # the config builder and the upgrade hook
+CONF=/etc/$SVC                 # ergo.yaml (rebuilt) and ergo.motd (yours to edit)
+STATE=/var/lib/$SVC            # registered names and channels
 PORT=8097
 DOMAIN=irc.jordanhardee.com
 CADDYFILE=/etc/caddy/Caddyfile
 BACKUP=/etc/caddy/Caddyfile.before-irc
 MARK='# jordanhardee.com chat (IRC over WebSocket)'
 
-[ "$(uname -m)" = x86_64 ] || { echo "This script installs the x86_64 build of Ergo; this VPS is $(uname -m)." >&2; exit 1; }
+grep -q '^ID=debian' /etc/os-release || { echo "This script expects Debian." >&2; exit 1; }
 
-echo "1/6 Creating an unprivileged account for the chat server..."
+echo "1/7 Installing Debian's ergochat package (kept up to date by unattended-upgrades)..."
+# The package would start its own server with Ergo's sample config (which
+# listens on IRC ports); stop that from happening while it installs.
+had_policy=no; [ -e /usr/sbin/policy-rc.d ] && had_policy=yes
+if [ $had_policy = no ]; then printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d; chmod 755 /usr/sbin/policy-rc.d; fi
+cleanup() { [ $had_policy = no ] && rm -f /usr/sbin/policy-rc.d; rm -rf "${work:-}"; }
+trap cleanup EXIT
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq ergochat python3 >/dev/null
+[ $had_policy = no ] && rm -f /usr/sbin/policy-rc.d
+# Keep the package's own service off for good; ours runs it instead.
+for unit in $(dpkg -L ergochat | grep -E '/systemd/system/[^/]+\.(service|socket)$' | xargs -rn1 basename); do
+  systemctl disable --now "$unit" >/dev/null 2>&1 || true
+  systemctl mask "$unit" >/dev/null 2>&1 || true
+done
+echo "   ergochat $(dpkg-query -W -f='${Version}' ergochat)"
+
+echo "2/7 Creating an unprivileged account for the chat server..."
 id -u "$SVC" >/dev/null 2>&1 || useradd --system --no-create-home --home-dir "$STATE" --shell /usr/sbin/nologin "$SVC"
-
-echo "2/6 Downloading Ergo $VERSION and checking its fingerprint..."
-work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
-curl -fsSL "https://github.com/ergochat/ergo/releases/download/v$VERSION/$TARBALL" -o "$work/$TARBALL"
-echo "$SHA256  $work/$TARBALL" | sha256sum -c --quiet - || { echo "Ergo's download did not match its published fingerprint. Nothing was installed." >&2; exit 1; }
-tar -xzf "$work/$TARBALL" -C "$work"
-curl -fsSL "$CONFIGURE" -o "$work/configure.py"
-
-echo "3/6 Installing it..."
-src="$work/ergo-$VERSION-linux-x86_64"
-mkdir -p "$APP_DIR"
-install -m 755 "$src/ergo" "$APP_DIR/ergo.new"
-rm -rf "$APP_DIR/languages"; cp -r "$src/languages" "$APP_DIR/languages"
-[ -f "$APP_DIR/ergo.motd" ] || install -m 644 "$src/ergo.motd" "$APP_DIR/ergo.motd"
-python3 "$work/configure.py" "$src/default.yaml" "$APP_DIR/ergo.yaml.new"
-chmod 644 "$APP_DIR/ergo.yaml.new"
-mv "$APP_DIR/ergo.new" "$APP_DIR/ergo"
-mv "$APP_DIR/ergo.yaml.new" "$APP_DIR/ergo.yaml"
+install -d -m 755 "$LIB" "$CONF"
 install -d -o "$SVC" -g "$SVC" -m 700 "$STATE"
+
+echo "3/7 Writing the config builder and the upgrade hook..."
+work=$(mktemp -d)
+curl -fsSL "$CONFIGURE" -o "$work/configure.py"
+install -m 644 "$work/configure.py" "$LIB/configure.py"
+[ -f "$CONF/ergo.motd" ] || cat > "$CONF/ergo.motd" <<'MOTD'
+Welcome to the jordanhardee.com chat!
+Be nice. /join #room makes a room, /private locks it, /invite Name lets someone in.
+MOTD
+chmod 644 "$CONF/ergo.motd"
+# refresh: find the package's binary and default config, rebuild ergo.yaml from
+# them, and (with --restart) restart the server. If the new defaults can't be
+# converted, the last working config is kept and the server stays up.
+cat > "$LIB/refresh" <<'REFRESH'
+#!/bin/bash
+set -euo pipefail
+SVC=jordanhardee-irc; LIB=/usr/local/lib/$SVC; CONF=/etc/$SVC; STATE=/var/lib/$SVC
+files=$(dpkg -L ergochat)
+bin=$(printf '%s\n' "$files" | grep -E '^/usr/s?bin/[^/]+$' | while read -r f; do [ -x "$f" ] && echo "$f"; done | head -1 || true)
+[ -n "$bin" ] || { echo "refresh: no ergochat program found in the package" >&2; exit 1; }
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+src=""
+for f in $(printf '%s\n' "$files" | grep -E '/default\.yaml(\.gz)?$') $(printf '%s\n' "$files" | grep -E '^/etc/.*\.yaml$'); do
+  [ -f "$f" ] || continue
+  case "$f" in *.gz) zcat "$f" > "$tmp/default.yaml";; *) cp "$f" "$tmp/default.yaml";; esac
+  grep -q '^network:' "$tmp/default.yaml" && { src=$f; break; }
+done
+if [ -z "$src" ] && "$bin" defaultconfig > "$tmp/default.yaml" 2>/dev/null && grep -q '^network:' "$tmp/default.yaml"; then src="$bin defaultconfig"; fi
+[ -n "$src" ] || { echo "refresh: couldn't find Ergo's default config in the package" >&2; exit 1; }
+langs=$(printf '%s\n' "$files" | grep -E '\.lang\.json$' | head -1 || true)
+args=(--motd "$CONF/ergo.motd" --state "$STATE")
+[ -n "$langs" ] && args+=(--languages "$(dirname "$langs")")
+if python3 -I "$LIB/configure.py" "$tmp/default.yaml" "$tmp/ergo.yaml" "${args[@]}"; then
+  install -m 644 "$tmp/ergo.yaml" "$CONF/ergo.yaml"
+  echo "refresh: config built from $src"
+elif [ -f "$CONF/ergo.yaml" ]; then
+  echo "refresh: the new defaults couldn't be converted; keeping the last working config" >&2
+else
+  exit 1
+fi
+ln -sfn "$bin" "$LIB/ergo"
+if [ "${1:-}" = --restart ] && systemctl is-enabled --quiet $SVC 2>/dev/null; then systemctl restart $SVC; echo "refresh: restarted on $(dpkg-query -W -f='${Version}' ergochat)"; fi
+REFRESH
+chmod 755 "$LIB/refresh"
+
+echo "4/7 Building the config from the package's defaults..."
+"$LIB/refresh"
 if [ ! -f "$STATE/ircd.db" ]; then
-  runuser -u "$SVC" -- "$APP_DIR/ergo" initdb --conf "$APP_DIR/ergo.yaml" --quiet
+  runuser -u "$SVC" -- "$LIB/ergo" initdb --conf "$CONF/ergo.yaml" --quiet
 fi
 
-echo "4/6 Starting it as a background service (listens only on this machine)..."
+echo "5/7 Starting it as a background service (listens only on this machine)..."
 cat > /etc/systemd/system/$SVC.service <<UNIT
 [Unit]
 Description=jordanhardee.com chat server (Ergo IRC over WebSocket)
@@ -61,7 +109,7 @@ After=network.target
 [Service]
 User=$SVC
 Group=$SVC
-ExecStart=$APP_DIR/ergo run --conf $APP_DIR/ergo.yaml
+ExecStart=$LIB/ergo run --conf $CONF/ergo.yaml
 ExecReload=/bin/kill -HUP \$MAINPID
 StateDirectory=$SVC
 StateDirectoryMode=0700
@@ -102,28 +150,52 @@ RemoveIPC=yes
 [Install]
 WantedBy=multi-user.target
 UNIT
+# When unattended-upgrades installs a new ergochat, rebuild the config and restart.
+cat > /etc/systemd/system/$SVC-upgrade.path <<UNIT
+[Unit]
+Description=Restart the jordanhardee.com chat server when ergochat is upgraded
+[Path]
+PathChanged=$(readlink -f "$LIB/ergo")
+Unit=$SVC-upgrade.service
+[Install]
+WantedBy=multi-user.target
+UNIT
+cat > /etc/systemd/system/$SVC-upgrade.service <<UNIT
+[Unit]
+Description=Rebuild the chat server config and restart it after an ergochat upgrade
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep 5
+ExecStart=$LIB/refresh --restart
+UNIT
 systemctl daemon-reload
-systemctl enable $SVC.service >/dev/null 2>&1
+systemctl enable $SVC.service $SVC-upgrade.path >/dev/null 2>&1
 systemctl restart $SVC.service
+systemctl restart $SVC-upgrade.path
 up() { [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Origin: https://jordanhardee.com' http://127.0.0.1:$PORT/ || true)" != 000 ]; }
 for i in $(seq 1 20); do up && break; sleep 0.5; done
 up || { echo "The chat server did not start:"; journalctl -u $SVC -n 30 --no-pager; exit 1; }
+if grep -Eq '^[^/]*"origin=Debian,codename=\$\{distro_codename\}-security,label=Debian-Security"' /etc/apt/apt.conf.d/50unattended-upgrades 2>/dev/null; then
+  echo "   unattended-upgrades installs Debian security updates, ergochat included."
+else
+  echo "   Note: couldn't confirm unattended-upgrades takes Debian-Security updates; send this line to Claude."
+fi
 
-echo "5/6 Checking that $DOMAIN points at this VPS..."
+echo "6/7 Checking that $DOMAIN points at this VPS..."
 # A brand-new DNS record can take a few minutes to show up; wait up to 15.
 for i in $(seq 1 60); do
   getent ahosts "$DOMAIN" >/dev/null && break
   [ "$i" = 1 ] && echo "   $DOMAIN doesn't resolve yet; waiting for the new DNS record (up to 15 minutes)..."
   sleep 15
 done
-if getent ahosts "$DOMAIN" >/dev/null; then echo "   $DOMAIN -> $(getent ahosts "$DOMAIN" | awk 'NR==1{print $1}')"; fi
 if ! getent ahosts "$DOMAIN" >/dev/null; then
   echo "$DOMAIN has no DNS record yet. The chat server is installed and running on this"
   echo "machine only. Add an A record for $DOMAIN pointing at this VPS, then run this again."
   exit 0
 fi
+echo "   $DOMAIN -> $(getent ahosts "$DOMAIN" | awk 'NR==1{print $1}')"
 
-echo "6/6 Serving it as wss://$DOMAIN (HTTPS by Caddy, not logged)..."
+echo "7/7 Serving it as wss://$DOMAIN (HTTPS by Caddy, not logged)..."
 [ -f "$BACKUP" ] || cp "$CADDYFILE" "$BACKUP"
 cp "$CADDYFILE" "$CADDYFILE.pre-irc-edit"
 restore() {

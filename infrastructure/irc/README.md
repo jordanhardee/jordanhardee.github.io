@@ -21,13 +21,18 @@ acceptable use.
 C=<commit>; curl -fsSL https://raw.githubusercontent.com/jordanhardee/jordanhardee.github.io/$C/infrastructure/irc/setup-vps.sh | ssh root@100.96.43.17 "bash -s -- $C"
 ```
 
-It downloads Ergo 2.19.1 from its GitHub release and refuses to install it
-unless the file's SHA-256 matches the one pinned in the script. It writes the
-config with `configure.py` (Ergo's own defaults, with only the changes below),
-runs it as an unprivileged account in a systemd sandbox (no outbound network,
-syscall filter, read-only system) and adds an `irc.jordanhardee.com` site to
-Caddy, which gets the HTTPS certificate. Run it again any time; registered
-nicknames and channels are kept.
+It installs Ergo from Debian's own `ergochat` package (2.15 in Debian 13), so
+**unattended-upgrades keeps it patched** along with the rest of the system.
+The package's own service is masked (it would start with Ergo's sample config,
+which opens IRC ports); instead the chat server runs as an unprivileged account
+in a systemd sandbox (no outbound network, syscall filter, read-only system).
+Its config is built by `configure.py` from the package's default config, with
+only the changes below. A systemd path unit watches the ergochat program: when
+an upgrade replaces it, the config is rebuilt from the new defaults and the
+server restarts by itself. If a future release's defaults can't be converted,
+the last working config is kept and logged. The script also adds an
+`irc.jordanhardee.com` site to Caddy, which gets the HTTPS certificate. Run it
+again any time; registered nicknames and channels are kept.
 
 ## What's different from Ergo's defaults
 
@@ -35,6 +40,7 @@ nicknames and channels are kept.
   (6667/6697) is opened; only the website's chat reaches it, through Caddy.
 - Only pages on `https://jordanhardee.com` may connect (WebSocket origin check).
 - No IRC operators and no WEBIRC gateways (Ergo's example ones are removed).
+- Push notifications stay off (they would make the server call other sites).
 - Network `JordanHardee`, server `irc.jordanhardee.com`.
 
 Kept from Ergo's defaults: hostname cloaking (people can't see each other's IP
@@ -58,8 +64,10 @@ so nobody else can take over or lock the public room.
 ## Running it
 
 - Status and logs: `systemctl status jordanhardee-irc`, `journalctl -u jordanhardee-irc`
-- Config: `/usr/local/lib/jordanhardee-irc/ergo.yaml` (rewritten on each setup run)
-- Data: `/var/lib/jordanhardee-irc/ircd.db`
-- Message of the day: `/usr/local/lib/jordanhardee-irc/ergo.motd` (kept across runs)
-- To become an IRC operator later, run `ergo genpasswd` on the VPS and add an
+- Upgrades: `journalctl -u jordanhardee-irc-upgrade` shows each automatic
+  rebuild and restart after an ergochat upgrade.
+- Config: `/etc/jordanhardee-irc/ergo.yaml` (rebuilt on each setup run and upgrade)
+- Data: `/var/lib/jordanhardee-irc/ircd.db` (Ergo upgrades its format itself, with a backup)
+- Message of the day: `/etc/jordanhardee-irc/ergo.motd` (yours to edit; kept)
+- To become an IRC operator later, run `ergochat genpasswd` on the VPS and add an
   `opers` block to `configure.py`.

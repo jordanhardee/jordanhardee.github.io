@@ -42,8 +42,16 @@ test('the chat server config only listens on localhost, for the site\'s origin, 
   assert.match(configure, /'opers: \{\}'/);
   assert.match(configure, /'    webirc: \[\]'/);
   const setup = read('infrastructure/irc/setup-vps.sh');
-  assert.match(setup, /SHA256=[0-9a-f]{64}\n/);
-  assert.match(setup, /sha256sum -c --quiet -/);
+  assert.match(configure, /set_in_section\(text, 'webpush', 'enabled', 'false'\)/);
+  // Ergo comes from Debian's ergochat package, so unattended-upgrades patches it,
+  // and an upgrade rebuilds the config and restarts the server by itself.
+  assert.match(setup, /apt-get install -y -qq ergochat python3/);
+  assert.match(setup, /printf '#!\/bin\/sh\\nexit 101\\n' > \/usr\/sbin\/policy-rc\.d/);
+  assert.match(setup, /systemctl mask "\$unit"/);
+  assert.match(setup, /PathChanged=\$\(readlink -f "\$LIB\/ergo"\)/);
+  assert.match(setup, /ExecStart=\$LIB\/refresh --restart/);
+  assert.match(setup, /keeping the last working config/);
+  assert.doesNotMatch(setup, /releases\/download/);
   assert.match(setup, /IPAddressDeny=any\nIPAddressAllow=localhost/);
   const checked = spawnSync('bash', ['-n', new URL('../infrastructure/irc/setup-vps.sh', import.meta.url).pathname]);
   if (!checked.error) assert.equal(checked.status, 0, String(checked.stderr));
