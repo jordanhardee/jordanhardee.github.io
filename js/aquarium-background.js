@@ -1052,6 +1052,15 @@
       if (f.removed || (drain.stage === 7 && updateRestock(f)) || updateSuction(f, dt)) continue;
       if (drain.stage === 0 && updateGrudge(f, dt)) continue;
       const avoidance = tapAvoidance(f, now, dt);
+      // After a knock has stopped pushing him, each fish glides back to his
+      // own depth and cruising speed, so nobody stays hiding in the plants.
+      if (avoidance.x || avoidance.y) f.spookedAt = now;
+      else if (drain.stage === 0 && now - (f.spookedAt ?? -Infinity) > 900) {
+        const off = f.initial.y - f.y;
+        if (Math.abs(off) > .002) f.y += Math.sign(off) * Math.min(Math.abs(off), dt * Math.max(.02, Math.abs(off) * .9));
+        const cruise = Math.abs(f.initial.vx), speed = Math.abs(f.vx);
+        if (cruise && Math.abs(speed - cruise) > .0004) f.vx = Math.sign(f.vx || f.initial.vx) * (speed + (cruise - speed) * Math.min(1, dt * 1.2));
+      }
       f.vx = Math.max(-.035, Math.min(.035, f.vx));
       f.vy *= Math.max(0, 1 - dt * 1.4);
       // Frantic while the water's being sucked down the hole; once the front's

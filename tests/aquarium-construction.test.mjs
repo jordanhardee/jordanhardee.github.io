@@ -428,3 +428,11 @@ test('water is one contiguous stream that flows behind the taskbar to the viewpo
   assert.match(css, /\.aquarium-construction-leak\s*\{[^}]*overflow:\s*visible/s);
   assert.match(css, /\.xp-taskbar\s*\{[^}]*z-index:\s*10000/s);
 });
+
+test('after a knock stops pushing them, fish glide back to their own depth and cruising speed', () => {
+  const aquarium = readFileSync(new URL('../js/aquarium-background.js', import.meta.url), 'utf8');
+  assert.match(aquarium, /if \(avoidance\.x \|\| avoidance\.y\) f\.spookedAt = now;/);
+  assert.match(aquarium, /now - \(f\.spookedAt \?\? -Infinity\) > 900/);
+  assert.match(aquarium, /const off = f\.initial\.y - f\.y;/);
+  assert.match(aquarium, /const cruise = Math\.abs\(f\.initial\.vx\)/);
+});
