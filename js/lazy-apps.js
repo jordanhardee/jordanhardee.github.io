@@ -15,7 +15,7 @@
     'nasa-apod': ['js/apod.js?v=20261029-apod-scroll'],
     'threat-intel': ['js/threat-intel.js?v=20261029-security-news'],
     'daily-office': ['js/daily-office.js?v=20261029-xp-lazy-offices'],
-    messenger: ['css/messenger.css?v=aim-back-1', 'js/messenger.js?v=aim-back-1'],
+    messenger: ['css/messenger.css?v=chat-now-2', 'js/messenger.js?v=aim-back-1'],
     'media-player': ['css/player.css?v=rtm-8', 'assets/era/visualizations.js?v=1', 'js/media-player.js?v=rtm-8'],
     savers: ['assets/era/classic.js?v=1', 'js/maze-saver.js?v=1'],
     jpod: ['css/jpod.css?v=appstore-icons-2', 'js/jpod.js?v=wayback-icons-1'],

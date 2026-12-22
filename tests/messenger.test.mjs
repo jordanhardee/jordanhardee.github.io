@@ -14,7 +14,7 @@ test('AIM is back: running man, AOL Instant Messenger banner, and a Sign On with
   assert.match(html, /id="messenger-shortcut" data-launch="messenger" type="button"[^>]*><img src="assets\/messenger\/aim-running-man\.svg" alt=""><span>AIM<\/span>/);
   assert.match(html, /<p>AOL Instant Messenger<\/p>/);
   assert.match(html, /Unofficial AIM recreation · jordanhardee\.com chat/);
-  assert.match(html, /id="aim-signon"><img src="assets\/messenger\/signon\.svg" alt=""><span>Sign On<\/span>/);
+  assert.match(html, /<button type="submit" class="aim-chat-now" id="aim-signon"><img src="assets\/messenger\/aim-running-man\.svg" alt=""><span>Chat Now<\/span><\/button>/);
   // No screen name or password to type: Sign On hands out a screen name.
   assert.doesNotMatch(html, /id="aim-screenname"|id="aim-password"|type="password"/);
   assert.doesNotMatch(html, /weechat/i);
