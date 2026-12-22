@@ -150,57 +150,72 @@
 
   // Keep the original boot path usable if a clip is unavailable or playback is
   // blocked. The same overlay owns the video, the skip button and cancellation.
+  let hackersVideo = null;
   function playHackersBoot(name) {
     return cancellable((done, job) => {
-      const video = document.createElement('video');
+      // Reuse the media element: some browsers grant playback per element.
+      const video = hackersVideo ||= document.createElement('video');
+      video.replaceChildren();
       video.className = 'libreboot-video';
       video.setAttribute('aria-label', name === 'cereal-killer' ? 'Cereal Killer boot animation' : 'Crash Override boot animation');
       video.playsInline = true;
       video.preload = 'auto';
+      video.muted = false;
+      video.volume = 1;
       const sound = document.createElement('button');
       sound.type = 'button';
       sound.className = 'libreboot-video-sound';
-      sound.textContent = 'Enable sound';
+      sound.textContent = name === 'cereal-killer' ? 'Start boot' : 'Continue boot';
       sound.hidden = true;
       let active = true;
       let started = false;
       let sourceErrors = 0;
+      const listeners = new AbortController();
+      const bind = (element, event, handler) => element.addEventListener(event, handler, { signal: listeners.signal });
       for (const [ext, type] of [['mp4', 'video/mp4'], ['webm', 'video/webm']]) {
         const source = document.createElement('source');
         source.src = `${HACKERS_BOOT}${name}.${ext}`;
         source.type = type;
-        source.addEventListener('error', () => { if (++sourceErrors === 2) done(false); });
+        bind(source, 'error', () => { if (++sourceErrors === 2) done(false); });
         video.appendChild(source);
       }
       job.cleanup = () => {
         active = false;
+        listeners.abort();
         video.pause();
-        video.remove();
+        video.classList.remove('is-playing');
         sound.remove();
       };
-      sound.addEventListener('click', () => { video.muted = false; sound.hidden = true; });
-      video.addEventListener('playing', () => {
+      const startPlayback = () => {
+        if (!active || started) return;
+        clearTimeout(job.timer);
+        job.timer = setTimeout(() => done(false), 3500);
+        video.play().catch(error => {
+          if (!active) return;
+          if (error.name !== 'NotAllowedError') { done(false); return; }
+          // Never play silently. A browser that blocks audible autoplay must
+          // receive a user gesture; keep the boot waiting until then or Skip.
+          clearTimeout(job.timer);
+          sound.hidden = false;
+        });
+      };
+      bind(sound, 'click', startPlayback);
+      bind(video, 'playing', () => {
         if (!active || started) return;
         started = true;
         video.classList.add('is-playing');
-        sound.hidden = !video.muted;
+        sound.hidden = true;
         clearTimeout(job.timer);
         // A stalled clip must never leave the boot screen stuck indefinitely.
         const duration = Number.isFinite(video.duration) ? video.duration * 1000 : 15000;
         job.timer = setTimeout(() => done(true), Math.min(30000, Math.max(5000, duration + 3000)));
       });
-      video.addEventListener('ended', () => done(true));
-      video.addEventListener('error', () => done(false));
+      bind(video, 'ended', () => done(true));
+      bind(video, 'error', () => done(false));
       overlay.insertBefore(video, skipButton);
       overlay.insertBefore(sound, skipButton);
-      job.timer = setTimeout(() => done(false), 3500);
-      // Browsers typically reject audible autoplay on the first visit. Play
-      // immediately without audio in that case, and allow a visitor to unmute.
-      video.play().catch(() => {
-        if (!active) return;
-        video.muted = true;
-        video.play().catch(() => { if (active) done(false); });
-      });
+      video.load();
+      startPlayback();
     });
   }
 

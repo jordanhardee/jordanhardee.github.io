@@ -175,22 +175,25 @@ test('both boot animation assets are bundled as real MP4 files', () => {
 });
 
 // Exercise the actual media helper without needing the copyrighted clips or a
-// real browser. A local video can end, fail, autoplay silently or be skipped.
+// real browser. Audible autoplay may require a gesture before it can start.
 function bootPlayer({ blockAudio = false } = {}) {
   class Element {
-    constructor(tag) { this.tag = tag; this.handlers = new Map(); this.children = []; this.classList = new Set(); }
+    constructor(tag) { this.tag = tag; this.handlers = new Map(); this.children = []; this.classList = new Set(); this.classList.remove = x => this.classList.delete(x); this.attempts = []; }
     setAttribute() {}
     addEventListener(type, handler) { this.handlers.set(type, handler); }
-    emit(type) { this.handlers.get(type)?.(); }
+    emit(type) { if (type === 'click' && this.tag === 'button') blockAudio = false; this.handlers.get(type)?.(); }
     appendChild(child) { this.children.push(child); }
+    replaceChildren() { this.children = []; }
+    load() {}
     remove() { this.removed = true; }
     pause() { this.paused = true; }
-    play() { return blockAudio && !this.muted ? Promise.reject(new Error('autoplay')) : Promise.resolve(); }
+    play() { this.attempts.push(this.muted); return blockAudio ? Promise.reject(Object.assign(new Error('autoplay'), { name: 'NotAllowedError' })) : Promise.resolve(); }
   }
   const elements = [];
   const jobs = [];
   const context = {
     HACKERS_BOOT: 'assets/hackers-boot/',
+    AbortController,
     document: { createElement: tag => { const element = new Element(tag); elements.push(element); return element; } },
     overlay: { insertBefore() {} }, skipButton: {},
     setTimeout: fn => fn, clearTimeout() {},
@@ -199,7 +202,7 @@ function bootPlayer({ blockAudio = false } = {}) {
       run(value => { job.cleanup(); resolve(value); }, job);
     }),
   };
-  const fn = boot.slice(boot.indexOf('  function playHackersBoot('), boot.indexOf('  /* ---------- Fonts and drawing'));
+  const fn = boot.slice(boot.indexOf('  let hackersVideo = null;'), boot.indexOf('  /* ---------- Fonts and drawing'));
   const play = vm.runInNewContext(`${fn}\nplayHackersBoot`, context);
   return { play, elements, jobs };
 }
@@ -215,21 +218,30 @@ test('a boot video plays to completion, cleans up and permits the next boot stag
   assert.equal(sound.hidden, true);
   video.emit('ended');
   assert.equal(await pending, true);
-  assert.equal(video.paused && video.removed && sound.removed, true);
+  assert.equal(video.paused && !video.classList.has('is-playing') && sound.removed, true);
 });
 
-test('the player retries muted autoplay and provides a sound control', async () => {
+test('blocked audible autoplay waits for a click and never mutes the video', async () => {
   const { play, elements } = bootPlayer({ blockAudio: true });
   const pending = play('cereal-killer');
   const [video, sound] = elements;
   await Promise.resolve();
-  assert.equal(video.muted, true);
-  video.emit('playing');
+  assert.equal(video.muted, false);
+  assert.deepEqual(video.attempts, [false]);
+  assert.equal(video.classList.has('is-playing'), false);
   assert.equal(sound.hidden, false);
   sound.emit('click');
-  assert.equal(video.muted, false);
+  assert.deepEqual(video.attempts, [false, false]);
+  video.emit('playing');
+  assert.equal(sound.hidden, true);
   video.emit('ended');
   assert.equal(await pending, true);
+  const crash = play('crash-override');
+  assert.equal(elements.filter(e => e.tag === 'video').length, 1);
+  assert.deepEqual(video.attempts, [false, false, false]);
+  video.emit('playing');
+  video.emit('ended');
+  assert.equal(await crash, true);
 });
 
 test('missing clips fall through rather than trapping visitors in boot', async () => {
@@ -239,7 +251,7 @@ test('missing clips fall through rather than trapping visitors in boot', async (
   mp4.emit('error');
   webm.emit('error');
   assert.equal(await pending, false);
-  assert.equal(video.paused && video.removed && sound.removed, true);
+  assert.equal(video.paused && !video.classList.has('is-playing') && sound.removed, true);
 });
 
 test('the splash art is Trisquel\'s and Plymouth\'s, credited', () => {
