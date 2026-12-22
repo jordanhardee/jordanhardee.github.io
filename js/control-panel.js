@@ -67,9 +67,10 @@
   const tank = $('cp-aquarium');
   function scene() {
     if (tank.value !== 'auto') return tank.value;
-    // Every desktop's own default wallpaper shows behind the classic tank;
-    // the temple and crystal reef stay as choices.
-    return 'classic';
+    // Windows XP swims in front of Azul, the tropical island; the Linux
+    // desktops show their own default wallpaper behind the classic tank.
+    // The temple, crystal reef and classic tank stay as choices.
+    return style.value === 'xp' ? 'azul' : 'classic';
   }
   const delay = $('cp-delay');
   const fonts = $('cp-font');

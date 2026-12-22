@@ -115,6 +115,9 @@ dialog.xp-screensaver {padding:0;border:none;margin:0;width:100vw;height:100dvh;
 #cp-aquarium {display:block;width:100%;margin-top:5px}
 #dp-scene {margin:12px 0 0;font:inherit;line-height:1.4}
 .cp-tank-icon {background:#105579;object-fit:cover;border-radius:4px}
+html[data-aquarium=azul],.dp-tank[data-scene=azul] {--tank-image:url('../assets/aquarium/azul.jpg')}
+html[data-aquarium=azul] .site-aquarium-background,
+.dp-tank[data-scene=azul] {background:#1d7fc4 var(--tank-image) 68% center/cover no-repeat}
 html[data-aquarium=temple],.dp-tank[data-scene=temple] {--tank-image:url('../assets/aquarium/temple.png')}
 html[data-aquarium=crystals],.dp-tank[data-scene=crystals] {--tank-image:url('../assets/aquarium/qubes.png')}
 html:is([data-aquarium=temple],[data-aquarium=crystals]) .site-aquarium-background,

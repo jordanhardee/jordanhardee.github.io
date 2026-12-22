@@ -56,10 +56,13 @@ test('Themes and Aquarium share a modeless window with its own taskbar entry', (
 test('automatic aquarium scenes follow the desktop and explicit choices override them', () => {
   const scene = settings.slice(settings.indexOf('  function scene()'),settings.indexOf('  const delay ='));
   const pick = (desktop, value) => runInNewContext(scene+'scene()', {style:{value:desktop},tank:{value}});
-  for (const [key, automatic] of Object.entries({xp:'classic',trisquel:'classic',mate:'classic',qubes:'classic'})) {
+  for (const [key, automatic] of Object.entries({xp:'azul',trisquel:'classic',mate:'classic',qubes:'classic'})) {
     assert.equal(pick(key,'auto'),automatic);
-    for (const option of ['off','classic','temple','crystals']) assert.equal(pick(key,option),option);
+    for (const option of ['off','azul','classic','temple','crystals']) assert.equal(pick(key,option),option);
   }
+  const azul = readFileSync(new URL('../assets/aquarium/azul.jpg',import.meta.url));
+  assert.equal(azul.readUInt16BE(0), 0xffd8);
+  assert.match(html, /<option value="azul">Azul<\/option>/);
   for (const name of ['temple','qubes']) {
     const image = readFileSync(new URL('../assets/aquarium/'+name+'.png',import.meta.url));
     assert.ok(image.readUInt32BE(16) >= 1280 && image.readUInt32BE(20) >= 720);
