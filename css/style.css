@@ -2860,13 +2860,18 @@ html.libreboot-booting body { overflow:hidden; visibility:hidden; }
    holiday or Cursor Mania cursor only takes over once the boot screen has
    gone and the desktop shows (the ID beats their html * rules). */
 #libreboot-boot, #libreboot-boot * { cursor:default !important; }
-#libreboot-boot .libreboot-skip { cursor:pointer !important; }
+#libreboot-boot :is(.libreboot-skip,.libreboot-video-sound) { cursor:pointer !important; }
+.libreboot-video { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#000; visibility:hidden; pointer-events:none; }
+.libreboot-video.is-playing { visibility:visible; }
+.libreboot-video-sound { position:absolute; left:max(12px, env(safe-area-inset-left)); bottom:max(12px, env(safe-area-inset-bottom)); padding:6px 10px; border:1px solid #a8a8a866; border-radius:3px; background:#000000b3; color:#a8a8a8; font:12px/1.2 "DejaVu Sans Mono", Menlo, Consolas, monospace; cursor:pointer; }
+.libreboot-video-sound:is(:hover, :focus-visible) { border-color:#fefefe; color:#fefefe; outline:none; }
 .libreboot-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .libreboot-skip { position:absolute; right:max(12px, env(safe-area-inset-right)); bottom:max(12px, env(safe-area-inset-bottom)); padding:6px 10px; border:1px solid #a8a8a866; border-radius:3px; background:#000000b3; color:#a8a8a8; font:12px/1.2 "DejaVu Sans Mono", Menlo, Consolas, monospace; cursor:pointer; opacity:0; animation:libreboot-skip-in .3s ease 1.2s forwards; }
 .libreboot-skip:is(:hover, :focus-visible) { border-color:#fefefe; color:#fefefe; outline:none; }
 @keyframes libreboot-skip-in { to { opacity:.85; } }
 /* Phones: Skip gets its own strip under the framebuffer, clear of GRUB's countdown. */
 @media (max-width: 700px) { .libreboot-screen { height:calc(100% - 48px); } .libreboot-skip { right:auto; left:50%; bottom:max(9px, env(safe-area-inset-bottom)); transform:translateX(-50%); } }
+@media (max-width: 700px) { .libreboot-video { height:calc(100% - 48px); } .libreboot-video-sound { bottom:max(9px, env(safe-area-inset-bottom)); } .libreboot-video.is-playing ~ .libreboot-skip { left:auto; right:max(9px, env(safe-area-inset-right)); transform:none; } }
 @media (prefers-reduced-motion: reduce) { #libreboot-boot { transition:none; } .libreboot-skip { animation:none; opacity:.85; } }
 
 /* ===================================================================

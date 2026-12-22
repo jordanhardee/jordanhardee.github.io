@@ -158,6 +158,90 @@ test('the splash follows Trisquel\'s Plymouth script.script', () => {
   assert.match(boot, /ctx.drawImage\(bullet, Math.trunc\(ex \+ 4 \+ i \* pitch\)/);
 });
 
+test('Cereal Killer precedes Libreboot, and Crash Override follows the Trisquel password', () => {
+  assert.match(boot, /Promise\.all\(\[assets, wait\(900\), playHackersBoot\('cereal-killer'\)\]\)/);
+  assert.match(boot, /await splashPassword\(splash\);\s+if \(await playHackersBoot\('crash-override'\)\) return;\s+\/\/ Missing\/blocked video:[^\n]+\s+await wait\(5200\);/);
+  assert.match(boot, /\.then\(\(\[\[fontData, image\]\]\) => \{[\s\S]*?return librebootMenu\(\);/);
+  assert.match(boot, /\.then\(\(\) => finish\(false\)\)/);
+  assert.match(css, /\.libreboot-video \{[^}]*object-fit:contain;/);
+});
+
+test('both boot animation assets are bundled as real MP4 files', () => {
+  for (const name of ['cereal-killer', 'crash-override']) {
+    const video = readFileSync(new URL(`../assets/hackers-boot/${name}.mp4`, import.meta.url));
+    assert.ok(video.length > 10000, `${name} is not a placeholder`);
+    assert.equal(video.subarray(4, 8).toString(), 'ftyp');
+  }
+});
+
+// Exercise the actual media helper without needing the copyrighted clips or a
+// real browser. A local video can end, fail, autoplay silently or be skipped.
+function bootPlayer({ blockAudio = false } = {}) {
+  class Element {
+    constructor(tag) { this.tag = tag; this.handlers = new Map(); this.children = []; this.classList = new Set(); }
+    setAttribute() {}
+    addEventListener(type, handler) { this.handlers.set(type, handler); }
+    emit(type) { this.handlers.get(type)?.(); }
+    appendChild(child) { this.children.push(child); }
+    remove() { this.removed = true; }
+    pause() { this.paused = true; }
+    play() { return blockAudio && !this.muted ? Promise.reject(new Error('autoplay')) : Promise.resolve(); }
+  }
+  const elements = [];
+  const jobs = [];
+  const context = {
+    HACKERS_BOOT: 'assets/hackers-boot/',
+    document: { createElement: tag => { const element = new Element(tag); elements.push(element); return element; } },
+    overlay: { insertBefore() {} }, skipButton: {},
+    setTimeout: fn => fn, clearTimeout() {},
+    cancellable: run => new Promise(resolve => {
+      const job = {}; jobs.push(job);
+      run(value => { job.cleanup(); resolve(value); }, job);
+    }),
+  };
+  const fn = boot.slice(boot.indexOf('  function playHackersBoot('), boot.indexOf('  /* ---------- Fonts and drawing'));
+  const play = vm.runInNewContext(`${fn}\nplayHackersBoot`, context);
+  return { play, elements, jobs };
+}
+
+test('a boot video plays to completion, cleans up and permits the next boot stage', async () => {
+  const { play, elements } = bootPlayer();
+  const pending = play('crash-override');
+  const [video, sound, mp4, webm] = elements;
+  assert.equal(mp4.src, 'assets/hackers-boot/crash-override.mp4');
+  assert.equal(webm.src, 'assets/hackers-boot/crash-override.webm');
+  video.emit('playing');
+  assert.equal(video.classList.has('is-playing'), true);
+  assert.equal(sound.hidden, true);
+  video.emit('ended');
+  assert.equal(await pending, true);
+  assert.equal(video.paused && video.removed && sound.removed, true);
+});
+
+test('the player retries muted autoplay and provides a sound control', async () => {
+  const { play, elements } = bootPlayer({ blockAudio: true });
+  const pending = play('cereal-killer');
+  const [video, sound] = elements;
+  await Promise.resolve();
+  assert.equal(video.muted, true);
+  video.emit('playing');
+  assert.equal(sound.hidden, false);
+  sound.emit('click');
+  assert.equal(video.muted, false);
+  video.emit('ended');
+  assert.equal(await pending, true);
+});
+
+test('missing clips fall through rather than trapping visitors in boot', async () => {
+  const { play, elements } = bootPlayer();
+  const pending = play('cereal-killer');
+  const [video, sound, mp4, webm] = elements;
+  mp4.emit('error');
+  webm.emit('error');
+  assert.equal(await pending, false);
+  assert.equal(video.paused && video.removed && sound.removed, true);
+});
+
 test('the splash art is Trisquel\'s and Plymouth\'s, credited', () => {
   const sha = name => createHash('sha256').update(readFileSync(new URL(`../assets/trisquel/${name}`, import.meta.url))).digest('hex');
   assert.equal(sha('trisquel_logo.png'), '72bfc9f4fdb932391fdad5384f4b73d9faf8f0aedf0eefaa7435438a1bdfa7c7');

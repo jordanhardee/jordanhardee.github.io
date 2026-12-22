@@ -43,6 +43,7 @@
 
   const SEEN_KEY = 'jordanhardee-libreboot-seen';
   const ASSETS = 'assets/libreboot/';
+  const HACKERS_BOOT = 'assets/hackers-boot/';
   const GRUB_GRAY = '#a8a8a8'; // grub_video_fbstd_colors[7], light gray
   const GRUB_BLACK = '#000000';
   const GRUB_WHITE = '#fefefe'; // grub_video_fbstd_colors[15]
@@ -118,7 +119,7 @@
   function finish(skipped) {
     if (finished) return;
     finished = true;
-    for (const job of pending) { clearTimeout(job.timer); clearInterval(job.interval); job.reject(STOPPED); }
+    for (const job of pending) { clearTimeout(job.timer); clearInterval(job.interval); job.cleanup?.(); job.reject(STOPPED); }
     pending.clear();
     clearInterval(blinkTimer);
     try { window.sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* Private modes may refuse; it simply boots again. */ }
@@ -140,11 +141,68 @@
         if (!pending.delete(job)) return;
         clearTimeout(job.timer);
         clearInterval(job.interval);
+        job.cleanup?.();
         resolve(value);
       }, job);
     });
   }
   const wait = ms => cancellable((done, job) => { job.timer = setTimeout(done, ms); });
+
+  // Keep the original boot path usable if a clip is unavailable or playback is
+  // blocked. The same overlay owns the video, the skip button and cancellation.
+  function playHackersBoot(name) {
+    return cancellable((done, job) => {
+      const video = document.createElement('video');
+      video.className = 'libreboot-video';
+      video.setAttribute('aria-label', name === 'cereal-killer' ? 'Cereal Killer boot animation' : 'Crash Override boot animation');
+      video.playsInline = true;
+      video.preload = 'auto';
+      const sound = document.createElement('button');
+      sound.type = 'button';
+      sound.className = 'libreboot-video-sound';
+      sound.textContent = 'Enable sound';
+      sound.hidden = true;
+      let active = true;
+      let started = false;
+      let sourceErrors = 0;
+      for (const [ext, type] of [['mp4', 'video/mp4'], ['webm', 'video/webm']]) {
+        const source = document.createElement('source');
+        source.src = `${HACKERS_BOOT}${name}.${ext}`;
+        source.type = type;
+        source.addEventListener('error', () => { if (++sourceErrors === 2) done(false); });
+        video.appendChild(source);
+      }
+      job.cleanup = () => {
+        active = false;
+        video.pause();
+        video.remove();
+        sound.remove();
+      };
+      sound.addEventListener('click', () => { video.muted = false; sound.hidden = true; });
+      video.addEventListener('playing', () => {
+        if (!active || started) return;
+        started = true;
+        video.classList.add('is-playing');
+        sound.hidden = !video.muted;
+        clearTimeout(job.timer);
+        // A stalled clip must never leave the boot screen stuck indefinitely.
+        const duration = Number.isFinite(video.duration) ? video.duration * 1000 : 15000;
+        job.timer = setTimeout(() => done(true), Math.min(30000, Math.max(5000, duration + 3000)));
+      });
+      video.addEventListener('ended', () => done(true));
+      video.addEventListener('error', () => done(false));
+      overlay.insertBefore(video, skipButton);
+      overlay.insertBefore(sound, skipButton);
+      job.timer = setTimeout(() => done(false), 3500);
+      // Browsers typically reject audible autoplay on the first visit. Play
+      // immediately without audio in that case, and allow a visitor to unmute.
+      video.play().catch(() => {
+        if (!active) return;
+        video.muted = true;
+        video.play().catch(() => { if (active) done(false); });
+      });
+    });
+  }
 
   /* ---------- Fonts and drawing ---------- */
 
@@ -701,11 +759,12 @@
     await wait(420);
 
     // The initramfs starts Plymouth, and cryptroot asks for the disk passphrase
-    // through it. Once the disk unlocks, the triskelion breathes while Trisquel
-    // brings up the desktop.
+    // through it. Once the disk unlocks, Crash Override plays before the desktop.
     const splash = trisquelSplash();
     await wait(700);
     await splashPassword(splash);
+    if (await playHackersBoot('crash-override')) return;
+    // Missing/blocked video: preserve the normal Trisquel splash and completion.
     await wait(5200);
     splash.state.quit = true; // quit_callback (): the logo returns to full opacity
     invalidate();
@@ -812,7 +871,7 @@
 
   function onKey(event) {
     if (finished) return;
-    if (event.target === skipButton && (event.key === 'Enter' || event.key === ' ')) return;
+    if ((event.target === skipButton || event.target?.classList?.contains('libreboot-video-sound')) && (event.key === 'Enter' || event.key === ' ')) return;
     if (event.key === 'Escape') {
       // Nested GRUB menus go back on Esc, as their help text says; elsewhere Esc skips.
       event.preventDefault();
@@ -859,7 +918,7 @@
     fetch(`${ASSETS}boot-fonts.json?v=20261220`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
     loadImage(`${ASSETS}gnulove.jpg`),
   ]);
-  Promise.all([assets, wait(900)])
+  Promise.all([assets, wait(900), playHackersBoot('cereal-killer')])
     .then(([[fontData, image]]) => {
       fonts = { grub: grubFont(fontData.grub), vga: vgaFont(fontData.vga) };
       screen.image = image;
