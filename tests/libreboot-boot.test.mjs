@@ -94,9 +94,8 @@ test('the menu is Libreboot r20160907\'s GRUB menu, word for word', () => {
   assert.match(boot, /ESC to return previous menu\./);
   assert.match(boot, /The highlighted entry will be executed automatically in \$\{state\.timeout\}s\./);
   assert.match(boot, /`  Booting \\`\$\{entry\.title\}'\\n\\n`/);
-  assert.match(boot, /'Attempting to decrypt master key\.\.\.\\n'/);
-  assert.match(boot, /`Enter passphrase for ahci0,msdos1 \(\$\{LUKS_UUID\}\): `/);
-  assert.match(boot, /'Slot 0 opened\\n'/);
+  assert.doesNotMatch(boot, /Enter passphrase|Slot 0 opened|await passphrase|LUKS_UUID/);
+  assert.equal(boot.split('await splashPassword(splash)').length, 2);
   assert.match(boot, /const GRUB_GRAY = '#a8a8a8';/);
 });
 
@@ -178,7 +177,7 @@ test('both boot animation assets are bundled as real MP4 files', () => {
 // real browser. Audible autoplay may require a gesture before it can start.
 function bootPlayer({ blockAudio = false, pendingAudio = false } = {}) {
   class Element {
-    constructor(tag) { this.tag = tag; this.handlers = new Map(); this.children = []; this.classList = new Set(); this.classList.remove = x => this.classList.delete(x); this.attempts = []; }
+    constructor(tag) { this.style = {}; this.tag = tag; this.handlers = new Map(); this.children = []; this.classList = new Set(); this.classList.remove = x => this.classList.delete(x); this.attempts = []; }
     setAttribute() {}
     addEventListener(type, handler) { this.handlers.set(type, handler); }
     emit(type) { if (type === 'click' && this.tag === 'button') { blockAudio = false; pendingAudio = false; } this.handlers.get(type)?.(); }
@@ -193,7 +192,7 @@ function bootPlayer({ blockAudio = false, pendingAudio = false } = {}) {
   const jobs = [];
   const context = {
     HACKERS_BOOT: 'assets/hackers-boot/',
-    AbortController,
+    AbortController, requestAnimationFrame: fn => fn(),
     document: { createElement: tag => { const element = new Element(tag); elements.push(element); return element; } },
     overlay: { insertBefore() {} }, skipButton: {},
     setTimeout: fn => fn, clearTimeout() {},
@@ -210,9 +209,8 @@ function bootPlayer({ blockAudio = false, pendingAudio = false } = {}) {
 test('a boot video plays to completion, cleans up and permits the next boot stage', async () => {
   const { play, elements } = bootPlayer();
   const pending = play('crash-override');
-  const [video, sound, mp4, webm] = elements;
-  assert.equal(mp4.src, 'assets/hackers-boot/crash-override.mp4?v=audio-3');
-  assert.equal(webm.src, 'assets/hackers-boot/crash-override.webm?v=audio-3');
+  const [video, sound] = elements;
+  assert.equal(video.src, 'assets/hackers-boot/crash-override.mp4');
   video.emit('playing');
   assert.equal(video.classList.has('is-playing'), true);
   assert.equal(sound.hidden, true);
@@ -228,7 +226,7 @@ test('blocked audible autoplay waits for a click and never mutes the video', asy
   await Promise.resolve();
   assert.equal(video.muted, false);
   assert.deepEqual(video.attempts, [false]);
-  assert.equal(video.classList.has('is-playing'), false);
+  assert.equal(video.classList.has('is-playing'), true);
   assert.equal(sound.hidden, false);
   sound.emit('click');
   assert.deepEqual(video.attempts, [false, false]);
@@ -262,9 +260,10 @@ test('a pending audible autoplay request cannot silently skip the first clip', a
 test('failed video sources offer a retry instead of silently skipping', async () => {
   const { play, elements, jobs } = bootPlayer();
   const pending = play('cereal-killer');
-  const [video, sound, mp4, webm] = elements;
-  mp4.emit('error');
-  webm.emit('error');
+  const [video, sound] = elements;
+  assert.equal(video.src, 'assets/hackers-boot/cereal-killer.mp4');
+  assert.equal(video.poster, 'assets/hackers-boot/cereal-start.jpg');
+  video.emit('error');
   assert.equal(sound.hidden, false);
   assert.equal(sound.textContent, 'Retry boot animation');
   assert.equal(jobs[0].timer, undefined);

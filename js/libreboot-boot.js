@@ -7,7 +7,7 @@
 // * GRUB 2.02~beta3 at 7f2a856 (the revision Libreboot built): menu geometry
 //   from grub-core/normal/menu_text.c, colours from term.h and video_fb.c,
 //   cell size and glyph placement from term/gfxterm.c, black-as-transparent
-//   over the background, "Booting `...'" and the LUKS passphrase strings.
+//   over the background, "Booting `...'".
 // * Linux v4.7: the VGA 8x16 console font and default console palette.
 // * Trisquel 7.0 "Belenos" (trisquelgnulinux/package-helpers, belenos): its
 //   GRUB entry names, and the Plymouth "trisquel-logo" splash (script.script,
@@ -55,7 +55,6 @@
   const USB_MENU = [{ title: 'USB drive (usb0): TempleOS', action: 'templeos' }];
   const OS = 'Trisquel GNU/Linux';
   const KERNEL = '3.13.0-95-lowlatency';
-  const LUKS_UUID = '5b1e9d42-7c3a-4f6e-9a2d-c08e71f4b3a6';
   const STOPPED = Symbol('stopped');
 
   // resources/grub/config/menuentries/common.cfg, Libreboot r20160907.
@@ -172,7 +171,7 @@
       sound.hidden = false;
       let active = true;
       let started = false;
-      let sourceErrors = 0;
+
       let needsReload = false;
       let attempt = 0;
       const listeners = new AbortController();
@@ -182,17 +181,14 @@
         clearTimeout(job.timer);
         started = false;
         needsReload = true;
-        video.classList.remove('is-playing');
+        video.pause();
         sound.textContent = 'Retry boot animation';
         sound.hidden = false;
       };
-      for (const [ext, type] of [['mp4', 'video/mp4'], ['webm', 'video/webm']]) {
-        const source = document.createElement('source');
-        source.src = `${HACKERS_BOOT}${name}.${ext}?v=audio-3`;
-        source.type = type;
-        bind(source, 'error', () => { if (++sourceErrors === 2) showRetry(); });
-        video.appendChild(source);
-      }
+      const first = name === 'cereal-killer';
+      video.poster = first ? HACKERS_BOOT + 'cereal-start.jpg' : '';
+      video.src = HACKERS_BOOT + name + '.mp4';
+      video.classList.add('is-playing');
       job.cleanup = () => {
         active = false;
         listeners.abort();
@@ -205,7 +201,7 @@
         const currentAttempt = ++attempt;
         if (needsReload) {
           needsReload = false;
-          sourceErrors = 0;
+
           video.load();
         }
         sound.textContent = startLabel;
@@ -218,22 +214,35 @@
         });
       };
       bind(sound, 'click', startPlayback);
+      bind(video, 'click', startPlayback);
+      video.style.pointerEvents = 'auto';
+      bind(video, 'pause', () => {
+        if (!active || video.ended || !started) return;
+        clearTimeout(job.timer);
+        started = false;
+        sound.hidden = false;
+      });
       bind(video, 'playing', () => {
         if (!active || started) return;
         started = true;
-        video.classList.add('is-playing');
         sound.hidden = true;
         clearTimeout(job.timer);
         // A stalled clip must never leave the boot screen stuck indefinitely.
         const duration = Number.isFinite(video.duration) ? video.duration * 1000 : 15000;
-        job.timer = setTimeout(() => done(true), Math.min(30000, Math.max(5000, duration + 3000)));
+        job.timer = setTimeout(showRetry, Math.min(30000, Math.max(5000, duration + 3000)));
       });
       bind(video, 'ended', () => done(true));
       bind(video, 'error', showRetry);
       overlay.insertBefore(video, skipButton);
       overlay.insertBefore(sound, skipButton);
       video.load();
-      startPlayback();
+      // Give the overlay a paint before starting the two-second intro.
+      // A background tab must not consume the intro while it is invisible.
+      if (first) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (active && !attempt && !needsReload) startPlayback();
+        }));
+      } else startPlayback();
     });
   }
 
@@ -587,27 +596,6 @@
     });
   }
 
-  // grub_password_get (): nothing is echoed. Visitors may type their own;
-  // otherwise the passphrase is "typed" for them after a moment.
-  function passphrase(auto = 1900) {
-    screen.cursor = true;
-    invalidate();
-    return cancellable((done, job) => {
-      const submit = () => { input.key = null; input.tap = null; done(); };
-      input.escape = null;
-      job.timer = setTimeout(submit, auto);
-      input.key = event => {
-        if (event.key === 'Enter') { submit(); return true; }
-        if (event.key.length === 1 || event.key === 'Backspace') {
-          clearTimeout(job.timer);
-          job.timer = setTimeout(submit, 6000);
-        }
-        return true;
-      };
-      input.tap = submit;
-    });
-  }
-
   /* ---------- The boot ---------- */
 
   async function powerOn(ms) {
@@ -707,17 +695,8 @@
   }
 
   async function loadOperatingSystem(entry, auto) {
-    const grub = grubConsole(entry, auto);
-    await wait(900); // no grub.cfg on unencrypted ahci/ata devices
-    grub.print('Attempting to decrypt master key...\n');
-    grub.print(`Enter passphrase for ahci0,msdos1 (${LUKS_UUID}): `);
-    await passphrase();
-    grub.print('\n');
-    await wait(1500); // PBKDF2 on a Core 2 Duo
-    grub.print('Slot 0 opened\n');
-    await wait(450);
-
-    // search_grub crypto finds the distribution's grub.cfg and runs it with configfile.
+    grubConsole(entry, auto);
+    await wait(450); // Load GRUB from /boot. Plymouth handles the only unlock.
     let menu = OS_MENU;
     for (;;) {
       const choice = await runMenu(menu, { timeout: menu === OS_MENU ? 3 : -1, nested: true, colors: TRISQUEL_COLORS });
