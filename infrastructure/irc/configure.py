@@ -51,6 +51,27 @@ def set_in_section(text, section, key, value):
     return text[:match.start(1)] + body + text[match.end(1):]
 
 
+def set_path(text, path, value):
+    """Set a nested key, e.g. ['accounts', 'registration', 'enabled'], following indentation."""
+    lines = text.split('\n')
+    start, end, indent = 0, len(lines), -1
+    for depth, name in enumerate(path):
+        want = ' ' * (4 * depth) + name + ':'
+        found = [i for i in range(start, end)
+                 if lines[i].startswith(want) and (len(lines[i]) == len(want) or lines[i][len(want)] == ' ')]
+        if len(found) != 1:
+            fail(f'expected exactly one "{".".join(path[:depth + 1])}", found {len(found)}')
+        start, indent = found[0], 4 * depth
+        end = start + 1
+        while end < len(lines) and (not lines[end].strip() or lines[end].lstrip().startswith('#')
+                                    or len(lines[end]) - len(lines[end].lstrip(' ')) > indent):
+            end += 1
+        if depth < len(path) - 1:
+            start += 1
+    lines[start] = ' ' * indent + path[-1] + ': ' + value
+    return '\n'.join(lines)
+
+
 def set_top(text, key, value):
     pattern = re.compile(rf'^{re.escape(key)}:[^\n]*$', re.M)
     if len(pattern.findall(text)) != 1:
@@ -66,6 +87,8 @@ def main():
     parser.add_argument('--state', required=True)
     parser.add_argument('--languages')
     parser.add_argument('--origin', action='append', default=[])
+    parser.add_argument('--allow-registration', action='store_true',
+                        help="keep account sign-ups open (only until the owner's account exists)")
     args = parser.parse_args()
     text = open(args.source, encoding='utf-8').read()
     origins = ['https://jordanhardee.com', 'https://www.jordanhardee.com'] + args.origin
@@ -93,6 +116,16 @@ def main():
     # older ones are dropped, and the site shows those 25 when you join.
     text = set_in_section(text, 'history', 'channel-length', '25')
     text = set_in_section(text, 'history', 'client-length', '25')
+    # Abuse limits, per visitor address (Caddy passes the real one; a visitor
+    # can't fake it): at most 4 connections at once and 10 new ones per 10
+    # minutes, and at most 10 rooms each. Ergo's flood control (fakelag) stays on.
+    text = set_path(text, ['server', 'ip-limits', 'max-concurrent-connections'], '4')
+    text = set_path(text, ['server', 'ip-limits', 'max-connections-per-window'], '10')
+    text = set_path(text, ['channels', 'max-channels-per-client'], '10')
+    # Nobody else can create accounts (so bots can't fill the database); the
+    # owner's account already exists. Visitors chat without one.
+    if not args.allow_registration:
+        text = set_path(text, ['accounts', 'registration', 'enabled'], 'false')
     # Push notifications make the server call out to other sites; keep them off.
     if re.search(r'^webpush:', text, re.M):
         text = set_in_section(text, 'webpush', 'enabled', 'false')

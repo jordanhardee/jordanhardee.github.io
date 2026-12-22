@@ -81,6 +81,8 @@ if [ -z "$src" ] && "$bin" defaultconfig > "$tmp/default.yaml" 2>/dev/null && gr
 [ -n "$src" ] || { echo "refresh: couldn't find Ergo's default config in the package" >&2; exit 1; }
 langs=$(printf '%s\n' "$files" | grep -E '\.lang\.json$' | head -1 || true)
 args=(--motd "$CONF/ergo.motd" --state "$STATE")
+# Account sign-ups stay open only until the owner's account (JordanHardee) exists.
+grep -aq 'account.exists jordanhardee' "$STATE/ircd.db" 2>/dev/null || args+=(--allow-registration)
 [ -n "$langs" ] && args+=(--languages "$(dirname "$langs")")
 if python3 -I "$LIB/configure.py" "$tmp/default.yaml" "$tmp/ergo.yaml" "${args[@]}"; then
   install -m 644 "$tmp/ergo.yaml" "$CONF/ergo.yaml"

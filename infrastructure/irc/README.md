@@ -41,6 +41,14 @@ again any time; registered nicknames and channels are kept.
 - Only pages on `https://jordanhardee.com` may connect (WebSocket origin check).
 - No IRC operators and no WEBIRC gateways (Ergo's example ones are removed).
 - Push notifications stay off (they would make the server call other sites).
+- Abuse limits per visitor address (Caddy passes the real one; Ergo takes the
+  address Caddy added, so a visitor can't fake it): at most 4 connections at
+  once, 10 new connections per 10 minutes, 10 rooms each. Ergo's flood control
+  (fakelag) stays on.
+- New accounts are turned off once JordanHardee exists, so bots can't fill the
+  database; visitors chat without accounts.
+- History: only the last 25 messages per room (and per private chat) are kept,
+  in memory; a restart clears them.
 - Network `JordanHardee`, server `irc.jordanhardee.com`.
 
 Kept from Ergo's defaults: hostname cloaking (people can't see each other's IP
