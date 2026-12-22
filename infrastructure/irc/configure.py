@@ -87,6 +87,8 @@ def main():
     parser.add_argument('--state', required=True)
     parser.add_argument('--languages')
     parser.add_argument('--origin', action='append', default=[])
+    parser.add_argument('--allow-room-creation', action='store_true',
+                        help='let anyone create rooms (only until #lobby is registered)')
     parser.add_argument('--allow-registration', action='store_true',
                         help="keep account sign-ups open (only until the owner's account exists)")
     args = parser.parse_args()
@@ -122,6 +124,9 @@ def main():
     text = set_path(text, ['server', 'ip-limits', 'max-concurrent-connections'], '4')
     text = set_path(text, ['server', 'ip-limits', 'max-connections-per-window'], '10')
     text = set_path(text, ['channels', 'max-channels-per-client'], '10')
+    # Visitors can't create rooms: only registered rooms (#lobby) exist.
+    if not args.allow_room_creation:
+        text = set_path(text, ['channels', 'operator-only-creation'], 'true')
     # Nobody else can create accounts (so bots can't fill the database); the
     # owner's account already exists. Visitors chat without one.
     if not args.allow_registration:

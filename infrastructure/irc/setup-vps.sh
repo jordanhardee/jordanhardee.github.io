@@ -83,6 +83,8 @@ langs=$(printf '%s\n' "$files" | grep -E '\.lang\.json$' | head -1 || true)
 args=(--motd "$CONF/ergo.motd" --state "$STATE")
 # Account sign-ups stay open only until the owner's account (JordanHardee) exists.
 grep -aq 'account.exists jordanhardee' "$STATE/ircd.db" 2>/dev/null || args+=(--allow-registration)
+# Room creation stays open only until #lobby is registered; then nobody can make rooms.
+grep -aqi '"Name":"#lobby"' "$STATE/ircd.db" 2>/dev/null || args+=(--allow-room-creation)
 [ -n "$langs" ] && args+=(--languages "$(dirname "$langs")")
 if python3 -I "$LIB/configure.py" "$tmp/default.yaml" "$tmp/ergo.yaml" "${args[@]}"; then
   install -m 644 "$tmp/ergo.yaml" "$CONF/ergo.yaml"

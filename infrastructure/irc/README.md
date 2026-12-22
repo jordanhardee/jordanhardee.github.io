@@ -45,6 +45,8 @@ again any time; registered nicknames and channels are kept.
   address Caddy added, so a visitor can't fake it): at most 4 connections at
   once, 10 new connections per 10 minutes, 10 rooms each. Ergo's flood control
   (fakelag) stays on.
+- Visitors can't create rooms: once #lobby is registered, only registered
+  rooms exist (Ergo's `operator-only-creation`), and there are no operators.
 - New accounts are turned off once JordanHardee exists, so bots can't fill the
   database; visitors chat without accounts.
 - History: only the last 25 messages per room (and per private chat) are kept,
@@ -57,13 +59,10 @@ without email, message history, and no request logs in Caddy.
 
 ## Rooms
 
-Everyone lands in `#lobby`, the public room. In the chat window, `/join #name`
-makes or enters a room, `/private` makes the room you're in invite-only
-(channel mode `+i`), `/invite Name` lets someone in, `/room #name` switches
-which room you're talking in, `/rooms` lists them and `/leave` leaves. Whoever
-makes a room is its operator. A room nobody has registered disappears when the
-last person leaves; a registered screen name can keep one with
-`/msg ChanServ REGISTER #name`.
+There is one room, `#lobby`, the public one everyone lands in. Visitors can't
+create rooms (that would invite abuse); `/join` only reaches rooms that are
+registered, and #lobby is the only one. Private messages (`/msg Name text`)
+still work.
 
 After installing, claim the owner's name and the public room from the VPS,
 so nobody else can take over or lock #lobby. It asks for the password

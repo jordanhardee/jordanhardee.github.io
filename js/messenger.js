@@ -80,9 +80,8 @@
   function remember() { const data = load(); data.nick = nick; delete data.names; delete data.password; save(data); }
   const savedNick = load().nick;
 
-  const HELP = 'Commands: /me does something, /nick NewName, /msg Name text (private message), '
-    + '/join #room (make or enter a room), /room #room (talk in a room you are in), /rooms, /leave, '
-    + '/invite Name, /private (only invited people can enter this room), /public.';
+  // Everyone chats in #lobby; visitors can't create rooms (the server refuses).
+  const HELP = 'Commands: /me does something, /nick NewName, /msg Name text (private message).';
 
   // ---------- Dialogs ----------
   function showDialog(heading, text) {
@@ -261,6 +260,7 @@
         }
         break;
       case '473': system(`${params[1]} is private. Ask someone in it to /invite you.`); break;
+      case '403': system(`There's no room called ${params[1]}. Everyone chats in ${CHANNEL}.`); break;
       case '482': system(`Only the person who made ${params[1]} (a room operator) can do that.`); break;
       case 'QUIT': system(`${from} has signed off.`); break;
       case 'NICK':
@@ -420,13 +420,6 @@
         const room = roomArg(rest.trim()) || current;
         if (rooms.has(key(room))) send(`PART ${room} :Left the room`);
         else system(`You aren't in ${room}.`);
-      } else if (verb === 'invite') {
-        const [name, room = current] = rest.split(/\s+/);
-        if (name && /^[^\s#,:]+$/.test(name) && ROOM_RE.test(roomArg(room))) send(`INVITE ${name} ${roomArg(room)}`);
-        else system('Usage: /invite Name');
-      } else if (verb === 'private' || verb === 'public') {
-        if (key(current) === key(CHANNEL)) system(`${CHANNEL} is the public room and stays open. Make your own with /join #roomname, then type /private there.`);
-        else send(`MODE ${current} ${verb === 'private' ? '+i' : '-i'}`);
       } else if (verb === 'help') system(HELP);
       else system(`Unknown command: /${command}. Type /help for commands.`);
       return;

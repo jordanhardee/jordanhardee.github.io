@@ -63,14 +63,15 @@ test('the chat server config only listens on localhost, for the site\'s origin, 
   if (!checked.error) assert.equal(checked.status, 0, String(checked.stderr));
 });
 
-test('the chat has a public lobby plus rooms you can lock and invite people to', () => {
+test('the chat has one public room, and visitors cannot create rooms', () => {
   assert.match(client, /const CHANNEL = '#lobby'/);
-  assert.match(client, /send\(`JOIN \$\{room\}`\)/);
-  assert.match(client, /send\(`INVITE \$\{name\} \$\{roomArg\(room\)\}`\)/);
-  assert.match(client, /send\(`MODE \$\{current\} \$\{verb === 'private' \? '\+i' : '-i'\}`\)/);
-  assert.match(client, /\$\{CHANNEL\} is the public room and stays open/);
+  assert.doesNotMatch(client, /INVITE \$\{name\}|MODE \$\{current\}|verb === 'private'/);
+  assert.match(client, /case '403': system\(`There's no room called \$\{params\[1\]\}\. Everyone chats in \$\{CHANNEL\}\.`\)/);
   assert.match(client, /send\(`PRIVMSG \$\{current\} :\$\{line\}`\)/);
   assert.doesNotMatch(client, /isn't online yet/);
+  const configure = read('infrastructure/irc/configure.py');
+  assert.match(configure, /set_path\(text, \['channels', 'operator-only-creation'\], 'true'\)/);
+  assert.match(read('infrastructure/irc/setup-vps.sh'), /grep -aqi '"Name":"#lobby"' "\$STATE\/ircd\.db" 2>\/dev\/null \|\| args\+=\(--allow-room-creation\)/);
 });
 
 test('the owner script claims JordanHardee and #lobby from the VPS, asking for the password privately', () => {
