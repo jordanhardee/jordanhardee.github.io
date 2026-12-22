@@ -165,18 +165,32 @@
       const sound = document.createElement('button');
       sound.type = 'button';
       sound.className = 'libreboot-video-sound';
-      sound.textContent = name === 'cereal-killer' ? 'Start boot' : 'Continue boot';
-      sound.hidden = true;
+      const startLabel = name === 'cereal-killer' ? 'Start boot' : 'Continue boot';
+      sound.textContent = startLabel;
+      // Some browsers leave play() pending instead of rejecting promptly.
+      // Keep the gesture button available from the outset, until playback starts.
+      sound.hidden = false;
       let active = true;
       let started = false;
       let sourceErrors = 0;
+      let needsReload = false;
+      let attempt = 0;
       const listeners = new AbortController();
       const bind = (element, event, handler) => element.addEventListener(event, handler, { signal: listeners.signal });
+      const showRetry = () => {
+        if (!active) return;
+        clearTimeout(job.timer);
+        started = false;
+        needsReload = true;
+        video.classList.remove('is-playing');
+        sound.textContent = 'Retry boot animation';
+        sound.hidden = false;
+      };
       for (const [ext, type] of [['mp4', 'video/mp4'], ['webm', 'video/webm']]) {
         const source = document.createElement('source');
-        source.src = `${HACKERS_BOOT}${name}.${ext}`;
+        source.src = `${HACKERS_BOOT}${name}.${ext}?v=audio-3`;
         source.type = type;
-        bind(source, 'error', () => { if (++sourceErrors === 2) done(false); });
+        bind(source, 'error', () => { if (++sourceErrors === 2) showRetry(); });
         video.appendChild(source);
       }
       job.cleanup = () => {
@@ -188,15 +202,19 @@
       };
       const startPlayback = () => {
         if (!active || started) return;
-        clearTimeout(job.timer);
-        job.timer = setTimeout(() => done(false), 3500);
+        const currentAttempt = ++attempt;
+        if (needsReload) {
+          needsReload = false;
+          sourceErrors = 0;
+          video.load();
+        }
+        sound.textContent = startLabel;
+        // No pre-play timeout: a blocked or slow initial request must never
+        // silently advance to Libreboot. Only the visitor may skip it.
         video.play().catch(error => {
-          if (!active) return;
-          if (error.name !== 'NotAllowedError') { done(false); return; }
-          // Never play silently. A browser that blocks audible autoplay must
-          // receive a user gesture; keep the boot waiting until then or Skip.
-          clearTimeout(job.timer);
-          sound.hidden = false;
+          if (!active || currentAttempt !== attempt || started) return;
+          if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') { showRetry(); return; }
+          sound.hidden = false; // blocked: wait for a real click
         });
       };
       bind(sound, 'click', startPlayback);
@@ -211,7 +229,7 @@
         job.timer = setTimeout(() => done(true), Math.min(30000, Math.max(5000, duration + 3000)));
       });
       bind(video, 'ended', () => done(true));
-      bind(video, 'error', () => done(false));
+      bind(video, 'error', showRetry);
       overlay.insertBefore(video, skipButton);
       overlay.insertBefore(sound, skipButton);
       video.load();

@@ -176,18 +176,18 @@ test('both boot animation assets are bundled as real MP4 files', () => {
 
 // Exercise the actual media helper without needing the copyrighted clips or a
 // real browser. Audible autoplay may require a gesture before it can start.
-function bootPlayer({ blockAudio = false } = {}) {
+function bootPlayer({ blockAudio = false, pendingAudio = false } = {}) {
   class Element {
     constructor(tag) { this.tag = tag; this.handlers = new Map(); this.children = []; this.classList = new Set(); this.classList.remove = x => this.classList.delete(x); this.attempts = []; }
     setAttribute() {}
     addEventListener(type, handler) { this.handlers.set(type, handler); }
-    emit(type) { if (type === 'click' && this.tag === 'button') blockAudio = false; this.handlers.get(type)?.(); }
+    emit(type) { if (type === 'click' && this.tag === 'button') { blockAudio = false; pendingAudio = false; } this.handlers.get(type)?.(); }
     appendChild(child) { this.children.push(child); }
     replaceChildren() { this.children = []; }
     load() {}
     remove() { this.removed = true; }
     pause() { this.paused = true; }
-    play() { this.attempts.push(this.muted); return blockAudio ? Promise.reject(Object.assign(new Error('autoplay'), { name: 'NotAllowedError' })) : Promise.resolve(); }
+    play() { this.attempts.push(this.muted); if (pendingAudio) return new Promise(() => {}); return blockAudio ? Promise.reject(Object.assign(new Error('autoplay'), { name: 'NotAllowedError' })) : Promise.resolve(); }
   }
   const elements = [];
   const jobs = [];
@@ -211,8 +211,8 @@ test('a boot video plays to completion, cleans up and permits the next boot stag
   const { play, elements } = bootPlayer();
   const pending = play('crash-override');
   const [video, sound, mp4, webm] = elements;
-  assert.equal(mp4.src, 'assets/hackers-boot/crash-override.mp4');
-  assert.equal(webm.src, 'assets/hackers-boot/crash-override.webm');
+  assert.equal(mp4.src, 'assets/hackers-boot/crash-override.mp4?v=audio-3');
+  assert.equal(webm.src, 'assets/hackers-boot/crash-override.webm?v=audio-3');
   video.emit('playing');
   assert.equal(video.classList.has('is-playing'), true);
   assert.equal(sound.hidden, true);
@@ -244,14 +244,35 @@ test('blocked audible autoplay waits for a click and never mutes the video', asy
   assert.equal(await crash, true);
 });
 
-test('missing clips fall through rather than trapping visitors in boot', async () => {
-  const { play, elements } = bootPlayer();
+test('a pending audible autoplay request cannot silently skip the first clip', async () => {
+  const { play, elements, jobs } = bootPlayer({ pendingAudio: true });
+  const pending = play('cereal-killer');
+  const [video, sound] = elements;
+  assert.equal(sound.hidden, false);
+  assert.equal(jobs[0].timer, undefined);
+  assert.deepEqual(video.attempts, [false]);
+  sound.emit('click');
+  assert.deepEqual(video.attempts, [false, false]);
+  video.emit('playing');
+  assert.equal(sound.hidden, true);
+  video.emit('ended');
+  assert.equal(await pending, true);
+});
+
+test('failed video sources offer a retry instead of silently skipping', async () => {
+  const { play, elements, jobs } = bootPlayer();
   const pending = play('cereal-killer');
   const [video, sound, mp4, webm] = elements;
   mp4.emit('error');
   webm.emit('error');
-  assert.equal(await pending, false);
-  assert.equal(video.paused && !video.classList.has('is-playing') && sound.removed, true);
+  assert.equal(sound.hidden, false);
+  assert.equal(sound.textContent, 'Retry boot animation');
+  assert.equal(jobs[0].timer, undefined);
+  sound.emit('click');
+  assert.deepEqual(video.attempts, [false, false]);
+  video.emit('playing');
+  video.emit('ended');
+  assert.equal(await pending, true);
 });
 
 test('the splash art is Trisquel\'s and Plymouth\'s, credited', () => {
