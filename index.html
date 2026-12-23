@@ -771,23 +771,6 @@
         </div>
         <div class="xp-app-body about-body"><img loading="lazy" src="floppa.jpeg" alt="Floppa wearing sunglasses" class="about-floppa"><h3>Who is Jordan Hardee?</h3><div class="about-copy" aria-label="About Me text"><!-- Jordan's own text can go here later. --></div></div>
       </section>
-      <section class="xp-app-window wikipedia-panel module-closed" data-window="wikipedia-featured" aria-labelledby="wikipedia-heading">
-        <div class="xp-app-header">
-          <h2 id="wikipedia-heading"><img class="xp-app-icon xp-art" src="assets/xp-icons/wikipedia.svg" alt=""> Wikipedia Article of the Day</h2>
-          <span class="xp-window-controls"><button class="xp-text-decrease" type="button" aria-label="Decrease Wikipedia text size" title="Smaller text">−</button><button class="xp-text-increase" type="button" aria-label="Increase Wikipedia text size" title="Larger text">+</button><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize Wikipedia" title="Minimize to taskbar">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize Wikipedia" title="Maximize Wikipedia">□</button><button class="xp-close module-close-button" type="button" aria-label="Close Wikipedia" title="Close Wikipedia">×</button></span>
-        </div>
-        <div class="xp-app-body wikipedia-body" tabindex="0" aria-label="Wikipedia featured article preview">
-          <p class="wikipedia-date" id="wikipedia-date"></p>
-          <p class="wikipedia-status" id="wikipedia-status" role="status" aria-live="polite">Opening Wikipedia’s featured article…</p>
-          <article id="wikipedia-article" hidden>
-            <h3 id="wikipedia-title"></h3>
-            <p class="wikipedia-description" id="wikipedia-description"></p>
-            <a id="wikipedia-image-link" target="_blank" rel="noopener noreferrer" hidden><img id="wikipedia-image" alt="" loading="lazy"></a>
-            <p class="wikipedia-extract" id="wikipedia-extract"></p>
-          </article>
-        </div>
-        <div class="xp-app-footer"><span>WIKIPEDIA CONTRIBUTORS · CC BY-SA</span><a id="wikipedia-source" href="https://en.wikipedia.org/wiki/Wikipedia:Today%27s_featured_article" target="_blank" rel="noopener noreferrer">READ ON WIKIPEDIA</a></div>
-      </section>
       <section class="xp-app-window news-panel module-closed" data-window="news" aria-labelledby="news-heading">
         <div class="xp-app-header">
           <h2 id="news-heading"><img class="xp-app-icon xp-art" src="assets/xp-icons/news.svg" alt=""> News</h2>
@@ -1061,6 +1044,7 @@
               <button class="xp-menu-item" type="button" data-open-window="contact"><img class="xp-app-icon xp-art" src="assets/xp-icons/contact.svg" alt=""><span class="xp-menu-label"><strong>E-mail</strong><small>Contact Jordan</small></span></button>
             </div>
             <div class="xp-menu-shortcuts">
+              <button class="xp-menu-item" type="button" data-desktop-shortcut="ios-folder-shortcut"><img class="xp-app-icon xp-art" src="assets/xp-icons/ipod-touch.svg" alt=""><span class="xp-menu-label"><strong>iPod touch</strong></span></button>
               <button class="xp-menu-item" type="button" data-open-window="media-player"><img class="xp-app-icon xp-art" src="assets/era/WindowsMediaPlayer9.png" alt=""><span class="xp-menu-label"><strong>Windows Media Player</strong></span></button>
               <button class="xp-menu-item" type="button" data-open-window="guestbook"><img class="xp-app-icon xp-art" src="assets/xp-icons/guestbook.svg" alt=""><span class="xp-menu-label"><strong>Guestbook.exe</strong></span></button>
               <button class="xp-menu-item" type="button" data-open-window="hacker-news"><img class="xp-task-icon xp-art" src="assets/xp-icons/hn.svg" alt=""><span class="xp-menu-label"><strong>Hacker News</strong></span></button>
@@ -1118,6 +1102,9 @@
         <div class="xp-menu-folder">
           <button class="xp-menu-item xp-folder-toggle" type="button" data-folder-toggle aria-expanded="false" aria-controls="xp-folder-personal"><span class="xp-folder-icon" aria-hidden="true"></span><span class="xp-menu-label"><strong>Personal</strong></span><span class="xp-folder-caret" aria-hidden="true">▸</span></button>
           <div class="xp-folder-contents" id="xp-folder-personal" hidden>
+            <button class="xp-menu-item" type="button" data-desktop-shortcut="ios-folder-shortcut"><img class="xp-app-icon xp-art" src="assets/xp-icons/ipod-touch.svg" alt=""><span class="xp-menu-label"><strong>iPod touch</strong></span></button>
+            <button class="xp-menu-item" type="button" data-desktop-shortcut="messenger-shortcut"><img class="xp-app-icon xp-art" src="assets/messenger/aim-running-man.svg" alt=""><span class="xp-menu-label"><strong>AIM</strong></span></button>
+            <button class="xp-menu-item" type="button" data-desktop-shortcut="bitcoin-wallet-shortcut"><img class="xp-app-icon xp-art" src="assets/xp-icons/bitcoin-0.1.png" alt=""><span class="xp-menu-label"><strong>Bitcoin Wallet</strong></span></button>
             <button class="xp-menu-item" type="button" data-open-window="contact"><img class="xp-app-icon xp-art" src="assets/xp-icons/contact.svg" alt=""><span class="xp-menu-label"><strong>Contact</strong></span></button>
             <button class="xp-menu-item" type="button" data-open-window="guestbook"><img class="xp-app-icon xp-art" src="assets/xp-icons/guestbook.svg" alt=""><span class="xp-menu-label"><strong>Guestbook.exe</strong></span></button>
             <button class="xp-menu-item" type="button" data-open-window="about"><img class="xp-app-icon xp-art" src="assets/xp-icons/about.svg" alt=""><span class="xp-menu-label"><strong>About Me</strong></span></button>
@@ -1134,6 +1121,9 @@
         <div class="xp-menu-folder">
           <button class="xp-menu-item xp-folder-toggle" type="button" data-folder-toggle aria-expanded="false" aria-controls="xp-folder-misc"><span class="xp-folder-icon" aria-hidden="true"></span><span class="xp-menu-label"><strong>Miscellaneous</strong></span><span class="xp-folder-caret" aria-hidden="true">▸</span></button>
           <div class="xp-folder-contents" id="xp-folder-misc" hidden>
+            <button class="xp-menu-item" type="button" data-desktop-shortcut="vlc-shortcut"><img class="xp-app-icon xp-art" src="assets/xp-icons/vlc-0.9.png" alt=""><span class="xp-menu-label"><strong>VLC media player</strong></span></button>
+            <button class="xp-menu-item" type="button" data-desktop-shortcut="torrent-shortcut"><img class="xp-app-icon xp-art" src="assets/nostalgia/xp/utorrent.png" alt=""><span class="xp-menu-label"><strong>µTorrent</strong></span></button>
+            <button class="xp-menu-item" type="button" data-desktop-shortcut="todo-folder-shortcut"><img class="xp-app-icon xp-art" src="assets/xp-icons/folder-todo.svg" alt=""><span class="xp-menu-label"><strong>To Do</strong></span></button>
             <button class="xp-menu-item" type="button" data-open-window="release-cats"><img class="xp-app-icon xp-art" src="assets/xp-icons/cats.svg" alt=""><span class="xp-menu-label"><strong>RELEASE THE CATS</strong></span></button>
             <button class="xp-menu-item" type="button" data-open-window="patrick-stewart"><img class="xp-app-icon xp-art" src="assets/xp-icons/memorial.svg" alt=""><span class="xp-menu-label"><strong>Patrick Stewart Memorial</strong><small>Remembering Jean-Luc Picard</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="credits"><img class="xp-app-icon xp-art" src="assets/xp-icons/credits.svg" alt=""><span class="xp-menu-label"><strong>Credits</strong></span></button>
@@ -1173,7 +1163,7 @@
           </div>
           <div class="xp-menu-side-group">
             <button class="xp-menu-item" type="button" id="xp-clippy-launch" aria-controls="xp-clippy"><span class="xp-clippy-menu-icon" aria-hidden="true"></span><span class="xp-menu-label"><strong>Clippy</strong><small>Website tour</small></span></button>
-            <button class="xp-menu-item" type="button" data-open-window="wikipedia-featured"><img class="xp-app-icon xp-art" src="assets/xp-icons/wikipedia.svg" alt=""><span class="xp-menu-label"><strong>Search Wikipedia</strong></span></button>
+            <button class="xp-menu-item" type="button" data-open-window="wikipedia-featured"><img class="xp-app-icon xp-art" src="assets/xp-icons/wikipedia.svg" alt=""><span class="xp-menu-label"><strong>Wikipedia Article of the Day</strong></span></button>
           </div>
         </div>
       </div>
@@ -1344,7 +1334,6 @@
         <button class="xp-task-button module-task-hidden" type="button" data-window="graph-calculator" aria-label="Restore Graph Calculator" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/era/Calculator.png" alt=""><span class="xp-task-label">Graphing Calculator</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="fractal-explorer" aria-label="Restore Fractal Explorer" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/fractal.svg" alt=""><span class="xp-task-label">Fractal Explorer</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="about" aria-label="Restore About Me" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/about.svg" alt=""><span class="xp-task-label">About Me</span></button>
-        <button class="xp-task-button module-task-hidden" type="button" data-window="wikipedia-featured" aria-label="Restore Wikipedia Article of the Day" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/wikipedia.svg" alt=""><span class="xp-task-label">Wikipedia</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="news" aria-label="Restore News" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/news.svg" alt=""><span class="xp-task-label">News</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="messenger" aria-label="Restore Sign On" aria-pressed="false"><img class="xp-task-image-icon" src="assets/messenger/aim-running-man.svg" alt=""><span class="xp-task-label">Sign On</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="messenger-im" aria-label="Restore Instant Message" aria-pressed="false"><img class="xp-task-image-icon" src="assets/messenger/aim-running-man.svg" alt=""><span class="xp-task-label">Instant Message</span></button>
@@ -1372,7 +1361,7 @@
     <script src="js/module-fullscreen.js?v=gibson-1"></script>
     <script src="js/window-text-size.js?v=gibson-1"></script>
     <script src="js/window-manager.js?v=gibson-1"></script>
-    <script src="js/internet-explorer.js?v=gibson-1"></script>
+    <script src="js/internet-explorer.js?v=programs-1"></script>
     <script src="js/seasonal-cursor.js?v=1"></script>
     <script src="js/cursor-phreak.js?v=seasonal-1"></script>
     <script src="js/visitor-counter.js?v=20261221-goatcounter"></script>
@@ -1398,7 +1387,7 @@
     </script>
     <script src="js/release-cats.js?v=20261108-catfish"></script>
     <script src="js/floppa-friday.js?v=20261107-friday-toggle"></script>
-    <script src="js/start-menu.js?v=moon-1"></script>
+    <script src="js/start-menu.js?v=programs-1"></script>
 
     <script src="js/control-panel.js?v=starlight-1"></script>
     <script src="js/xp-session.js?v=gibson-1"></script>

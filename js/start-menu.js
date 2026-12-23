@@ -23,7 +23,6 @@
     'unit-converter': new URL('./unit-converter.mjs?v=20261030-catalog', document.currentScript.src).href,
     'graph-calculator': new URL('./graph-calculator.mjs?v=20261029-1', document.currentScript.src).href,
     'fractal-explorer': new URL('./fractal-explorer.mjs?v=20261030-koch3', document.currentScript.src).href,
-    'wikipedia-featured': new URL('./wikipedia-featured.mjs?v=20261103-full-article', document.currentScript.src).href,
     news: new URL('./news.mjs?v=20261030-1', document.currentScript.src).href,
     guestbook: new URL('./guestbook.mjs?v=20261221-selfhosted', document.currentScript.src).href,
   };
@@ -153,6 +152,13 @@
         const contents = document.getElementById(button.getAttribute('aria-controls'));
         if (contents) contents.hidden = false;
       }
+    });
+  });
+  // Reuse the standalone launchers without generating duplicate desktop icons.
+  menu.querySelectorAll('[data-desktop-shortcut]').forEach(button => {
+    button.addEventListener('click', () => {
+      showMenu(false);
+      document.getElementById(button.dataset.desktopShortcut)?.click();
     });
   });
   menu.querySelectorAll('[data-open-window]').forEach(button => {

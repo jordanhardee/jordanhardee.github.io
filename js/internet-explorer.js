@@ -35,7 +35,36 @@
   // Desktop apps that are really web pages: their icons open an Internet Explorer
   // tab. NASA doesn't let other sites frame its own APOD page, so apod.html
   // shows NASA's daily feed instead.
+  let featuredDay, featuredURL, featuredRequest;
+  async function openFeaturedArticle() {
+    const today = new Date();
+    const day = [today.getFullYear(), today.getMonth()+1, today.getDate()]
+      .map(n => String(n).padStart(2, '0')).join('/');
+    if (featuredRequest) return;
+    if (featuredDay !== day) {
+      const label = today.toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
+      featuredURL = "https://en.wikipedia.org/wiki/Wikipedia:Today%27s_featured_article/" + label.replaceAll(' ', '_');
+      featuredRequest = new AbortController();
+      const timeout = setTimeout(() => featuredRequest.abort(), 4500);
+      try {
+        const response = await fetch('https://en.wikipedia.org/api/rest_v1/feed/featured/' + day, {signal:featuredRequest.signal});
+        if (!response.ok) throw new Error('Featured feed unavailable');
+        const url = new URL((await response.json()).tfa.content_urls.desktop.page);
+        if (url.origin === 'https://en.wikipedia.org' && url.pathname.startsWith('/wiki/')) {
+          featuredURL = url.href;
+          featuredDay = day;
+        }
+      } catch { /* Use the dated feature page and retry the feed next time. */ }
+      finally { clearTimeout(timeout); featuredRequest = null; }
+    }
+    const existing = tabs.find(tab => tab.url === featuredURL);
+    if (existing && !panel.classList.contains('module-closed')) {
+      activate(existing);
+      document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: 'internet-explorer' } }));
+    } else openInExplorer(featuredURL);
+  }
   const APPS = {
+    'wikipedia-featured': { get url() { return featuredURL; }, title: 'Wikipedia Article of the Day' },
     cyberchef: { url: new URL('cyberchef-mobile/index.html', document.baseURI).href, title: 'CyberChef' },
     'nasa-apod': { url: new URL('apod.html', document.baseURI).href, title: 'Astronomy Picture of the Day' },
     'daily-office': { get url() { return officeNow(); }, covers: OFFICE, title: 'Daily Office' },
@@ -262,6 +291,7 @@
   // CyberChef, NASA APOD, Daily Office and Stellarium: go to the tab if it's already open.
   document.addEventListener('xp:open-window', event => {
     const name = event.detail?.window;
+    if (name === 'wikipedia-featured') { openFeaturedArticle(); return; }
     if (!Object.hasOwn(APPS, name || '')) return;
     const { url } = APPS[name];
     const open = tabs.find(tab => appFor(tab.url) === APPS[name]);
