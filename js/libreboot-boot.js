@@ -948,7 +948,6 @@
 
   function onKey(event) {
     if (finished) return;
-    wakeKeyboard();
     if ((event.target === skipButton || event.target?.classList?.contains('libreboot-video-sound')) && (event.key === 'Enter' || event.key === ' ')) return;
     if (event.key === 'Escape') {
       // Nested GRUB menus go back on Esc, as their help text says; elsewhere Esc skips.
@@ -958,6 +957,7 @@
       return;
     }
     if (event.key === 'Tab') return; // keep the Skip button reachable
+    wakeKeyboard(); // after Esc: starting audio can stall, and skipping mustn't wait for it
     if (input.key && input.key(event)) { event.preventDefault(); event.stopPropagation(); return; }
     if (event.key.length === 1 || event.key.startsWith('Arrow') || event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
