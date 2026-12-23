@@ -53,22 +53,18 @@ html[data-desktop]:not([data-desktop=xp]) #leopard-dock {display:none}
 #leopard-dock button {
   position:relative; width:var(--size); height:var(--size); padding:0; border:0;
   background:none; cursor:pointer; color:white; font:13px "Lucida Grande",sans-serif;
-  transition:height .14s;
+  touch-action:manipulation;
 }
 #leopard-dock button::before {
   content:""; position:absolute; right:0; top:50%; width:var(--size); aspect-ratio:1;
-  transform:translateY(-50%) scale(var(--zoom,.94)); transform-origin:right;
+  pointer-events:none; transform:translateY(calc(-50% + var(--spread,0%))) scale(var(--zoom,.94)); transform-origin:right;
   background:url('../assets/nostalgia/mac/dock.webp') var(--pos) / 300% 300% no-repeat;
-  filter:drop-shadow(0 2px 2px #0009); transition:transform .14s;
-}
-#leopard-dock button:is(:hover,:focus-visible) {--zoom:1.52;height:calc(var(--size) * 1.5)}
-#leopard-dock button:has(+ button:hover), #leopard-dock button:hover + button {
-  --zoom:1.16;height:calc(var(--size) * 1.16);
+  filter:drop-shadow(0 2px 2px #0009); transition:transform 105ms ease-out;
 }
 #leopard-dock button:is(:hover,:focus-visible)::after {
-  content:attr(aria-label); position:absolute; top:50%; right:165%; transform:translateY(-50%);
+  content:attr(aria-label); position:absolute; top:calc(50% + var(--spread,0%)); right:165%; transform:translateY(-50%);
   white-space:nowrap; padding:4px 11px; border:1px solid #fff6; border-radius:12px;
-  background:#111d; box-shadow:0 2px 4px #0005; pointer-events:none;
+  background:#111d; box-shadow:0 2px 4px #0005; pointer-events:none; transition:top 105ms ease-out;
 }
 #leopard-dock button:active::before {filter:brightness(.65)}
 @media(max-width:650px),(max-height:570px) {
@@ -77,3 +73,14 @@ html[data-desktop]:not([data-desktop=xp]) #leopard-dock {display:none}
 @media(prefers-reduced-motion:reduce) {
   #leopard-dock button,#leopard-dock button::before {transition:none}
 }
+
+#lagoon-ocean {position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none}
+html:not([data-aquarium=starlight]) #lagoon-ocean {display:none}
+/* Static, low-power and graphics fallback. Anchor the glow to the photo. */
+html[data-aquarium=starlight] .site-matrix-background:not(.ocean-ready)::before {
+  background:var(--shade),
+    radial-gradient(circle at 59.55% 30.4%,white 0 .65%,#fffccc .79%,#ffbd4280 1.4%,transparent 6%) var(--view),
+    url('../assets/aquarium/sunset.webp') var(--view);
+}
+html[data-aquarium=starlight] .site-matrix-background.ocean-ready::before,
+html[data-aquarium=starlight] .site-matrix-background.ocean-ready::after {content:none}
