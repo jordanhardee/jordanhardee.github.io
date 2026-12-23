@@ -145,8 +145,8 @@
   // ---------- Tapping on the glass ----------
   // A click on the empty desktop is a tap on the aquarium glass. The nearest
   // fish takes it personally: one yellow "!" with a suspicious sting, and he
-  // charges the spot. All other nearby fish gently move away from the tap.
-  // Tap again after that and he bites the mouse pointer and drags it
+  // freezes in place. All other nearby fish gently move away from the tap.
+  // Tap three more times and he bites the mouse pointer and drags it
   // off the screen while you tug back. (The real pointer is hidden and a
   // stand-in arrow is drawn in his mouth; it comes back a moment later.)
   const mouse = { x: 0, y: 0 };
@@ -251,10 +251,10 @@
       osc.frequency.exponentialRampToValueAtTime(to, now + .14);
       gain.gain.setValueAtTime(0, now);
       gain.gain.linearRampToValueAtTime(level, now + .018);
-      gain.gain.exponentialRampToValueAtTime(.0005, now + .48);
+      gain.gain.exponentialRampToValueAtTime(.0005, now + WARNING_SECONDS - .02);
       osc.connect(gain).connect(ac.destination);
       osc.start(now);
-      osc.stop(now + .5);
+      osc.stop(now + WARNING_SECONDS);
     }
   }
   function ding() {
@@ -608,15 +608,15 @@
     };
   }
 
-  // Every tap knocks, but only a quick burst of taps bothers a fish: each
-  // tap has to come within RAPID seconds of the one before, or the streak
-  // starts over. The third rapid tap annoys the nearest fish ("!" and a
-  // warning sting, and he charges the glass). That's the warning: one more tap
-  // while he's still glaring gets the pointer stolen. Slow, occasional taps
-  // never add up.
+  // Three rapid taps give a warning. Count taps during the pause, but
+  // never cut the warning short, even if the visitor taps very quickly.
   const ANNOYED_AT = 3;
-  const STEAL_AT = ANNOYED_AT + 1;
+  const STEAL_AT = ANNOYED_AT + 3;
+  const WARNING_SECONDS = 1;
   const RAPID = .7;
+  function frozen(f, wall) {
+    return f === grudge.fish && grudge.target && wall - grudge.bangAt < WARNING_SECONDS;
+  }
   function tapGlass(event) {
     if (scene === 'off' || drain.stage !== 0) return;
     const at = performance.now();
@@ -635,21 +635,17 @@
     grudge.taps++;
     if (grudge.taps < ANNOYED_AT) return;
     if (!grudge.fish || grudge.fish.removed) {
-      grudge.fish = fish.filter(f => !f.removed && !f.pose)
+      grudge.fish = fish.filter(f => !f.removed && !f.pose && f.x >= 0 && f.x <= 1 && f.y >= 0 && f.y <= 1)
         .sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py))[0] || null;
     }
-    if (!grudge.fish) return;
+    if (!grudge.fish) { grudge.taps = 0; return; }
     if (grudge.taps === ANNOYED_AT) {
       grudge.bangAt = now;
-      grudge.target = { x: px, y: py, until: now + 2.4 };
+      grudge.target = { x: px, y: py, frame: elapsed, until: now + WARNING_SECONDS + 2.4 };
       try { warningSting(); } catch { /* Audio is optional. */ }
     }
-    if (grudge.taps >= STEAL_AT && !reducedMotion) {
-      try { ding(); } catch { /* Audio is optional. */ }
-      // With a mouse he steals the pointer; on a touch screen there's no
-      // pointer, so he comes at the glass head-on and bites the finger.
-      grudge.heist = { phase: 'charge', started: now, pull: 0, tug: 0, lastX: event.clientX, lastY: event.clientY, front: event.pointerType !== 'mouse' };
-      grudge.taps = 0;
+    if (grudge.taps >= STEAL_AT && !reducedMotion && grudge.target) {
+      grudge.target.bite = { lastX: event.clientX, lastY: event.clientY, front: event.pointerType !== 'mouse' };
     }
     startLoop();
   }
@@ -766,6 +762,14 @@
   // Returns true when this fish's movement was handled here.
   function updateGrudge(f, dt) {
     if (f !== grudge.fish) return false;
+    const wall = performance.now() / 1000;
+    if (frozen(f, wall)) return true;
+    if (grudge.target?.bite && wall < grudge.target.until && !reducedMotion) {
+      try { ding(); } catch { /* Audio is optional. */ }
+      grudge.heist = { phase: 'charge', started: wall, pull: 0, tug: 0, ...grudge.target.bite };
+      grudge.target = null;
+      grudge.taps = 0;
+    }
     if ((grudge.heist && !grudge.heist.front) || (!grudge.heist && grudge.target)) turn(f, dt);
     const now = elapsed;
     const heist = grudge.heist;
@@ -943,7 +947,6 @@
       if (now - (heist.at0 ?? now) > 14) endHeist(); // never keep the pointer for long
       return true;
     }
-    const wall = performance.now() / 1000;
     if (grudge.target && wall < grudge.target.until) {
       const dx = grudge.target.x - f.x, dy = grudge.target.y - f.y;
       f.vx += dx * 3 * dt;
@@ -956,7 +959,7 @@
       f.y = Math.max(shallowest(), Math.min(.86, f.y)); // he can glare from below, not hover above
       return true;
     }
-    if (grudge.target && wall >= grudge.target.until) { grudge.target = null; f.vx = Math.sign(f.vx || 1) * .02; }
+    if (grudge.target && wall >= grudge.target.until) { grudge.taps = 0; grudge.target = null; f.vx = Math.sign(f.vx || 1) * .02; }
     return false;
   }
 
@@ -1120,6 +1123,7 @@
 
     if (sprites.naturalWidth) {
       const nominalWidth = baseWidth();
+      const drawTime = performance.now() / 1000;
       const showCatfish = catfishSprites.naturalWidth > 0 ? catfishBlend : 0;
       for (const f of fish) {
         if (f.removed) continue;
@@ -1128,7 +1132,8 @@
         const fishHeight = fishWidth * cropH / cropW;
         context.save();
         const pose = f.pose;
-        context.translate((pose?.x ?? f.x) * width, (pose?.y ?? f.y) * height + (pose ? 0 : Math.sin(elapsed * 1.4 + f.phase) * 7));
+        const frame = frozen(f, drawTime) ? grudge.target.frame : elapsed;
+        context.translate((pose?.x ?? f.x) * width, (pose?.y ?? f.y) * height + (pose ? 0 : Math.sin(frame * 1.4 + f.phase) * 7));
         if (pose) { context.rotate(pose.rotation); context.scale(pose.scale * (pose.mirror ?? 1), pose.scale); }
         else {
           const yaw = f.yaw ?? (f.vx < 0 ? Math.PI : 0);
@@ -1140,7 +1145,7 @@
           context.scale((side < 0 ? -1 : 1) * Math.max(.07, Math.abs(side), f.frontal ?? 0), 1 + Math.abs(Math.sin(yaw)) * .05);
           if (f.pitch) context.rotate(f.pitch);
         }
-        context.scale(1 + Math.sin(elapsed * 6.5 + f.phase) * .016, 1);
+        context.scale(1 + Math.sin(frame * 6.5 + f.phase) * .016, 1);
         if (showCatfish < 1) {
           const sx = sprites.naturalWidth / 1536;
           const sy = sprites.naturalHeight / 1024;
@@ -1158,12 +1163,13 @@
         context.restore();
       }
       const angry = grudge.fish;
-      const since = performance.now() / 1000 - grudge.bangAt;
-      if (angry && !angry.removed && since < 1.6) {
+      const since = drawTime - grudge.bangAt;
+      if (angry && !angry.removed && frozen(angry, drawTime)) {
         const { h } = fishGeometry(angry);
         const pop = Math.min(1, since / .12);
-        const x = angry.x * width;
-        const y = angry.y * height + Math.sin(elapsed * 1.4 + angry.phase) * 7 - h * .55 - 26 - Math.sin(Math.min(1, since * 6) * Math.PI) * 8;
+        const x = Math.max(14, Math.min(width - 14, angry.x * width));
+        const center = angry.y * height + Math.sin(grudge.target.frame * 1.4 + angry.phase) * 7;
+        const y = Math.max(27, center - h * .55 - 26 - Math.sin(Math.min(1, since * 6) * Math.PI) * 8);
         context.save();
         context.translate(x, y);
         context.scale(pop, pop);
