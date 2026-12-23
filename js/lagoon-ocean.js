@@ -16,7 +16,7 @@
   const fragment = `
     precision highp float;
     varying vec2 uv;
-    uniform sampler2D day, dusk, dark, dayBase, duskBase, darkBase, flux;
+    uniform sampler2D day, dusk, dark, dayBase, duskBase, darkBase, flux, wind;
     uniform float t, evening, night, crop, aspect;
     const float sunX = .5955;
 
@@ -88,7 +88,10 @@
           // Project the wave field onto the surface. Long swells advect the
           // short ripples, so the moving reflection breaks up into patches.
           float z=1./(1.+depth*12.);
-          vec2 ocean=vec2(distanceX*40.*z,52.*(1.-z));
+          vec2 ocean=vec2(distanceX*100.*z,45.*(1.-z));
+          // Different wind scales break up the crests into short wavelets.
+          vec2 gust=texture2D(wind,(ocean*.33+vec2(.064,-.11)*t)/128.).rg-.5;
+          ocean+=gust*2.6;
           sea=swell(ocean,vec2(.41,.912),.69,.068,.8)
              +swell(ocean,vec2(-.63,.777),1.05,.033,2.)
              +swell(ocean,vec2(.18,.984),1.65,.013,4.);
@@ -96,13 +99,16 @@
           vec2 slopes=sea.yz+swell(drift,vec2(.52,.854),2.53,.010,1.).yz
             +swell(drift,vec2(-.31,.951),3.75,.005,3.).yz
             +swell(drift,vec2(.94,.341),4.7,.002,7.).yz;
+          vec2 capillary=texture2D(wind,(drift*1.68+vec2(.23,.18)*t)/128.).rg-.5;
+          vec2 fine=texture2D(wind,(drift*4.4-vec2(.21,.13)*t)/128.).rg-.5;
+          slopes=slopes*.68+gust*.083+capillary*.14+fine*.085;
           vec2 delta=slopes-vec2(distanceX*1.65,.026-depth*.4);
           float d=dot(delta,delta);
           float facet=smoothstep(-.105,.11,slopes.y);
-          float shine=.14*exp(-d*135.)+.57*exp(-d*1220.);
+          float shine=.14*exp(-d*135.)+.78*exp(-d*1530.);
           // Low-angle sky reflection gives way to transmitted light.
           float fresnel=.28+.72*z*z;
-          color+=water*band*(color*((facet-.5)*.72-.08)
+          color+=water*band*(color*((facet-.5)*.54-.06)
             +light*fresnel*(shine+.07*facet*facet));
         }
         // Integrate light scattered along a short underwater sightline.
@@ -113,14 +119,17 @@
           +texture2D(flux,ray+vec2(-.01,.032)).r*.22;
         color+=light*beam*water*(1.-smoothstep(.04,.57,depth))*(.023+.18*scatter);
         if(sand>0.){
-          vec2 bed=vec2((p.x-.5)*1.52,.89)/(p.y-.24);
+          vec2 bed=vec2((p.x-.5)*1.97,1.41)/(p.y-.24);
+          vec2 swellOffset=texture2D(wind,(bed*9.+vec2(.19,-.12)*t)/128.).rg-.5;
+          bed+=swellOffset*.033;
           // Give each bundle a soft penumbra as it travels to the floor.
-          vec2 radius=vec2(.004,0.);
+          vec2 radius=vec2(.003,0.);
           float energy=.48*texture2D(flux,bed).r+.13*(
             texture2D(flux,bed+radius).r+texture2D(flux,bed-radius).r+
             texture2D(flux,bed+radius.yx).r+texture2D(flux,bed-radius.yx).r);
           float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
-          color+=sand*(grain-.5)*.024;
+          float silt=texture2D(wind,bed*.73).r-.5;
+          color+=sand*((grain-.5)*.033+silt*.021);
           float lit=sand*(.54+.46*beam);
           color*=1.-.27*lit;
           color+=lit*light*(energy*.47+energy*energy*.17);
@@ -209,6 +218,18 @@
       ctx.drawImage(image,0,cut,image.width,image.height-cut,0,0,small.width,small.height);
       upload(small,i+3);
     });
+    // Seed once so ripples stay coherent across frames and scene changes.
+    const wind=new Uint8Array(128*128*4);
+    let seed=7381;
+    for(let i=0;i<wind.length;i++){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      wind[i]=seed>>>24;
+    }
+    gl.activeTexture(gl.TEXTURE7);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,128,0,gl.RGBA,gl.UNSIGNED_BYTE,wind);
+    gl.uniform1i(gl.getUniformLocation(program,'wind'),7);
     gl.activeTexture(gl.TEXTURE6);
     gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
