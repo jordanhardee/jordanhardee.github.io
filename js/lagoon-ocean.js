@@ -139,9 +139,14 @@
           +texture2D(flux,ray+vec2(-.01,.032)).r*.22;
         color+=light*beam*water*(1.-smoothstep(.04,.57,depth))*(.023+.18*scatter);
         if(sand>0.){
-          vec2 bed=vec2((p.x-.5)*1.97,1.41)/(p.y-.24);
+          // The beach rises to the right. Project onto that plane, then
+          // rotate the wave coordinates away from the screen axes.
+          vec2 bed=vec2((p.x-.5)*2.3,1.92)/(p.y+.22*p.x-.355);
+          bed=mat2(.86,.51,-.51,.86)*bed;
+          vec2 surge=texture2D(wind,(bed*3.2+vec2(.066,-.05)*t)/128.).rg-.5;
+          bed+=.074*surge;
           vec2 swellOffset=texture2D(wind,(bed*9.+vec2(.19,-.12)*t)/128.).rg-.5;
-          bed+=swellOffset*.033;
+          bed+=swellOffset*.022;
           // Give each bundle a soft penumbra as it travels to the floor.
           vec2 radius=vec2(.003,0.);
           float energy=.48*texture2D(flux,bed).r+.13*(
@@ -158,6 +163,9 @@
           vec3 floorColor=tint*albedo*(.85+.25*(albedo.r-.6));
           color=mix(color,floorColor,sand*.84);
           color+=sand*((grain-.5)*.023+silt*.012);
+          // Uneven illumination from the wave groups above the bottom.
+          float soft=texture2D(flux,bed.yx*1.41+vec2(.24,.15)).r;
+          energy=energy*(.74+.44*surge.x)+.22*soft;
           float lit=sand*(.54+.46*beam);
           color*=1.-.12*lit;
           color+=lit*light*(energy*.39+energy*energy*.14);
@@ -204,7 +212,7 @@
   // splatting and two samples per axis prevent single-pixel flicker.
   const N=256, side=N/2, density=new Float32Array(side*side);
   const energy=new Uint8Array(side*side);
-  const waves=[[3,1,3.5],[-2,4,2.9],[1,6,1.65],[5,-3,1.95],[8,3,.95],[-4,9,.75]];
+  const waves=[[3,1,2.85],[-2,4,2.4],[1,6,1.48],[5,-3,1.83],[8,3,.95],[-4,9,.75],[4,4,1.49],[-7,1,1.15],[2,-8,.84],[9,-5,.57]];
   const dx=new Float32Array(N*N), dy=new Float32Array(N*N);
   const table=new Float32Array(N);
   function projectLight(seconds){
