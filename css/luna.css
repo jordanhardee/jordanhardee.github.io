@@ -129,3 +129,41 @@ html[data-aquarium=off] :is(.site-aquarium-background,.aquarium-construction-con
   .control-panel .xp-app-header {touch-action:none;cursor:move}
   .xp-taskbar {z-index:10001}
 }
+
+/* Starlight Lagoon. Let the original star tile and character rain show
+   through the water, with less contrast underneath the shortcut columns. */
+html[data-aquarium=starlight] body {
+  background: #00006a url('bg.jpg') repeat 0 0 / 256px 256px;
+}
+html[data-aquarium=starlight] .site-aquarium-background,
+.dp-tank[data-scene=starlight] {
+  --lagoon:
+    linear-gradient(90deg, #020e49ce, transparent 48%),
+    radial-gradient(ellipse 56% 76% at 74% -6%, #92ffffed, #00acdf88 30%, transparent 80%),
+    linear-gradient(#0064ad77, #0039a33d 45%, #000e4999 95%);
+}
+html[data-aquarium=starlight] .site-aquarium-background {background:var(--lagoon)}
+.dp-tank[data-scene=starlight] {background-image:var(--lagoon),url('bg.jpg');background-size:auto,auto,auto,20% auto}
+html[data-aquarium=starlight] .site-aquarium-background::before,
+.dp-tank[data-scene=starlight]::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    url('../assets/aquarium/surface.svg') center top / 100% 9% no-repeat,
+    conic-gradient(from 153deg at 74% -12%, transparent, #8bffff26 6deg, transparent 9deg 14deg,
+      #a2ffff33 19deg, transparent 25deg 29deg, #96ffff18 32deg, transparent 34deg 42deg,
+      #9bffff38 45deg, transparent 48deg, #94ffff1f 51deg, transparent 58deg 64deg,
+      #aaffff21 69deg, transparent 72deg);
+  mask-image:radial-gradient(ellipse 55% 67% at 74% 0%, black, transparent);
+}
+html[data-aquarium=starlight] .site-aquarium-background::after,
+.dp-tank[data-scene=starlight]::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url('../assets/aquascape-solid.webp') right bottom / min(51vw,70vh) auto no-repeat;
+  mask-image:linear-gradient(90deg,transparent 58%,black 83%);
+  filter:hue-rotate(86deg) saturate(.65) brightness(.64);
+}
+.dp-tank[data-scene=starlight]::after {background-size:51% auto}
