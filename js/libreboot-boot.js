@@ -121,6 +121,7 @@
     for (const job of pending) { clearTimeout(job.timer); clearInterval(job.interval); job.cleanup?.(); job.reject(STOPPED); }
     pending.clear();
     clearInterval(blinkTimer);
+    soundPrime?.();
     try { window.sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* Private modes may refuse; it simply boots again. */ }
     window.removeEventListener('keydown', onKey, true);
     window.removeEventListener('resize', onResize);
@@ -154,6 +155,57 @@
   hackersVideo.src = HACKERS_BOOT + 'crash-override.mp4';
   hackersVideo.load();
 
+  let bootSoundEnabled = true;
+  let soundPrime = null;
+  function primeBootSound() {
+    wakeKeyboard();
+    const video = hackersVideo;
+    video.muted = false;
+    video.volume = 0;
+    let timer;
+    const settle = () => {
+      if (soundPrime !== settle) return;
+      soundPrime = null;
+      clearTimeout(timer);
+      video.pause();
+      try { video.currentTime = 0; } catch { /* Metadata may not be loaded. */ }
+      video.volume = 1;
+    };
+    soundPrime = settle;
+    timer = setTimeout(settle, 1500);
+    video.play().then(settle, settle);
+  }
+
+  function chooseBootSound() {
+    // Ask only before boot, when audible autoplay isn't known to be allowed.
+    try {
+      if (navigator.getAutoplayPolicy?.(hackersVideo) === 'allowed' || navigator.userActivation?.hasBeenActive) return Promise.resolve();
+    } catch { /* Unknown autoplay policy. */ }
+    return cancellable((done, job) => {
+      const prompt = document.createElement('div');
+      prompt.className = 'libreboot-sound-choice';
+      prompt.setAttribute('role', 'group');
+      prompt.setAttribute('aria-label', 'Boot sound');
+      prompt.innerHTML = '<p>Enable sound for the boot sequence?</p>'
+        + '<div><button type="button" data-sound="on">Enable sound</button>'
+        + '<button type="button" data-sound="off">Continue without sound</button></div>';
+      overlay.insertBefore(prompt, skipButton);
+      job.cleanup = () => { prompt.remove(); if (!finished) overlay.focus({ preventScroll: true }); };
+      prompt.querySelector('[data-sound="on"]').addEventListener('click', () => {
+        bootSoundEnabled = true;
+        primeBootSound();
+        done();
+      });
+      prompt.querySelector('[data-sound="off"]').addEventListener('click', () => {
+        bootSoundEnabled = false;
+        done();
+      });
+      // If ignored, continue automatically and try audible playback first.
+      job.timer = setTimeout(done, 6000);
+      prompt.querySelector('[data-sound="on"]').focus({ preventScroll: true });
+    });
+  }
+
   // The clip is 4:3. On a wider screen, zoom it until the icons near its top
   // and bottom edges would be cut off, then widen it to cover what's left.
   const CLIP = 1442 / 1080;
@@ -172,13 +224,10 @@
       const video = hackersVideo;
       video.className = 'libreboot-video';
       video.setAttribute('aria-label', 'Crash Override boot animation');
-      video.muted = false;
+      soundPrime?.();
+      video.muted = !bootSoundEnabled;
       video.volume = 1;
-      const sound = document.createElement('button');
-      sound.type = 'button';
-      sound.className = 'libreboot-video-sound';
-      sound.textContent = 'Enable sound';
-      sound.hidden = true;
+      try { video.currentTime = 0; } catch { /* Metadata may not be loaded. */ }
       let active = true;
       let attempt = 0;
       let pendingTimer;
@@ -193,11 +242,9 @@
         listeners.abort();
         video.pause();
         video.classList.remove('is-playing');
-        sound.remove();
       };
 
-      // Always ask for audible playback first. Autoplay policy must never
-      // turn the simulated disk unlock into a second confirmation screen.
+      // Never interrupt the boot with another sound prompt. Fall back silently if blocked.
       function startPlayback(muted) {
         const id = ++attempt;
         video.muted = muted;
@@ -214,17 +261,8 @@
           } else done(false);
         });
       }
-      const enableSound = () => {
-        if (!active || !video.muted) return;
-        sound.hidden = true;
-        startPlayback(false);
-      };
-      bind(sound, 'click', enableSound);
-      bind(video, 'click', enableSound);
-      video.style.pointerEvents = 'auto';
       bind(video, 'playing', () => {
         clearTimeout(pendingTimer);
-        sound.hidden = !video.muted;
         clearTimeout(job.timer);
         const duration = Number.isFinite(video.duration) ? video.duration * 1000 : 15000;
         job.timer = setTimeout(() => done(false), Math.min(30000, Math.max(5000, duration + 3000)));
@@ -232,10 +270,9 @@
       bind(video, 'ended', () => done(true));
       bind(video, 'error', () => done(false));
       overlay.insertBefore(video, skipButton);
-      overlay.insertBefore(sound, skipButton);
       if (video.error) video.load();
       job.timer = setTimeout(() => done(false), 12000);
-      startPlayback(false);
+      startPlayback(!bootSoundEnabled);
     });
   }
 
@@ -846,6 +883,7 @@
   let keyTape = null;
   let lastKey = -1;
   function wakeKeyboard() {
+    if (!bootSoundEnabled) return;
     try {
       const Context = window.AudioContext || window.webkitAudioContext;
       if (!Context) return;
@@ -923,7 +961,7 @@
 
   function onKey(event) {
     if (finished) return;
-    if ((event.target === skipButton || event.target?.classList?.contains('libreboot-video-sound')) && (event.key === 'Enter' || event.key === ' ')) return;
+    if ((event.target === skipButton || event.target?.closest?.('.libreboot-sound-choice button')) && (event.key === 'Enter' || event.key === ' ')) return;
     if (event.key === 'Escape') {
       // Nested GRUB menus go back on Esc, as their help text says; elsewhere Esc skips.
       event.preventDefault();
@@ -972,7 +1010,7 @@
     fetch(`${ASSETS}boot-fonts.json?v=20261220`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
     loadImage(`${ASSETS}gnulove.jpg`),
   ]);
-  Promise.all([assets, wait(900)])
+  Promise.all([assets, wait(900), chooseBootSound()])
     .then(([[fontData, image]]) => {
       fonts = { grub: grubFont(fontData.grub), vga: vgaFont(fontData.vga) };
       screen.image = image;
