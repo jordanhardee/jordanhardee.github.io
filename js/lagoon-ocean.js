@@ -16,7 +16,7 @@
   const fragment = `
     precision highp float;
     varying vec2 uv;
-    uniform sampler2D day, dusk, dark;
+    uniform sampler2D day, dusk, dark, dayBase, duskBase, darkBase, flux;
     uniform float t, evening, night, crop, aspect;
     const float sunX = .5955;
 
@@ -41,9 +41,9 @@
       vec2 p=vec2(.7+(uv.x-.7)*crop,uv.y);
       vec2 q=p;
       float band=smoothstep(.285,.326,p.y)*(1.-smoothstep(.365,.49,p.y));
-      float sand=smoothstep(.94,1.12,p.y+p.x*.39);
+      float sand=smoothstep(.91,1.12,p.y+p.x*.39);
       vec3 sea=vec3(0.);
-      float focus=0.;
+
       if(p.y<.322){
         float cloud=1.-smoothstep(.19,.315,p.y);
         float protect=1.-smoothstep(.025,.065,length((p-vec2(.61,.097))*vec2(2.,1.)));
@@ -52,22 +52,14 @@
         q.x-=.008*sin(.074*t+p.y*2.)*cloud*(1.-island)*(1.-protect)*(1.-boat);
         q+=palm(p,vec2(.664,.228),0.)+palm(p,vec2(.731,.229),.48)+palm(p,vec2(.772,.20),1.03);
       }
+      // Perspective compresses the short waves toward the distant shore.
+      // Leave the island, sailboat and floor fixed in world space.
+      vec2 ocean=vec2((p.x-.6)*24.,(p.y-.33)*95.);
       if(band>0.){
-        vec2 ocean=vec2(p.x*18.,(p.y-.33)*42.);
-        sea=swell(ocean,vec2(.89,.456),.64,.075,.8)
-           +swell(ocean,vec2(-.63,.777),1.25,.037,2.)
+        sea=swell(ocean,vec2(.89,.456),.64,.064,.8)
+           +swell(ocean,vec2(-.63,.777),1.25,.029,2.)
            +swell(ocean,vec2(.32,.947),2.3,.012,4.);
-        q.y+=band*(sea.x*.057+sea.z*.008);
-        q.x+=band*sea.y*.022;
-      }
-      if(sand>0.){
-        // A gently sloping sand bed seen in perspective. Refracted wave
-        // slopes move the light web, with compression brightening its ridges.
-        vec2 bed=vec2(p.x*2.-1.,1.)*7./(p.y-.24);
-        vec3 rays=swell(bed,vec2(.91,.415),.83,.052,1.)
-                 +swell(bed,vec2(-.35,.937),1.39,.031,2.);
-        q+=sand*rays.yz*vec2(.021,.041);
-        focus=rays.x*sand;
+        q.y+=smoothstep(.322,.344,p.y)*band*sea.x*.039;
       }
       vec3 sunlight=texture2D(day,q).rgb;
       vec3 ember=texture2D(dusk,q).rgb;
@@ -85,14 +77,44 @@
       float halo=.84*exp(-r*53.)+.32*exp(-r*11.);
       color+=power*sky*halo*vec3(1.,.64,.21);
       color=mix(color,vec3(1.,1.,.93),disk*sky*power);
-      if(band>0.){
-        float crosswind=sin(780.*q.y+65.*q.x+2.1*t+sea.y*13.);
-        float glint=pow(max(0.,crosswind),8.)*smoothstep(-.08,.08,sea.z);
-        float trail=exp(-abs(p.x-sunX+sea.y*.16)*(39.-14.*band));
-        color+=band*glint*(.065+trail*(power*1.12+night*.38))*mix(vec3(1.,.83,.48),vec3(.72,.9,1.),night);
-        color*=1.+band*sea.z*.71;
+      float water=smoothstep(.321,.35,p.y);
+      vec3 light=mix(mix(vec3(.74,.96,1.),vec3(1.,.76,.42),evening),vec3(.61,.84,1.),night);
+      float source=mix(mix(.78,sunX,evening),.61,night);
+      if(water>0.){
+        // Suppress photographed highlights before adding dynamic illumination.
+        vec3 base=mix(mix(texture2D(dayBase,p).rgb,texture2D(duskBase,p).rgb,evening),
+                      texture2D(darkBase,p).rgb,night);
+        color=mix(color,base,water*(.74*sand+.54*band));
+        float depth=max(0.,p.y-.33);
+        float distanceX=p.x-source;
+        float beam=exp(-abs(distanceX+.105*depth)*4.3);
+        if(band>0.){
+          vec2 slopes=sea.yz+swell(ocean,vec2(.78,.626),5.2,.007,1.).yz
+            +swell(ocean,vec2(-.47,.883),9.2,.0047,3.).yz
+            +swell(ocean,vec2(.95,.312),15.,.0019,7.).yz;
+          // The half-vector picks out wave facets reflecting the light source.
+          vec2 delta=slopes-vec2(distanceX*1.53,.028-depth*.42);
+          float spec=exp(-dot(delta,delta)*3000.);
+          float sheen=exp(-dot(delta,delta)*145.);
+          float facet=smoothstep(-.12,.14,slopes.y);
+          color+=water*band*(color*(facet-.5)*.55
+            +light*(.115*sheen+.055*facet*facet+spec*(.94+.46*power)));
+        }
+        // Integrate light scattered along a short underwater sightline.
+        // Perspective fans the rays outward beneath the sun or moon.
+        vec2 ray=vec2(distanceX/(.49+depth)+.1,.19+depth*.09);
+        float scatter=texture2D(flux,ray).r*.45
+          +texture2D(flux,ray+vec2(.007,.017)).r*.33
+          +texture2D(flux,ray+vec2(-.01,.032)).r*.22;
+        color+=light*beam*water*(1.-smoothstep(.04,.57,depth))*(.023+.18*scatter);
+        if(sand>0.){
+          vec2 bed=vec2((p.x-.5)*1.52,.89)/(p.y-.24);
+          float energy=texture2D(flux,bed).r;
+          float lit=sand*(.54+.46*beam);
+          color*=1.-.27*lit;
+          color+=lit*light*(energy*.52+energy*energy*.28);
+        }
       }
-      color*=1.+focus*1.08;
       color=mix(color,vec3(0.,.141,.294),.5*max(0.,1.-uv.x/.36));
       gl_FragColor=vec4(color,1.);
     }`;
@@ -127,7 +149,58 @@
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
-    gl.uniform1i(gl.getUniformLocation(program,['day','dusk','dark'][i]),i);
+    gl.uniform1i(gl.getUniformLocation(program,['day','dusk','dark','dayBase','duskBase','darkBase'][i]),i);
+  }
+  // Forward-project a periodic grid of rays through the wave field. A
+  // converging bundle hits fewer texels and forms a bright caustic. Bilinear
+  // splatting and two samples per axis prevent single-pixel flicker.
+  const N=256, side=N/2, density=new Float32Array(side*side);
+  const energy=new Uint8Array(side*side);
+  const waves=[[3,1,3.5],[-2,4,2.9],[1,6,1.65],[5,-3,1.95],[8,3,.95],[-4,9,.75]];
+  const dx=new Float32Array(N*N), dy=new Float32Array(N*N);
+  const table=new Float32Array(N);
+  function projectLight(seconds){
+    dx.fill(0); dy.fill(0); density.fill(0);
+    for(const [kx,ky,amplitude] of waves){
+      const k=Math.hypot(kx,ky);
+      const phase=seconds*Math.sqrt(k)*.53;
+      for(let i=0;i<N;i++) table[i]=amplitude*Math.cos(i*2*Math.PI/N-phase)/k;
+      for(let y=0,i=0;y<N;y++){
+        for(let x=0;x<N;x++,i++){
+          const slope=table[(kx*x+ky*y)&255];
+          dx[i]+=slope*kx;
+          dy[i]+=slope*ky;
+        }
+      }
+    }
+    for(let y=0,i=0;y<N;y++){
+      for(let x=0;x<N;x++,i++){
+        const u=x*.5+dx[i]+side, v=y*.5+dy[i]+side;
+        const a=u|0,b=v|0,fx=u-a,fy=v-b;
+        const l=a&127,r=(a+1)&127,top=(b&127)*side,bot=((b+1)&127)*side;
+        density[top+l]+=(1-fx)*(1-fy);
+        density[top+r]+=fx*(1-fy);
+        density[bot+l]+=(1-fx)*fy;
+        density[bot+r]+=fx*fy;
+      }
+    }
+    for(let i=0;i<density.length;i++) energy[i]=Math.min(255,density[i]*11);
+    return energy;
+  }
+  function prepareLight(images){
+    const small=document.createElement('canvas');
+    small.width=96; small.height=48;
+    const ctx=small.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    images.forEach((image,i)=>{
+      ctx.drawImage(image,0,0,small.width,small.height);
+      upload(small,i+3);
+    });
+    gl.activeTexture(gl.TEXTURE6);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,side,side,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,null);
+    gl.uniform1i(gl.getUniformLocation(program,'flux'),6);
   }
   function size(){
     const w=innerWidth,h=innerHeight;
@@ -145,6 +218,7 @@
     gl.uniform1f(uniforms.t,now*.001);
     gl.uniform1f(uniforms.evening,Number(root.style.getPropertyValue('--dusk')));
     gl.uniform1f(uniforms.night,Number(root.style.getPropertyValue('--night')));
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,side,side,gl.LUMINANCE,gl.UNSIGNED_BYTE,projectLight(now*.001));
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   let loading=false,ready=false;
@@ -167,6 +241,7 @@
           return img;
         }));
         images.forEach(upload);
+        prepareLight(images);
         ready=true;
       } catch {failed=true;}
       finally {loading=false;}

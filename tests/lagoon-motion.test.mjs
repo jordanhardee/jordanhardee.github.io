@@ -45,3 +45,14 @@ test('static ocean stays in place for reduced motion or missing WebGL',()=>{
     assert.equal(requests,matches?0:1);
   }
 });
+
+test('refracted light moves across fixed floor coordinates and retains stable average energy',()=>{
+  const src=read('js/lagoon-ocean.js');
+  const project=vm.runInNewContext(src.slice(src.indexOf('  const N='),src.indexOf('  function prepareLight'))+'; projectLight');
+  const a=project(3).slice(), b=project(3.5).slice();
+  const mean=values=>values.reduce((sum,x)=>sum+x,0)/values.length;
+  assert.ok(a.some(x=>x>200) && a.some(x=>x<20));
+  assert.ok(Math.abs(mean(a)-mean(b))<3);
+  assert.ok(mean(a.map((x,i)=>Math.abs(x-b[i])))>8);
+  assert.deepEqual(project(3),a);
+});
