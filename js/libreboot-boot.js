@@ -177,77 +177,65 @@
       const sound = document.createElement('button');
       sound.type = 'button';
       sound.className = 'libreboot-video-sound';
-      const startLabel = 'Continue boot';
-      sound.textContent = startLabel;
-      // Some browsers leave play() pending instead of rejecting promptly.
-      // Keep the gesture button available from the outset, until playback starts.
-      sound.hidden = false;
+      sound.textContent = 'Enable sound';
+      sound.hidden = true;
       let active = true;
-      let started = false;
-
-      let needsReload = !!video.error;
       let attempt = 0;
+      let pendingTimer;
       const listeners = new AbortController();
       const bind = (element, event, handler) => element.addEventListener(event, handler, { signal: listeners.signal });
-      const showRetry = () => {
-        if (!active) return;
-        clearTimeout(job.timer);
-        started = false;
-        needsReload = true;
-        video.pause();
-        sound.textContent = 'Retry boot animation';
-        sound.hidden = false;
-      };
       fillScreen();
-      window.addEventListener('resize', fillScreen, { signal: listeners.signal });
+      bind(window, 'resize', fillScreen);
       video.classList.add('is-playing');
       job.cleanup = () => {
         active = false;
+        clearTimeout(pendingTimer);
         listeners.abort();
         video.pause();
         video.classList.remove('is-playing');
         sound.remove();
       };
-      const startPlayback = () => {
-        if (!active || started) return;
-        const currentAttempt = ++attempt;
-        if (needsReload) {
-          needsReload = false;
 
-          video.load();
+      // Always ask for audible playback first. Autoplay policy must never
+      // turn the simulated disk unlock into a second confirmation screen.
+      function startPlayback(muted) {
+        const id = ++attempt;
+        video.muted = muted;
+        clearTimeout(pendingTimer);
+        if (!muted) {
+          pendingTimer = setTimeout(() => {
+            if (active && id === attempt && video.paused) startPlayback(true);
+          }, 1800);
         }
-        sound.textContent = startLabel;
-        // No pre-play timeout: a blocked or slow initial request must never
-        // silently advance to Libreboot. Only the visitor may skip it.
         video.play().catch(error => {
-          if (!active || currentAttempt !== attempt || started) return;
-          if (error.name !== 'NotAllowedError' && error.name !== 'AbortError') { showRetry(); return; }
-          sound.hidden = false; // blocked: wait for a real click
+          if (!active || id !== attempt) return;
+          if (!muted && (error.name === 'NotAllowedError' || error.name === 'AbortError')) {
+            startPlayback(true);
+          } else done(false);
         });
-      };
-      bind(sound, 'click', startPlayback);
-      bind(video, 'click', startPlayback);
-      video.style.pointerEvents = 'auto';
-      bind(video, 'pause', () => {
-        if (!active || video.ended || !started) return;
-        clearTimeout(job.timer);
-        started = false;
-        sound.hidden = false;
-      });
-      bind(video, 'playing', () => {
-        if (!active || started) return;
-        started = true;
+      }
+      const enableSound = () => {
+        if (!active || !video.muted) return;
         sound.hidden = true;
+        startPlayback(false);
+      };
+      bind(sound, 'click', enableSound);
+      bind(video, 'click', enableSound);
+      video.style.pointerEvents = 'auto';
+      bind(video, 'playing', () => {
+        clearTimeout(pendingTimer);
+        sound.hidden = !video.muted;
         clearTimeout(job.timer);
-        // A stalled clip must never leave the boot screen stuck indefinitely.
         const duration = Number.isFinite(video.duration) ? video.duration * 1000 : 15000;
-        job.timer = setTimeout(showRetry, Math.min(30000, Math.max(5000, duration + 3000)));
+        job.timer = setTimeout(() => done(false), Math.min(30000, Math.max(5000, duration + 3000)));
       });
       bind(video, 'ended', () => done(true));
-      bind(video, 'error', showRetry);
+      bind(video, 'error', () => done(false));
       overlay.insertBefore(video, skipButton);
       overlay.insertBefore(sound, skipButton);
-      startPlayback();
+      if (video.error) video.load();
+      job.timer = setTimeout(() => done(false), 12000);
+      startPlayback(false);
     });
   }
 

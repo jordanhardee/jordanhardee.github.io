@@ -178,7 +178,7 @@ test('Crash Override is bundled as an MP4', () => {
 // real browser. Audible autoplay may require a gesture before it can start.
 function bootPlayer({ blockAudio = false, pendingAudio = false } = {}) {
   class Element {
-    constructor(tag) { this.style = {}; this.tag = tag; this.handlers = new Map(); this.children = []; this.classList = new Set(); this.classList.remove = x => this.classList.delete(x); this.attempts = []; }
+    constructor(tag) { this.paused = true; this.style = {}; this.tag = tag; this.handlers = new Map(); this.children = []; this.classList = new Set(); this.classList.remove = x => this.classList.delete(x); this.attempts = []; }
     setAttribute() {}
     addEventListener(type, handler) { this.handlers.set(type, handler); }
     emit(type) { if (type === 'click' && this.tag === 'button') { blockAudio = false; pendingAudio = false; } this.handlers.get(type)?.(); }
@@ -187,16 +187,17 @@ function bootPlayer({ blockAudio = false, pendingAudio = false } = {}) {
     load() { this.loads = (this.loads || 0) + 1; }
     remove() { this.removed = true; }
     pause() { this.paused = true; }
-    play() { this.attempts.push(this.muted); if (pendingAudio) return new Promise(() => {}); return blockAudio ? Promise.reject(Object.assign(new Error('autoplay'), { name: 'NotAllowedError' })) : Promise.resolve(); }
+    play() { this.attempts.push(this.muted); if (pendingAudio && !this.muted) return new Promise(() => {}); return blockAudio && !this.muted ? Promise.reject(Object.assign(new Error('autoplay'), { name: 'NotAllowedError' })) : Promise.resolve(); }
   }
   const elements = [];
+  const timers = new Map();
   const jobs = [];
   const context = {
     HACKERS_BOOT: 'assets/hackers-boot/',
     AbortController, requestAnimationFrame: fn => fn(),
     document: { createElement: tag => { const element = new Element(tag); elements.push(element); return element; } },
     overlay: { insertBefore() {} }, skipButton: {},
-    setTimeout: fn => fn, clearTimeout() {},
+    setTimeout: (fn, ms) => { timers.set(ms, fn); return ms; }, clearTimeout: ms => timers.delete(ms),
     window: { innerWidth: 1920, innerHeight: 1080, addEventListener() {} },
     cancellable: run => new Promise(resolve => {
       const job = {}; jobs.push(job);
@@ -205,7 +206,7 @@ function bootPlayer({ blockAudio = false, pendingAudio = false } = {}) {
   };
   const fn = boot.slice(boot.indexOf('  const hackersVideo = document.createElement'), boot.indexOf('  /* ---------- Fonts and drawing'));
   const play = vm.runInNewContext(`${fn}\nplayHackersBoot`, context);
-  return { play, elements, jobs };
+  return { play, elements, jobs, timers };
 }
 
 test('a boot video plays to completion, cleans up and permits the next boot stage', async () => {
@@ -216,6 +217,7 @@ test('a boot video plays to completion, cleans up and permits the next boot stag
   const pending = play();
   assert.equal(elements[0].loads, 1);
   const [video, sound] = elements;
+  assert.equal(sound.hidden, true);
   assert.equal(video.src, 'assets/hackers-boot/crash-override.mp4');
   video.emit('playing');
   assert.equal(video.classList.has('is-playing'), true);
@@ -225,53 +227,43 @@ test('a boot video plays to completion, cleans up and permits the next boot stag
   assert.equal(video.paused && !video.classList.has('is-playing') && sound.removed, true);
 });
 
-test('blocked audible autoplay waits for a click and never mutes the video', async () => {
+test('blocked autoplay starts muted automatically with optional sound', async () => {
   const { play, elements } = bootPlayer({ blockAudio: true });
   const pending = play();
   const [video, sound] = elements;
   await Promise.resolve();
+  assert.deepEqual(video.attempts, [false, true]);
+  video.emit('playing');
+  assert.equal(sound.hidden, false);
+  assert.equal(sound.textContent, 'Enable sound');
+  sound.emit('click');
   assert.equal(video.muted, false);
-  assert.deepEqual(video.attempts, [false]);
-  assert.equal(video.classList.has('is-playing'), true);
-  assert.equal(sound.hidden, false);
-  sound.emit('click');
-  assert.deepEqual(video.attempts, [false, false]);
-  video.emit('playing');
   assert.equal(sound.hidden, true);
   video.emit('ended');
   assert.equal(await pending, true);
 });
 
-test('a pending audible autoplay request cannot silently skip Crash Override', async () => {
-  const { play, elements, jobs } = bootPlayer({ pendingAudio: true });
+test('pending autoplay requires no gesture to finish boot', async () => {
+  const { play, elements, timers } = bootPlayer({ pendingAudio: true });
   const pending = play();
   const [video, sound] = elements;
-  assert.equal(sound.hidden, false);
-  assert.equal(jobs[0].timer, undefined);
-  assert.deepEqual(video.attempts, [false]);
-  sound.emit('click');
-  assert.deepEqual(video.attempts, [false, false]);
-  video.emit('playing');
   assert.equal(sound.hidden, true);
+  timers.get(1800)();
+  assert.deepEqual(video.attempts, [false, true]);
+  video.emit('playing');
   video.emit('ended');
   assert.equal(await pending, true);
 });
 
-test('failed video sources offer a retry instead of silently skipping', async () => {
-  const { play, elements, jobs } = bootPlayer();
-  const pending = play();
-  const [video, sound] = elements;
-  assert.equal(video.src, 'assets/hackers-boot/crash-override.mp4');
-
-  video.emit('error');
-  assert.equal(sound.hidden, false);
-  assert.equal(sound.textContent, 'Retry boot animation');
-  assert.equal(jobs[0].timer, undefined);
-  sound.emit('click');
-  assert.deepEqual(video.attempts, [false, false]);
-  video.emit('playing');
-  video.emit('ended');
-  assert.equal(await pending, true);
+test('failed or stalled video automatically returns to Plymouth', async () => {
+  for (const fail of ['error', 'timeout']) {
+    const { play, elements, timers } = bootPlayer();
+    const pending = play();
+    if (fail === 'error') elements[0].emit('error');
+    else timers.get(12000)();
+    assert.equal(await pending, false);
+    assert.equal(elements[1].removed, true);
+  }
 });
 
 test('the splash art is Trisquel\'s and Plymouth\'s, credited', () => {
