@@ -122,7 +122,9 @@
     rings.splice(0).forEach(ring => ring.remove());
     targets = [key,extra].filter(Boolean).map(resolve).filter(Boolean);
     for (const target of targets) {
-      target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+      if (!target.closest('.desktop-app-icons.fit-mobile')) {
+        target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+      }
       const ring = document.createElement('div');
       ring.className = 'xp-tour-ring';
       document.body.append(ring);

@@ -173,24 +173,44 @@
   // the glass accessible.
   function arrange(reserved = false) {
     if (reserved !== true) desk.style.removeProperty("--title-gap");
+    const compact = innerWidth <= 650 || (innerWidth <= 1100 && (innerHeight <= 500 || matchMedia('(pointer: coarse)').matches));
+    desk.classList.toggle('fit-mobile', compact);
+    desk.style.removeProperty('--cell');
+    desk.style.removeProperty('--caption');
     desk.style.removeProperty('--row');
     desk.style.removeProperty('--art');
     desk.style.removeProperty('max-height');
     const style = getComputedStyle(desk);
-    const cell = parseFloat(style.getPropertyValue('--cell'));
+    let cell = parseFloat(style.getPropertyValue('--cell'));
     let row = parseFloat(style.getPropertyValue('--row'));
     const count = [...desk.querySelectorAll(':scope > :not(#linux-desktop), #linux-desktop > button')]
       .filter(el => { const st = getComputedStyle(el); return st.display !== 'none' && st.position !== 'fixed'; }).length;
     const title = document.querySelector('.desktop-site-title');
     desk.classList.remove('is-sectioned');
-    const sectioned = arrangeSections(cell, row);
+    const sectioned = compact ? 0 : arrangeSections(cell, row);
     desk.classList.toggle('is-sectioned', sectioned > 0);
     let rows = Math.max(1, Math.floor(desk.clientHeight / row));
     const limit = Math.max(1, Math.floor(innerWidth * .57 / cell));
-    const columns = Math.min(limit, Math.ceil(count / rows));
-    // Phones: if squeezing the rows a little fits every icon, do that. If
-    // not, end the grid on a whole row so no icon is half cut off at the
-    // bottom; the rest scroll into view.
+    let columns = Math.max(1, Math.min(limit, Math.ceil(count / rows)));
+    if (compact && count) {
+      // Keep an open strip for tapping the aquarium. Choose the grid that
+      // gives each shortcut the largest square touch area without scrolling.
+      const available = innerWidth - Math.min(150, Math.max(82, innerWidth * .24)) - 10;
+      let best = 0;
+      for (let n = 1; n <= count; n++) {
+        const size = Math.min(available / n, desk.clientHeight / Math.ceil(count / n));
+        if (size > best) { best = size; columns = n; }
+      }
+      rows = Math.ceil(count / columns);
+      cell = Math.min(82, Math.floor(available / columns));
+      row = Math.min(82, Math.floor(desk.clientHeight / rows));
+      const caption = Math.min(11, Math.max(8, Math.floor(cell / 6)));
+      const art = Math.min(46, cell - 6, row - Math.ceil(caption * 2.26) - 5);
+      desk.style.setProperty('--cell', cell + 'px');
+      desk.style.setProperty('--row', row + 'px');
+      desk.style.setProperty('--art', Math.max(12, art) + 'px');
+      desk.style.setProperty('--caption', caption + 'px');
+    }
     const needed = Math.ceil(count / columns);
     if (!sectioned && needed > rows) {
       const squeezed = Math.floor(desk.clientHeight / needed);
@@ -202,7 +222,7 @@
       }
       else desk.style.maxHeight = rows * row + 'px';
     }
-    // When the icons don't all fit (phones), the To Do folder takes the last
+    // When the icons don't all fit, the To Do folder takes the last
     // spot you can see without scrolling instead of hiding under the taskbar.
     const folder = document.getElementById('todo-folder-shortcut');
     if (folder && !sectioned) {
@@ -218,11 +238,11 @@
     desk.style.overflow = !sectioned && rows * columns < count ? 'auto' : 'visible';
     const taken = sectioned || columns * cell; // how far across the icons reach
     desk.style.width = taken + 'px';
-    const free = innerWidth - taken - 25;
+    const free = innerWidth - taken - (compact ? 15 : 25);
     const width = Math.min(Math.max(150, innerWidth * .23), 315, Math.max(50, free));
-    const right = Math.min(free - width + 7, Math.max(14, innerWidth * .13));
+    const right = compact ? 6 : Math.min(free - width + 7, Math.max(14, innerWidth * .13));
     // Give the centered heading its own row only if the icons reach it.
-    if (title && innerWidth > 650 && reserved !== true) {
+    if (!compact && title && innerWidth > 650 && reserved !== true) {
       const range = document.createRange();
       range.selectNodeContents(title);
       const text = range.getBoundingClientRect();

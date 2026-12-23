@@ -3303,7 +3303,7 @@ body .desktop-app-icons [data-app="space-cadet-pinball"] { display: none; }
 .desktop-icon-museum .desktop-app-icons.is-sectioned { display:block; }
 .desktop-app-icons.is-sectioned > .xp-draggable-icon { position:absolute; left:var(--x); top:var(--y); height:var(--row); justify-content:flex-start; }
 @media (min-width: 651px) {
-  html:is(:not([data-desktop]),[data-desktop=xp]) .desktop-icon-museum .desktop-app-icons:not(.is-sectioned) > [data-app="guestbook"] {
+  html:is(:not([data-desktop]),[data-desktop=xp]) .desktop-icon-museum .desktop-app-icons:not(.is-sectioned):not(.fit-mobile) > [data-app="guestbook"] {
     position: fixed;
     top: 8px;
     right: 10px;
@@ -3487,4 +3487,26 @@ html.xp-busy, html.xp-busy * { cursor: progress !important; }
   25% { color:yellow }
   50% { color:blue }
   75% { color:green }
+}
+
+.desktop-icon-museum .desktop-app-icons.fit-mobile {
+  left: 4px;
+  top: clamp(42px, 8vw, 68px);
+  height: calc(100dvh - var(--xp-taskbar-height) - clamp(42px, 8vw, 68px) - 5px);
+  -webkit-text-size-adjust: 100%;
+}
+.desktop-app-icons.fit-mobile > .xp-draggable-icon {
+  height: var(--row);
+  padding: 1px;
+  gap: 2px;
+  justify-content: flex-start;
+}
+.desktop-app-icons.fit-mobile > .xp-draggable-icon > span:last-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  font: var(--caption)/1.13 Tahoma, sans-serif;
 }
