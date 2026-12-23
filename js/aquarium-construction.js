@@ -287,11 +287,16 @@
     drawing.restore();
   }
 
+  // The lagoon photo has a horizon one third of the way down the glass.
+  function fullLevel() {
+    return document.documentElement?.dataset?.aquarium === 'starlight' ? .33 : 0;
+  }
+
   function tankState() {
     const point = { x: anchor.x / width, y: anchor.y / height };
     const progress = phaseProgress * phaseProgress * (3 - 2 * phaseProgress);
-    const level = damage === 4 ? point.y * progress
-      : damage === 5 ? point.y + (1.05 - point.y) * progress : 0;
+    const level = damage === 4 ? fullLevel() + (point.y - fullLevel()) * progress
+      : damage === 5 ? point.y + (1.05 - point.y) * progress : fullLevel();
     const outlet = { x: point.x, y: point.y };
     return { stage: damage, progress: phaseProgress, level, anchor: point, outlet };
   }
@@ -379,7 +384,7 @@
     const paneProgress = Math.min(1, age / repairPaneMs);
     const fillProgress = Math.max(0, Math.min(1, (age - repairPaneMs) / repairFillMs));
     const fishProgress = Math.max(0, Math.min(1, (age - repairPaneMs - repairFillMs) / repairFishMs));
-    const level = repairStartLevel * (1 - fillProgress * fillProgress * (3 - 2 * fillProgress));
+    const level = fullLevel() + (repairStartLevel - fullLevel()) * (1 - fillProgress * fillProgress * (3 - 2 * fillProgress));
     publishRepair(nextPhase === 'fish' ? 7 : 6, nextPhase === 'fish' ? fishProgress : fillProgress, level);
     drawing.clearRect(0, 0, width, height);
     drawRepairPane(paneProgress, nextPhase === 'pane');

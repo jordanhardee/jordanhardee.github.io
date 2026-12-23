@@ -436,3 +436,17 @@ test('after a knock stops pushing them, fish glide back to their own depth and c
   assert.match(aquarium, /const off = f\.initial\.y - f\.y;/);
   assert.match(aquarium, /const cruise = Math\.abs\(f\.initial\.vx\)/);
 });
+
+test('Starlight Lagoon drains and refills at the island waterline', () => {
+  const h = harness({withFish:true});
+  h.document.documentElement = {dataset:{aquarium:'starlight'}};
+  h.event('aquarium:scene','starlight');
+  h.click(); h.click(); h.click(); h.advance(1200,true);
+  h.click();
+  assert.equal(Number(h.controls.dataset.waterLevel), .33);
+  h.advance(3000,true);
+  assert.ok(Number(h.fishCanvas.dataset.waterLevel) > .33);
+  h.advance(4000,true);
+  h.repair(); h.advance(7500,true);
+  assert.equal(Number(h.fishCanvas.dataset.waterLevel), .33);
+});

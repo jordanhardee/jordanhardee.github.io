@@ -129,30 +129,3 @@ html[data-aquarium=off] :is(.site-aquarium-background,.aquarium-construction-con
   .control-panel .xp-app-header {touch-action:none;cursor:move}
   .xp-taskbar {z-index:10001}
 }
-
-/* Keep the waterline at one third on every screen. */
-html[data-aquarium=starlight] body,
-.dp-tank[data-scene=starlight] {
-  background: linear-gradient(90deg, #00244b80, transparent 36%),
-    #057ca4 url('../assets/aquarium/lagoon.webp') 70% center / max(100vw, 174vh) 100% no-repeat;
-}
-.dp-tank[data-scene=starlight] {background-size:auto,auto 100%}
-html[data-aquarium=starlight] .site-aquarium-background {background:transparent}
-html[data-aquarium=starlight] body::before {
-  content:"";
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  background:url('bg.jpg') repeat 0 0 / 256px 256px;
-  filter:grayscale(1) contrast(1.25);
-  mix-blend-mode:screen;
-  opacity:.47;
-}
-html[data-aquarium=starlight] .site-matrix-background,
-html[data-aquarium=starlight] body::before {
-  mask-image:linear-gradient(transparent 35%, black 49%, black 78%, transparent 99%);
-}
-html[data-aquarium=starlight] .site-matrix-background {opacity:.55}
-html[data-aquarium=starlight] .desktop-app-icons .xp-draggable-icon > span:last-child {
-  text-shadow:0 1px 2px #001327, 0 0 3px #001327, 1px 1px 1px #001327;
-}

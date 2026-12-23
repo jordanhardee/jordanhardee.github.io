@@ -845,7 +845,7 @@
       repair: state.repair || '',
     };
     if (state.stage === 0 || state.stage === 3) {
-      for (const f of fish) Object.assign(f, f.initial, { vy: 0, removed: false, flight: null, restock: null, pose: null, facing: undefined, yaw: undefined });
+      for (const f of fish) Object.assign(f, f.initial, { y: cruisingDepth(f), vy: 0, removed: false, flight: null, restock: null, pose: null, facing: undefined, yaw: undefined });
     } else if (state.stage === 6 && changed) {
       // Lock in which fish actually escaped when repair begins. Survivors stay
       // in the pool while the pane descends and the water rises around them.
@@ -913,14 +913,15 @@
       context.globalAlpha = 1;
     }
 
-    if (drain.stage >= 4 && drain.level > 0) {
+    const full = scene === 'starlight' ? .33 : 0;
+    if (drain.stage >= 4 && drain.level > full) {
       const surface = Math.min(height + 20, drain.level * height);
       // The exposed part loses its cool water tint and becomes slightly brighter.
       const air = context.createLinearGradient(0, 0, 0, height);
       air.addColorStop(0, 'rgba(194, 226, 230, .13)');
       air.addColorStop(1, 'rgba(255, 230, 181, .12)');
       context.fillStyle = air;
-      context.fillRect(0, 0, width, Math.min(height, surface));
+      context.fillRect(0, full * height, width, Math.min(height, surface) - full * height);
       if (surface < height) {
         if (drain.stage === 6) {
           const freshWater = context.createLinearGradient(0, surface, 0, height);
