@@ -16,7 +16,7 @@
     messenger: ['css/messenger.css?v=history-1', 'js/messenger.js?v=one-room-1'],
     'media-player': ['css/player.css?v=rtm-8', 'assets/era/visualizations.js?v=1', 'js/media-player.js?v=rtm-9'],
     savers: ['assets/era/classic.js?v=1', 'js/maze-saver.js?v=1'],
-    jpod: ['css/jpod.css?v=appstore-icons-2', 'js/jpod.js?v=wayback-icons-1'],
+    jpod: ['css/jpod.css?v=appstore-icons-2', 'js/jpod.js?v=historic-camera-roll-1'],
   };
   // Windows that share a bundle.
   const windows = { 'messenger-im': 'messenger' };
