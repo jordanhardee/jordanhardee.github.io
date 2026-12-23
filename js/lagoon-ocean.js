@@ -16,7 +16,7 @@
   const fragment = `
     precision highp float;
     varying vec2 uv;
-    uniform sampler2D day, dusk, dark, dayBase, duskBase, darkBase, flux, wind;
+    uniform sampler2D day, dusk, dark, tones, seabed, flux, wind;
     uniform float t, evening, night, crop, aspect;
     const float sunX = .5955;
 
@@ -37,11 +37,15 @@
       float a = k*dot(p,dir)-sqrt(9.81*k)*(.23*t)+seed;
       return vec3(amp*sin(a),dir*(amp*k*cos(a)));
     }
+    vec3 exposure(vec2 coord){
+      return mix(mix(texture2D(day,coord).rgb,texture2D(dusk,coord).rgb,evening),
+                 texture2D(dark,coord).rgb,night);
+    }
     void main(){
       vec2 p=vec2(.7+(uv.x-.7)*crop,uv.y);
       vec2 q=p;
       float band=1.-smoothstep(.366,.462,p.y);
-      float sand=smoothstep(.91,1.12,p.y+p.x*.39);
+      float sand=smoothstep(.89,1.13,p.y+p.x*.41);
       vec3 sea=vec3(0.);
 
       if(p.y<.322){
@@ -75,12 +79,14 @@
       vec3 light=mix(mix(vec3(.74,.96,1.),vec3(1.,.76,.42),evening),vec3(.61,.84,1.),night);
       float source=mix(mix(.78,sunX,evening),.61,night);
       if(water>0.){
-        // Below the shore the only photographic input is a low-frequency
-        // palette. No full-detail ripples or caustics survive the transition.
-        vec2 palette=vec2(p.x,clamp((p.y-.34)/.66,0.,1.));
-        vec3 base=mix(mix(texture2D(dayBase,palette).rgb,texture2D(duskBase,palette).rgb,evening),
-                      texture2D(darkBase,palette).rgb,night);
-        color=mix(color,base,water);
+        // Keep the original water column and the shafts of light. Fade to
+        // the diffuse color palette before reaching the old seabed highlights.
+        vec2 palette=vec2(p.x,clamp((p.y-.34)/.66,.0625,.9375)/3.);
+        vec3 base=mix(mix(texture2D(tones,palette).rgb,
+                      texture2D(tones,palette+vec2(0.,1./3.)).rgb,evening),
+                      texture2D(tones,palette+vec2(0.,2./3.)).rgb,night);
+        float clearWater=smoothstep(.415,.48,p.y)*(1.-smoothstep(.82,.93,p.y+p.x*.41));
+        color=mix(color,base,water*(1.-clearWater));
         float depth=max(0.,p.y-horizon);
         float distanceX=p.x-source;
         float beam=exp(-abs(distanceX+.105*depth)*4.3);
@@ -105,10 +111,24 @@
           vec2 delta=slopes-vec2(distanceX*1.65,.026-depth*.4);
           float d=dot(delta,delta);
           float facet=smoothstep(-.105,.11,slopes.y);
-          float shine=.14*exp(-d*135.)+.78*exp(-d*1530.);
+          float shine=.14*exp(-d*135.)+.56*exp(-d*1530.);
           // Low-angle sky reflection gives way to transmitted light.
           float fresnel=.28+.72*z*z;
-          color+=water*band*(color*((facet-.5)*.54-.06)
+          // Transport fine surface detail with local wave velocity. Two
+          // staggered samples hand off at zero weight rather than snapping back.
+          float phase=fract(t*.086+.26*gust.x+.08*sin(17.*p.x));
+          float other=fract(phase+.5);
+          vec2 flow=vec2(.024+.016*gust.y,.014+.008*gust.x);
+          vec2 crest=vec2(.02+p.x*.96,.334+depth*.91)
+                    +sea.yz*vec2(.019,.021)+vec2(.001,.048)*sea.x;
+          vec2 a=crest-flow*(phase-.5);
+          vec2 b=crest-flow*(other-.5);
+          a.y=max(.332,a.y);
+          b.y=max(.332,b.y);
+          vec3 detail=mix(exposure(a),exposure(b),smoothstep(.15,.85,abs(phase*2.-1.)));
+          color=mix(color,detail,.91*water*band);
+
+          color+=water*band*(color*((facet-.5)*.32-.035)
             +light*fresnel*(shine+.07*facet*facet));
         }
         // Integrate light scattered along a short underwater sightline.
@@ -127,12 +147,20 @@
           float energy=.48*texture2D(flux,bed).r+.13*(
             texture2D(flux,bed+radius).r+texture2D(flux,bed-radius).r+
             texture2D(flux,bed+radius.yx).r+texture2D(flux,bed-radius.yx).r);
+          // The seabed has a fixed perspective and physical relief. It is
+          // illuminated by the moving flux, never displaced by the waves.
+          vec2 ground=vec2(p.x,clamp((p.y-.51+.17*(p.x-.6))/.58,0.,1.));
+          vec3 albedo=texture2D(seabed,ground).rgb;
+          vec3 tint=mix(mix(vec3(.94,1.,1.),vec3(1.,.84,.63),evening),
+                        vec3(.38,.53,.69),night);
           float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
           float silt=texture2D(wind,bed*.73).r-.5;
-          color+=sand*((grain-.5)*.033+silt*.021);
+          vec3 floorColor=tint*albedo*(.85+.25*(albedo.r-.6));
+          color=mix(color,floorColor,sand*.84);
+          color+=sand*((grain-.5)*.023+silt*.012);
           float lit=sand*(.54+.46*beam);
-          color*=1.-.27*lit;
-          color+=lit*light*(energy*.47+energy*energy*.17);
+          color*=1.-.12*lit;
+          color+=lit*light*(energy*.39+energy*energy*.14);
         }
       }
       color=mix(color,vec3(0.,.141,.294),.5*max(0.,1.-uv.x/.36));
@@ -169,7 +197,7 @@
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
-    gl.uniform1i(gl.getUniformLocation(program,['day','dusk','dark','dayBase','duskBase','darkBase'][i]),i);
+    gl.uniform1i(gl.getUniformLocation(program,['day','dusk','dark','tones','seabed'][i]),i);
   }
   // Forward-project a periodic grid of rays through the wave field. A
   // converging bundle hits fewer texels and forms a bright caustic. Bilinear
@@ -209,15 +237,16 @@
   }
   function prepareLight(images){
     const small=document.createElement('canvas');
-    small.width=24; small.height=8;
+    small.width=24; small.height=24;
     const ctx=small.getContext('2d');
     ctx.imageSmoothingQuality='high';
-    images.forEach((image,i)=>{
+    images.slice(0,3).forEach((image,i)=>{
       // Area-average only underwater pixels, excluding the sky and island.
       const cut=Math.ceil(image.height*.34);
-      ctx.drawImage(image,0,cut,image.width,image.height-cut,0,0,small.width,small.height);
-      upload(small,i+3);
+      ctx.drawImage(image,0,cut,image.width,image.height-cut,0,i*8,small.width,8);
     });
+    upload(small,3);
+    upload(images[3],4);
     // Seed once so ripples stay coherent across frames and scene changes.
     const wind=new Uint8Array(128*128*4);
     let seed=7381;
@@ -268,13 +297,13 @@
       loading=true;
       try {
         if(!setup()){ failed=true; return; }
-        const images=await Promise.all(['lagoon','sunset','moonlight'].map(async name=>{
+        const images=await Promise.all(['lagoon','sunset','moonlight','sand'].map(async name=>{
           const img=new Image();
           img.src='assets/aquarium/'+name+'.webp';
           await img.decode();
           return img;
         }));
-        images.forEach(upload);
+        images.slice(0,3).forEach(upload);
         prepareLight(images);
         ready=true;
       } catch {failed=true;}
