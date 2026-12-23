@@ -9,7 +9,7 @@ html[data-luna] :is(.xp-tray time,.xp-tray-music,.xp-task-button){color:var(--in
 html[data-luna] .xp-task-button {background:none;box-shadow:none;border:0 solid transparent;border-image:var(--TaskBandButton-1) 5 fill / 5px}
 html[data-luna] .xp-task-button.is-open {border-image-source:var(--TaskBandButton-3)}
 html[data-luna] .xp-task-button:hover {filter:brightness(1.09)}
-html[data-luna] :is(.xp-start-menu,.xp-floating-window,.xp-app-window,.hn-panel,.intel-panel,.apod-panel,.office-panel){border-color:var(--edge)}
+html[data-luna] :is(.xp-start-menu,.xp-floating-window,.xp-app-window,.hn-panel,.intel-panel,.office-panel){border-color:var(--edge)}
 html[data-luna] .xp-start-menu {background:var(--edge)}
 html[data-luna] .xp-start-menu .xp-menu-user {background:var(--StartUserPanel) center/100% 100%;box-shadow:none}
 html[data-luna] .xp-menu-user-name {color:var(--title);text-shadow:1px 1px 2px var(--shadow)}
@@ -22,11 +22,11 @@ html[data-luna] .xp-start-menu .xp-menu-side {
 html[data-luna] .xp-start-menu .xp-menu-bottom {background:var(--StartPanelLogoffBackground) center/100% 100%;color:var(--title)}
 html[data-luna] .xp-start-menu .xp-menu-item:is(:hover,:focus-visible) {background:var(--active)}
 html[data-luna] .xp-menu-item strong,html[data-luna] .xp-task-label {font-size:var(--luna-size)}
-html[data-luna] :is(.xp-app-header,.hn-header,.office-header,.intel-header,.apod-header),.dp-heading,.dp-sample strong,.dp-inactive {
+html[data-luna] :is(.xp-app-header,.hn-header,.office-header,.intel-header),.dp-heading,.dp-sample strong,.dp-inactive {
  background:none;border-image:var(--FrameCaption-1) 6 8 fill / 6px 8px;
  color:var(--title);text-shadow:1px 1px 1px var(--shadow);box-shadow:none;border-color:var(--edge);
 }
-html[data-luna] :is(.xp-app-header,.hn-header,.office-header,.intel-header,.apod-header) h2 {color:var(--title);text-shadow:1px 1px 1px var(--shadow);font-size:calc(var(--luna-size) + 2px)}
+html[data-luna] :is(.xp-app-header,.hn-header,.office-header,.intel-header) h2 {color:var(--title);text-shadow:1px 1px 1px var(--shadow);font-size:calc(var(--luna-size) + 2px)}
 html[data-luna] .xp-window-controls button,.dp-heading button {border:none;box-shadow:none;background:var(--CaptionButton-1) center/100% 100%;color:white}
 html[data-luna] .xp-window-controls button.xp-close,#dp-close {background-image:var(--CloseButton-1)}
 html[data-luna] .xp-window-controls button:hover,.dp-heading button:hover {filter:brightness(1.13)}

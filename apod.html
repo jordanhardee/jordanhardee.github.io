@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Astronomy Picture of the Day</title>
+  <link rel="icon" href="assets/xp-icons/apod.svg">
+  <!-- Opened by the desktop's Internet Explorer (js/internet-explorer.js). NASA's
+       own page refuses to load inside another site, so this one shows the same
+       daily picture from NASA's public feed, dressed like the 1995 original. -->
+  <style>
+    body { max-width:960px; margin:0 auto; padding:14px 16px 30px; background:#f4f4ff; color:#000; font:16px/1.4 "Times New Roman",Times,serif; text-align:center; }
+    h1 { margin:6px 0 4px; font-size:31px; line-height:1.15; }
+    h2 { margin:14px 0 2px; font-size:19px; }
+    p { margin:8px 0; }
+    a { color:#00f; }
+    a:visited { color:#7f0f9f; }
+    figure { position:relative; margin:16px 0 8px; }
+    figure img { display:block; max-width:100%; max-height:82vh; margin:0 auto; border:0; }
+    figure img[hidden] { display:none; }
+    .is-video::after { content:"\25B6"; position:absolute; top:50%; left:50%; width:74px; padding-left:6px; margin:-37px 0 0 -40px; border:3px solid #fff; border-radius:50%; background:#000a; color:#fff; font:32px/74px Arial,sans-serif; pointer-events:none; }
+    #apod-explanation { max-width:740px; margin:18px auto; text-align:left; }
+    nav { margin-top:18px; padding-top:10px; border-top:2px groove #ddd; }
+    nav button { padding:0; border:0; background:none; color:#00f; font:inherit; text-decoration:underline; cursor:pointer; }
+    nav button:disabled { color:#666; text-decoration:none; cursor:default; }
+  </style>
+</head>
+<body>
+  <h1>Astronomy Picture of the Day</h1>
+  <p id="apod-date"></p>
+  <figure id="apod-visual">
+    <a id="apod-image-link" href="https://science.nasa.gov/apod/" target="_blank" rel="noopener noreferrer"><img id="apod-image" alt="" hidden></a>
+    <p id="apod-message" role="status">Contacting NASA…</p>
+  </figure>
+  <h2 id="apod-title"></h2>
+  <p id="apod-credit"></p>
+  <p id="apod-explanation"></p>
+  <nav aria-label="Pictures by day">
+    <button id="apod-older" type="button">&lt; Previous day</button> |
+    <a id="apod-source" href="https://science.nasa.gov/apod/" target="_blank" rel="noopener noreferrer">View at NASA</a> |
+    <a href="https://science.nasa.gov/apod/archive/" target="_blank" rel="noopener noreferrer">Archive</a> |
+    <button id="apod-newer" type="button" disabled>Next day &gt;</button>
+  </nav>
+  <script src="js/apod.js?v=moon-1"></script>
+</body>
+</html>

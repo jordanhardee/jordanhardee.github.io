@@ -158,7 +158,7 @@ test('visible retreat increases with taps, while one angry fish charges', () => 
 });
 test('cursor bite activates an input shield and releases it when the heist ends', () => {
   const source = readFileSync(new URL('../js/aquarium-background.js', import.meta.url), 'utf8');
-  assert.match(source, /const STEAL_AT = 6/);
+  assert.match(source, /const STEAL_AT = ANNOYED_AT \+ 1/);
   assert.match(source, /if \(f !== grudge\.fish\) return false/);
   assert.match(source, /window\.sparkleHeld = true;[^\n]*\n\s*lockCursorInput\(\)/);
   assert.match(source, /grudge\.heist = null;\s*unlockCursorInput\(\)/);
@@ -166,7 +166,7 @@ test('cursor bite activates an input shield and releases it when the heist ends'
   assert.doesNotMatch(source, /updateAnnoyedSchool/);
 });
 test('compact feed windows are fixed above desktop shortcuts and below the taskbar', () => {
-  assert.match(css, /:is\(\.intel-panel, \.hn-panel, \.apod-panel, \.office-panel\):not\(:fullscreen\):not\(\.module-is-expanded\)\s*\{[^}]*position: fixed;[^}]*aspect-ratio: auto;[^}]*z-index: 9999;/s);
+  assert.match(css, /:is\(\.intel-panel, \.hn-panel, \.office-panel\):not\(:fullscreen\):not\(\.module-is-expanded\)\s*\{[^}]*position: fixed;[^}]*aspect-ratio: auto;[^}]*z-index: 9999;/s);
 });
 
 test('three taps break the glass and the separate repair button stops the waterfall and allows replay', () => {

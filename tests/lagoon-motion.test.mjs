@@ -71,3 +71,21 @@ test('lagoon renderer and motion fallback track the glass through collapse and r
     assert.equal(values['--lagoon-level'],expected*100+'%');
   }
 });
+
+test('the tray slider overrides the time of day until it is handed back to the clock',()=>{
+  const node=()=>({hidden:true,disabled:true,value:'',on:{},attrs:{},
+    addEventListener(type,fn){this.on[type]=fn},setAttribute(k,v){this.attrs[k]=v},focus(){},contains:()=>false});
+  const nodes=Object.fromEntries(['toggle','popup','slider','readout','reset'].map(id=>['xp-time-'+id,node()]));
+  const vars={};
+  class Clock { getHours(){return 12} getMinutes(){return 0} }
+  vm.runInNewContext(read('js/lagoon-clock.js'),{Date:Clock,setInterval(){},document:{
+    documentElement:{style:{setProperty:(k,v)=>vars[k]=v}},getElementById:id=>nodes[id],addEventListener(){}}});
+  const {'xp-time-toggle':toggle,'xp-time-popup':popup,'xp-time-slider':slider,'xp-time-readout':readout,'xp-time-reset':reset}=nodes;
+  assert.deepEqual([vars['--dusk'],vars['--night'],slider.value],[0,0,'720']);
+  toggle.on.click();
+  assert.equal(popup.hidden,false);
+  slider.value='1380'; slider.on.input();
+  assert.deepEqual([vars['--night'],readout.textContent,reset.disabled],[1,'11:00 PM',false]);
+  reset.on.click();
+  assert.deepEqual([vars['--night'],readout.textContent,reset.disabled],[0,'12:00 PM',true]);
+});

@@ -144,9 +144,9 @@
 
   // ---------- Tapping on the glass ----------
   // A click on the empty desktop is a tap on the aquarium glass. The nearest
-  // fish takes it personally: a yellow "!" and a sharp piano ding, and he
+  // fish takes it personally: one yellow "!" with one sharp piano ding, and he
   // charges the spot. All other nearby fish gently move away from the tap.
-  // Keep tapping and he bites the mouse pointer and drags it
+  // Tap again after that and he bites the mouse pointer and drags it
   // off the screen while you tug back. (The real pointer is hidden and a
   // stand-in arrow is drawn in his mouth; it comes back a moment later.)
   const mouse = { x: 0, y: 0 };
@@ -161,7 +161,59 @@
     if (audio.state === 'suspended') audio.resume().catch(() => {});
     return audio;
   }
+  // A knuckle on aquarium glass. A hard, very short contact sets the pane
+  // ringing at unevenly spaced pitches (a plate, not a string), and the water
+  // behind it swallows the ring within a few hundredths of a second. The pitch
+  // stays put: a falling pitch is what makes a knock sound like a drum.
+  // [frequency in Hz, loudness, decay time in seconds]
+  const PANE = [
+    [318, .34, .017], [874, .42, .024], [1535, .72, .030], [2390, 1, .034],
+    [3475, .80, .028], [4730, .52, .021], [6390, .32, .014], [8240, .17, .009],
+  ];
+  function renderKnock(rate) {
+    const samples = new Float32Array(Math.floor(rate * .22));
+    // No two taps land on quite the same spot: vary which pitches speak up.
+    const size = 1 + (Math.random() - .5) * .05;
+    for (const [hz, level, decay] of PANE) {
+      if (hz * size > rate * .45) continue;
+      const loud = level * (.7 + Math.random() * .6);
+      const turn = 2 * Math.PI * hz * size * (1 + (Math.random() - .5) * .012) / rate;
+      for (let i = 0; i < samples.length; i++) samples[i] += loud * Math.sin(turn * i) * Math.exp(-i / rate / decay);
+    }
+    // The contact itself: under two milliseconds of bright scratch.
+    let last = 0;
+    for (let i = 0; i < rate * .006 && i < samples.length; i++) {
+      const white = Math.random() * 2 - 1;
+      samples[i] += (white - last) * 1.1 * Math.exp(-i / rate / .0009);
+      last = white;
+    }
+    let peak = 0;
+    for (const value of samples) peak = Math.max(peak, Math.abs(value));
+    for (let i = 0; i < samples.length; i++) samples[i] *= Math.min(1, i / (rate * .0002)) / (peak || 1);
+    return samples;
+  }
+  const knocks = []; // a few different taps, made once each and reused
+  let lastKnock = -1;
   function knock() {
+    const ac = sound();
+    if (!ac) return;
+    let pick = Math.floor(Math.random() * 5);
+    if (pick === lastKnock) pick = (pick + 1) % 5;
+    lastKnock = pick;
+    if (!knocks[pick]) {
+      const samples = renderKnock(ac.sampleRate);
+      knocks[pick] = ac.createBuffer(1, samples.length, ac.sampleRate);
+      knocks[pick].getChannelData(0).set(samples);
+    }
+    const source = ac.createBufferSource();
+    const gain = ac.createGain();
+    gain.gain.value = .42 + Math.random() * .08;
+    source.buffer = knocks[pick];
+    source.connect(gain).connect(ac.destination);
+    source.start(ac.currentTime);
+  }
+  // The animated cursor popping loose from his teeth.
+  function pop() {
     const ac = sound();
     if (!ac) return;
     const now = ac.currentTime;
@@ -297,7 +349,7 @@
   // Shaken loose: it flies off, tumbling, and falls off the bottom of the screen.
   let fall = null;
   function popOff(x, y, side, angle) {
-    knock();
+    pop();
     fall = { x, y, vx: -side * (140 + Math.random() * 120), vy: -420, angle, spin: -side * (540 + Math.random() * 360), last: performance.now() };
     const step = nowMs => {
       if (!fall) return;
@@ -481,10 +533,11 @@
   // Every tap knocks, but only a quick burst of taps bothers a fish: each
   // tap has to come within RAPID seconds of the one before, or the streak
   // starts over. The third rapid tap annoys the nearest fish ("!" and a
-  // ding, and he charges the glass); keep rapping and the sixth gets the
-  // pointer stolen. Slow, occasional taps never add up.
+  // ding, once, and he charges the glass). That's the warning: one more tap
+  // while he's still glaring gets the pointer stolen. Slow, occasional taps
+  // never add up.
   const ANNOYED_AT = 3;
-  const STEAL_AT = 6;
+  const STEAL_AT = ANNOYED_AT + 1;
   const RAPID = .7;
   function tapGlass(event) {
     if (scene === 'off' || drain.stage !== 0) return;
@@ -498,7 +551,8 @@
     mouse.x = event.clientX; mouse.y = event.clientY;
     const now = performance.now() / 1000;
     const px = event.clientX / width, py = event.clientY / height;
-    if (now - grudge.lastTap > RAPID) { grudge.taps = 0; grudge.fish = null; grudge.target = null; }
+    const glaring = grudge.target && now < grudge.target.until;
+    if (now - grudge.lastTap > RAPID && !glaring) { grudge.taps = 0; grudge.fish = null; grudge.target = null; }
     grudge.lastTap = now;
     grudge.taps++;
     if (grudge.taps < ANNOYED_AT) return;
@@ -507,9 +561,11 @@
         .sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py))[0] || null;
     }
     if (!grudge.fish) return;
-    grudge.bangAt = now;
-    grudge.target = { x: px, y: py, until: now + 2.4 };
-    try { ding(); } catch { /* Audio is optional. */ }
+    if (grudge.taps === ANNOYED_AT) {
+      grudge.bangAt = now;
+      grudge.target = { x: px, y: py, until: now + 2.4 };
+      try { ding(); } catch { /* Audio is optional. */ }
+    }
     if (grudge.taps >= STEAL_AT && !reducedMotion) {
       // With a mouse he steals the pointer; on a touch screen there's no
       // pointer, so he comes at the glass head-on and bites the finger.
@@ -991,7 +1047,7 @@
       }
       const angry = grudge.fish;
       const since = performance.now() / 1000 - grudge.bangAt;
-      if (angry && !angry.removed && (since < 1.6 || grudge.heist?.phase === 'charge')) {
+      if (angry && !angry.removed && since < 1.6) {
         const { h } = fishGeometry(angry);
         const pop = Math.min(1, since / .12);
         const x = angry.x * width;

@@ -101,3 +101,18 @@ test('The Bitcoin v0.1 desktop icon rickrolls in a new tab', () => {
   assert.equal(icon.readUInt32BE(16), 48);
   assert.match(html, /<h3>Bitcoin desktop icon<\/h3>[\s\S]*?Satoshi Nakamoto[\s\S]*?MIT License/);
 });
+
+test('CyberChef, NASA APOD and Stellarium open in Internet Explorer instead of their own windows', () => {
+  for (const name of ['cyberchef', 'nasa-apod', 'stellarium']) {
+    assert.doesNotMatch(html, new RegExp(`data-window="${name}"`));
+    assert.match(html, new RegExp(`data-open-window="${name}"`));
+  }
+  assert.match(script, /cyberchef: \{ url: new URL\('cyberchef-mobile\/index\.html'/);
+  assert.match(script, /'nasa-apod': \{ url: new URL\('apod\.html'/); // NASA refuses to be framed
+  assert.match(script, /url: 'https:\/\/stellarium\.com\/sky\/'/); // stellarium-web.org only redirects there now
+  const page = readFileSync(new URL('../apod.html', import.meta.url), 'utf8');
+  assert.match(page, /js\/apod\.js/);
+  for (const id of ['message', 'image', 'image-link', 'title', 'date', 'credit', 'explanation', 'visual', 'source', 'older', 'newer']) {
+    assert.match(page, new RegExp(`id="apod-${id}"`));
+  }
+});

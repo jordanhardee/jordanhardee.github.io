@@ -9,10 +9,6 @@
   const programList = document.getElementById('xp-program-list');
   const menuHome = document.getElementById('xp-menu-home');
   const menuDismiss = document.getElementById('xp-menu-dismiss');
-  const chefFrame = document.getElementById('cyberchef-frame');
-  const chefLoading = document.getElementById('cyberchef-loading');
-  const skyFrame = document.getElementById('stellarium-frame');
-  const skyLoading = document.getElementById('stellarium-loading');
   const hackButton = document.getElementById('xp-hack-planet');
   const hackOverlay = document.getElementById('xp-hack-video-overlay');
   const hackVideo = document.getElementById('xp-hack-video');
@@ -263,17 +259,5 @@
       showMenu(false);
       start.focus();
     }
-  });
-
-  // CyberChef downloads nothing until someone explicitly opens its window.
-  chefFrame?.addEventListener('load', () => {
-    if (chefLoading && chefFrame.getAttribute('src')) chefLoading.hidden = true;
-  });
-  skyFrame?.addEventListener('load', () => {
-    if (skyLoading && skyFrame.getAttribute('src')) skyLoading.hidden = true;
-  });
-  document.addEventListener('xp:closed', event => {
-    if (event.detail?.window === 'cyberchef' && chefLoading) chefLoading.hidden = false;
-    if (event.detail?.window === 'stellarium' && skyLoading) skyLoading.hidden = false;
   });
 })();

@@ -23,6 +23,15 @@
   const protocols = new Set(['gemini:', 'gopher:', 'finger:', 'spartan:', 'text:', 'nex:', 'scroll:']);
   const MAX_TABS = 12;
   const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
+  // Desktop apps that are really web pages: their icons open an Internet Explorer
+  // tab. NASA doesn't let other sites frame its own APOD page, so apod.html
+  // shows NASA's daily feed instead.
+  const APPS = {
+    cyberchef: { url: new URL('cyberchef-mobile/index.html', document.baseURI).href, title: 'CyberChef' },
+    'nasa-apod': { url: new URL('apod.html', document.baseURI).href, title: 'Astronomy Picture of the Day' },
+    stellarium: { url: 'https://stellarium.com/sky/', title: 'Stellarium Web', allow: 'fullscreen; geolocation' },
+  };
+  const appFor = url => Object.values(APPS).find(app => app.url === url);
   const tabs = [];
   let active = null;
   let lastLoaded = null;
@@ -49,6 +58,7 @@
   const isOwnSite = url => { try { return new URL(url).origin === window.location.origin; } catch { return false; } };
   function titleFor(url) {
     if (url === home) return 'SmolNet Portal';
+    if (appFor(url)) return appFor(url).title;
     try {
       const parsed = new URL(url);
       if (isPortal(url)) return `SmolNet: ${parsed.pathname.split('/')[2] || 'Portal'}`;
@@ -128,6 +138,10 @@
     tab.pending = 1;
     tab.inFrame = 0;
     tab.goingBack = false;
+    // This site's own pages (CyberChef) may save files and ask questions. These
+    // apply from the next page load, so set them before it starts.
+    tab.frame.setAttribute('sandbox', isOwnSite(url) ? `${SANDBOX} allow-downloads allow-modals` : SANDBOX);
+    tab.frame.setAttribute('allow', appFor(url)?.allow || 'fullscreen');
     tab.frame.src = url;
     tab.label.textContent = titleFor(url);
     tab.select.title = url;
@@ -169,7 +183,7 @@
     if (external) external.href = active.url;
     if (backButton) backButton.disabled = !canGoBack(active);
     if (info) {
-      const show = !isPortal(active.url) && !isOwnSite(active.url) && !active.infoDismissed;
+      const show = !isPortal(active.url) && !isOwnSite(active.url) && !appFor(active.url) && !active.infoDismissed;
       info.hidden = !show;
       if (show && infoOpen) infoOpen.href = active.url;
     }
@@ -235,8 +249,18 @@
     return true;
   }
   document.addEventListener('ie:open-url', event => openInExplorer(event.detail?.url));
+  // CyberChef, NASA APOD and Stellarium: go to the tab if it's already open.
+  document.addEventListener('xp:open-window', event => {
+    const name = event.detail?.window;
+    if (!Object.hasOwn(APPS, name || '')) return;
+    const { url } = APPS[name];
+    const open = tabs.find(tab => tab.url === url);
+    if (!open || panel?.classList.contains('module-closed')) { openInExplorer(url); return; }
+    activate(open);
+    document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: 'internet-explorer' } }));
+  });
 
-  // Links in the desktop's app windows (Hacker News, NASA APOD, CyberChef, the
+  // Links in the desktop's app windows (Hacker News, the
   // news feeds and the rest) open as Internet Explorer tabs. Ctrl/⌘/Shift or a
   // middle click still opens a real browser tab; Biblio keeps its own window.
   const keepOwnLinks = new Set(['internet-explorer', 'biblio']);

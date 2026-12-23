@@ -2,7 +2,7 @@
 // iPhone Safari may reject arbitrary-element fullscreen, so provide a
 // viewport-filling overlay with the same visible exit control instead.
 (function () {
-  const modules = [...document.querySelectorAll('[data-window].intel-panel, [data-window].hn-panel, [data-window].apod-panel, [data-window].office-panel, [data-window].xp-app-window')];
+  const modules = [...document.querySelectorAll('[data-window].intel-panel, [data-window].hn-panel, [data-window].office-panel, [data-window].xp-app-window')];
   const taskButtons = new Map([...document.querySelectorAll('.xp-task-button')].map(button => [button.dataset.window, button]));
   const casinoApps = new Set(['blackjack', 'brainrot-slots']);
   const casinoGate = document.getElementById('casino-gate');
@@ -19,9 +19,7 @@
     const names = {
       'threat-intel': 'Cyber Threat Wire',
       'hacker-news': 'Hacker News',
-      'nasa-apod': 'NASA APOD',
       'daily-office': 'Daily Office',
-      'cyberchef': 'CyberChef',
       'internet-explorer': 'Internet Explorer',
       biblio: 'Biblio',
       'cursor-phreak': 'CursorPhreak',
@@ -45,7 +43,6 @@
       'unit-converter': 'Unit Converter',
       'graph-calculator': 'Graphing Calculator',
       'fractal-explorer': 'Fractal Explorer',
-      'stellarium': 'Stellarium Web',
       'wikipedia-featured': 'Wikipedia Article of the Day',
       'news': 'News',
       'about': 'About Me',

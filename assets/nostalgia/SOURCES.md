@@ -58,7 +58,7 @@ All images on the desktop are sourced from identifiable historical app art, arch
 
 ## Hardee Media Player and screensavers
 
-- The media player skin, its visualizations ("Spectrum Bars", "Scope Ribbon", "Plasma Tunnel", "Starburst", "Water Rings") and "Aquarium Groove" (a tune synthesized live in the browser) are original. It also plays the two tracks the site already streams from archive.org and the local Holy Moly clip.
+- The media player skin, its visualizations ("Spectrum Bars", "Scope Ribbon", "Plasma Tunnel", "Starburst", "Water Rings") are original. It also plays the two tracks the site already streams from archive.org and the local Holy Moly clip.
 - The screensavers ("plumbing", "warp", "lines", "bounce") are original takes on classic 1998–2004 screensaver effects; no Windows logos.
 
 ## Aquarium

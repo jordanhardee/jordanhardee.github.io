@@ -633,7 +633,7 @@
     tap.removeAttribute('aria-disabled');
     tap.setAttribute('aria-label', 'Tap the cracked aquarium glass');
     tap.title = 'Tap the cracked glass';
-    status.textContent = hasEmptied ? 'Aquarium refilled and fish restored. A FISH MURDERER sign now stands under the construction sign.' : 'Aquarium glass repaired.';
+    status.textContent = hasEmptied ? 'Aquarium refilled and fish restored. A FISH MURDERER sign now stands by the Start menu.' : 'Aquarium glass repaired.';
     stopWaterSound();
   }
 

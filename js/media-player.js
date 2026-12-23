@@ -1,6 +1,5 @@
 // Windows Media Player for XP, browser recreation. Visualizations are drawn
-// from a Web Audio analyser. "Aquarium Groove" is an original tune synthesized
-// in the browser, so there is always something the pictures can react to.
+// from a Web Audio analyser, or improvised when a track can't be analysed.
 (function () {
   'use strict';
 
@@ -20,7 +19,6 @@
   const volume = $('media-volume');
 
   const TRACKS = [
-    { title: 'Aquarium Groove', artist: 'Live synthesizer', synth: true, length: 96 },
     { title: 'File Select', artist: 'Super Mario 64', src: 'https://archive.org/download/super-mario-64-soundtrack/Super%20Mario%2064%20%28Soundtrack%29/1-18%20File%20Select.mp3' },
     { title: 'Voodoo People', artist: 'The Prodigy', src: 'https://archive.org/download/prodigydisco_202004/The%20Prodigy/The%20Prodigy/1994%20-%20The%20Prodigy%20-%20Voodoo%20People/01.%20The%20Prodigy%20-%20Voodoo%20People.mp3' },
     { title: 'Holy Moly', artist: 'Floppa Friday', src: 'assets/floppa-friday/holy-moly.mp3' },
@@ -89,7 +87,6 @@
   let mediaEl = null;
   let mediaSource = null;
   let analysedMedia = true;
-  let synth = null;
   let frame = 0;
 
 
@@ -187,7 +184,6 @@
   }
 
   function stopAll() {
-    if (synth) { synth.stop(); synth = null; }
     if (mediaEl) { mediaEl.pause(); }
   }
 
@@ -200,11 +196,9 @@
     root.classList.toggle('has-video', !!track.video);
     if (track.video) $('media-playing').click();
     $('media-status').textContent = 'Ready';
-    if (!track.synth) {
-      if (mediaEl) { mediaEl.removeAttribute('src'); mediaEl.load(); }
-      makeMedia(true);
-      mediaEl.src = track.src;
-    }
+    if (mediaEl) { mediaEl.removeAttribute('src'); mediaEl.load(); }
+    makeMedia(true);
+    mediaEl.src = track.src;
     updateTime();
   }
 
@@ -262,34 +256,20 @@
     if (tray?.getAttribute('aria-pressed') === 'true') tray.click();
   }
 
-  function ensureSynth() {
-    ensureAudio();
-    if (!synth) synth = groove(audioCtx, master, TRACKS[current].length, () => { synth = null; ended(); });
-  }
-
   function play() {
     ensureAudio();
     audioCtx?.resume?.();
     quietOtherMusic();
-    const track = TRACKS[current];
-    if (track.synth) {
-      ensureSynth();
-      synth.play();
-      setPlaying(true);
-    } else {
-      if (!mediaEl) load(current);
-      mediaEl.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-    }
+    if (!mediaEl) load(current);
+    mediaEl.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }
 
   function pause() {
-    if (synth) synth.pause();
     if (mediaEl) mediaEl.pause();
     setPlaying(false);
   }
 
   function stop() {
-    if (synth) { synth.stop(); synth = null; }
     if (mediaEl) { mediaEl.pause(); try { mediaEl.currentTime = 0; } catch { /* not loaded */ } }
     setPlaying(false);
     root.classList.remove('paused');
@@ -303,8 +283,6 @@
     return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   }
   function position() {
-    const track = TRACKS[current];
-    if (track.synth) return { now: synth ? synth.time() : 0, total: track.length };
     return { now: mediaEl?.currentTime || 0, total: mediaEl?.duration || 0 };
   }
   function updateTime() {
@@ -324,8 +302,7 @@
     seeking = false;
     const { total } = position();
     const target = seek.value / 1000 * total;
-    if (TRACKS[current].synth) { ensureSynth(); synth.seek(target); }
-    else if (mediaEl && total) mediaEl.currentTime = target;
+    if (mediaEl && total) mediaEl.currentTime = target;
     updateTime();
   });
   function nudge(seconds) {
@@ -393,89 +370,6 @@
     startLoop();
   });
 
-  // ---------- Original synth tune: "Aquarium Groove" ----------
-  function groove(ac, out, length, onEnd) {
-    const bpm = 112;
-    const step = 60 / bpm / 4; // sixteenth notes
-    const chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]; // Am F C G
-    const lead = [76, null, 72, 74, 76, null, 79, null, 77, 76, 74, null, 72, null, 74, 76,
-      72, null, 69, 72, 74, null, 72, null, 71, null, 67, 69, 71, null, 74, null];
-    const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-    let index = 0;
-    let nextTime = 0;
-    let timer = 0;
-    let startedAt = 0;
-    let offset = 0;
-    let running = false;
-    const noise = (() => {
-      const buffer = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      return buffer;
-    })();
-    function note(type, f, t, dur, vol, glide) {
-      const o = ac.createOscillator();
-      const g = ac.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(f, t);
-      if (glide) o.frequency.exponentialRampToValueAtTime(glide, t + dur);
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(vol, t + .008);
-      g.gain.exponentialRampToValueAtTime(.0008, t + dur);
-      o.connect(g).connect(out);
-      o.start(t);
-      o.stop(t + dur + .02);
-    }
-    function hat(t, vol) {
-      const s = ac.createBufferSource();
-      s.buffer = noise;
-      const f = ac.createBiquadFilter();
-      f.type = 'highpass';
-      f.frequency.value = 7000;
-      const g = ac.createGain();
-      g.gain.setValueAtTime(vol, t);
-      g.gain.exponentialRampToValueAtTime(.001, t + .05);
-      s.connect(f).connect(g).connect(out);
-      s.start(t);
-      s.stop(t + .06);
-    }
-    function schedule(i, t) {
-      const bar = Math.floor(i / 16) % 4;
-      const s16 = i % 16;
-      const chord = chords[bar];
-      if (s16 % 4 === 0) note('sine', 150, t, .22, .55, 45); // kick
-      if (s16 === 4 || s16 === 12) { hat(t, .22); note('triangle', 220, t, .09, .12, 120); } // snare
-      if (s16 % 2 === 1) hat(t, .07);
-      if (s16 % 4 === 0 || s16 === 10) note('square', hz(chord[0] - 24), t, step * 1.8, .09);
-      note('triangle', hz(chord[s16 % 3] + 12), t, step * .9, .045);
-      const melody = lead[(Math.floor(i / 2)) % lead.length];
-      if (i % 2 === 0 && melody && Math.floor(i / 64) % 2 === 1) note('square', hz(melody), t, step * 1.7, .05);
-    }
-    function pump() {
-      while (nextTime < ac.currentTime + .12) {
-        if (index * step >= length) { stop(); onEnd?.(); return; }
-        schedule(index, nextTime);
-        index += 1;
-        nextTime += step;
-      }
-    }
-    function play() {
-      if (running) return;
-      running = true;
-      nextTime = ac.currentTime + .05;
-      startedAt = nextTime - index * step;
-      timer = window.setInterval(pump, 25);
-      pump();
-    }
-    function pause() { running = false; window.clearInterval(timer); offset = index * step; }
-    function stop() { running = false; window.clearInterval(timer); }
-    return {
-      play, pause, stop,
-      time: () => (running ? Math.max(0, ac.currentTime - startedAt) : offset || index * step),
-      seek: s => { offset = s; index = Math.max(0, Math.floor(s / step)); if (running) { nextTime = ac.currentTime + .05; startedAt = nextTime - index * step; } },
-    };
-  }
-
   // ---------- Visualizations ----------
   let W = 1;
   let H = 1;
@@ -491,7 +385,7 @@
   resize();
 
   function sample(now) {
-    const audible = playing && analyser && (TRACKS[current].synth || analysedMedia);
+    const audible = playing && analyser && analysedMedia;
     if (audible) {
       analyser.getByteFrequencyData(freq);
       analyser.getByteTimeDomainData(wave);

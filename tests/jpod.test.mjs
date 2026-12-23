@@ -122,7 +122,7 @@ test('the media player and screensavers are wired in', () => {
   assert.match(html, /data-window="media-player"/);
   assert.match(html, /data-open-window="media-player"/);
   assert.match(media, /createAnalyser\(\)/);
-  assert.match(media, /function groove\(/);
+  assert.doesNotMatch(media, /Aquarium Groove|synth/);
   assert.match(saver, /const IDLE_MS = 5 \* 60 \* 1000;/);
   assert.match(saver, /\['pointerdown', 'keydown', 'wheel', 'touchstart'\]/);
   assert.doesNotMatch(saver, /'mousemove'|'pointermove'/);

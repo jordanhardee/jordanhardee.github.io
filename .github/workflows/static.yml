@@ -129,7 +129,7 @@ jobs:
             --exclude='/assets/aquascape.png' --exclude='/assets/fish-atlas.png' \
             "$GITHUB_WORKSPACE/" "$SITE_DIR/"
           # Confirm the replacement media and bundled apps are present.
-          for file in index.html CNAME css/style.css js/release-cats.js assets/cats/happy.mp4 assets/cats/hands-transparent.webp assets/cats/feeding-transparent.webp assets/cats/giphy-transparent.webp assets/cats/hilarious-transparent.webp assets/cats/jump-transparent.webp assets/aquascape.webp assets/fish-atlas.webp assets/fish-atlas-clean.webp cyberchef-mobile/index.html ruffle/ruffle.js assets/doom/doom1.wad pinball.html assets/pinball/SpaceCadetPinball.wasm assets/pinball/SpaceCadetPinball.data data/news.json; do
+          for file in index.html apod.html CNAME css/style.css js/release-cats.js assets/cats/happy.mp4 assets/cats/hands-transparent.webp assets/cats/feeding-transparent.webp assets/cats/giphy-transparent.webp assets/cats/hilarious-transparent.webp assets/cats/jump-transparent.webp assets/aquascape.webp assets/fish-atlas.webp assets/fish-atlas-clean.webp cyberchef-mobile/index.html ruffle/ruffle.js assets/doom/doom1.wad pinball.html assets/pinball/SpaceCadetPinball.wasm assets/pinball/SpaceCadetPinball.data data/news.json; do
             test -s "$SITE_DIR/$file"
           done
           echo "Published sizes (bytes, uncompressed):"

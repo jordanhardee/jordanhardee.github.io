@@ -62,8 +62,9 @@ test('tapping the glass annoys a fish, who dings, glares and eventually steals t
   assert.match(tank, /function knock\(\)/);
   assert.match(tank, /\[\[2093, \.22\], \[4186, \.07\], \[6279, \.03\]\]/); // high piano C7 ding
   assert.match(tank, /context\.fillStyle = '#ffd90f';\n\s+context\.fillText\('!', 0, 0\);/);
-  assert.match(tank, /const ANNOYED_AT = 3;\n  const STEAL_AT = 6;/);
+  assert.match(tank, /const ANNOYED_AT = 3;\n  const STEAL_AT = ANNOYED_AT \+ 1;/);
   assert.match(tank, /if \(grudge\.taps < ANNOYED_AT\) return;/); // the first taps only knock
+  assert.match(tank, /if \(grudge\.taps === ANNOYED_AT\) \{[^}]*\};[\s\S]{0,60}ding\(\)/); // one ding, not one per tap
   assert.match(tank, /grudge\.taps >= STEAL_AT && !reducedMotion/);
   assert.match(tank, /front: event\.pointerType !== 'mouse'/); // touch: he bites the finger head-on
   assert.match(tank, /!press\.moved && performance\.now\(\) - press\.at < 500/); // drags don't count
@@ -77,7 +78,7 @@ test('apps load their files the first time they open, not with the page', () => 
   const lazy = read('js/lazy-apps.js');
   const opener = read('js/module-fullscreen.js');
   for (const file of ['js/jpod.js', 'css/jpod.css', 'js/messenger.js', 'css/messenger.css', 'js/media-player.js', 'css/player.css',
-    'assets/era/visualizations.js', 'assets/era/classic.js', 'js/maze-saver.js', 'js/hacker-news.js', 'js/apod.js', 'js/threat-intel.js', 'js/daily-office.js']) {
+    'assets/era/visualizations.js', 'assets/era/classic.js', 'js/maze-saver.js', 'js/hacker-news.js', 'js/threat-intel.js', 'js/daily-office.js']) {
     assert.ok(!html.includes(`"${file}`), `${file} should not load with the page`);
     assert.ok(lazy.includes(`'${file}?v=`), `${file} missing from js/lazy-apps.js`);
   }

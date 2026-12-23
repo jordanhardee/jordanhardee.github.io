@@ -107,8 +107,7 @@ test('Start menu groups hack, science, news, and personal apps clearly', () => {
   assert.match(apps,/NASA APOD/);
   assert.match(apps,/Unit Converter/);
   assert.match(apps,/data-open-window="stellarium"/);
-  assert.match(html,/<iframe id="stellarium-frame"[^>]+data-src="https:\/\/stellarium-web\.org\/"/);
-  assert.equal((html.match(/data-window="stellarium"/g)||[]).length,2);
+  assert.doesNotMatch(html,/data-window="stellarium"/);
   assert.match(html,/Icon Wall/);
   assert.match(html,/\(coming soon\)/);
   assert.equal((html.match(/data-window="about"/g)||[]).length,2);

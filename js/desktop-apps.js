@@ -171,6 +171,16 @@
       const edge = desk.getBoundingClientRect().left + columns * cell + 12;
       if (innerWidth > 650 && text.width && text.left < edge) title.style.paddingLeft = edge + 'px';
     }
+    // The FISH MURDERER sign goes as near the Start menu as it can: just past
+    // whichever icons reach down as far as the sign does.
+    const signTop = innerHeight - 38 - 8 - Math.min(155, Math.max(100, innerWidth * .11)) * 125 / 180;
+    let edge = desk.getBoundingClientRect().left;
+    for (const icon of desk.querySelectorAll(':scope > *, #linux-desktop > button')) {
+      if (getComputedStyle(icon).position === 'fixed') continue; // dragged elsewhere
+      const box = icon.getBoundingClientRect();
+      if (box.width && box.bottom > signTop && box.top < innerHeight - 38) edge = Math.max(edge, box.right);
+    }
+    document.documentElement.style.setProperty('--icons-edge', Math.round(edge) + 'px');
     document.documentElement.style.setProperty('--glass-width', width + 'px');
     document.documentElement.style.setProperty('--glass-right', right + 'px');
   }
