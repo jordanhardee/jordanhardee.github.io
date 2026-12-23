@@ -1,4 +1,3 @@
-#xp-clippy, #xp-clippy-launch { display:none !important }
 html[data-aquarium=starlight] body, .dp-tank[data-scene=starlight] {
   --view:70% center / max(100vw,174vh) 100% no-repeat;
   --shade:linear-gradient(90deg,#00244b80,transparent 36%);

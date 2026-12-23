@@ -86,3 +86,23 @@
 @media(max-height:400px) {
   .xp-clippy { bottom:calc(var(--xp-taskbar-height, 34px) + 8px); }
 }
+
+#xp-clippy {
+  inset:0 auto auto 0;
+  z-index:2147483645;
+  width:min(256px, calc(100vw - 20px));
+}
+#xp-clippy-sprite { margin:10px auto 0 }
+#xp-clippy .xp-clippy-balloon::after { right:50% }
+#xp-clippy .xp-clippy-balloon::before { right:calc(50% + 1px) }
+.xp-tour-ring {
+  position:fixed;
+  z-index:2147483644;
+  pointer-events:none;
+  border-radius:8px;
+  box-shadow:0 0 0 2px #222, 0 0 0 5px #ffec55, 0 0 18px 6px #ffc700aa;
+  background:#fff49b22;
+}
+@media(max-height:430px) {
+  #xp-clippy-sprite { height:65px; margin-top:6px; scale:.69; transform-origin:top }
+}
