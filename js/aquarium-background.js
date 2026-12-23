@@ -44,6 +44,7 @@
     scene = event.detail;
     if (changeDepth && !drain.stage) fish.forEach(f => { f.y = cruisingDepth(f); });
     if (scene === 'off') {
+      fadeWarning();
       if (grudge.heist) endHeist();
       glassTap = null;
       cancelAnimationFrame(frame);
@@ -197,6 +198,7 @@
   function knock() {
     const ac = sound();
     if (!ac) return;
+    prepareWarning(ac);
     let pick = Math.floor(Math.random() * 5);
     if (pick === lastKnock) pick = (pick + 1) % 5;
     lastKnock = pick;
@@ -238,24 +240,45 @@
     click.connect(band).connect(clickGain).connect(ac.destination);
     click.start(now);
   }
-  // A short, low brass-like slide with a dissonant upper voice.
-  function warningSting() {
+  // Decode once on the first knock, using the same unlocked audio context.
+  let warningBuffer, warningVoice;
+  const WARNING_OFFSET = .32;
+  const WARNING_LENGTH = 3.83;
+  function prepareWarning(ac) {
+    if (!warningBuffer) {
+      warningBuffer = fetch('assets/aquarium/sus.mp3')
+        .then(response => {
+          if (!response.ok) throw new Error('Warning audio unavailable');
+          return response.arrayBuffer();
+        })
+        .then(bytes => ac.decodeAudioData(bytes))
+        .catch(() => { warningBuffer = null; return null; });
+    }
+    return warningBuffer;
+  }
+  function fadeWarning() {
+    if (!warningVoice) return;
+    const { source, gain, ac } = warningVoice;
+    warningVoice = null;
+    gain.gain.setTargetAtTime(0, ac.currentTime, .012);
+    source.stop(ac.currentTime + .06);
+  }
+  async function warningSting(target) {
     const ac = sound();
     if (!ac) return;
-    const now = ac.currentTime;
-    for (const [from, to, level] of [[155, 110, .15], [310, 220, .065], [329, 233, .05]]) {
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(from, now);
-      osc.frequency.exponentialRampToValueAtTime(to, now + .14);
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(level, now + .018);
-      gain.gain.exponentialRampToValueAtTime(.0005, now + WARNING_SECONDS - .02);
-      osc.connect(gain).connect(ac.destination);
-      osc.start(now);
-      osc.stop(now + WARNING_SECONDS);
-    }
+    const buffer = await prepareWarning(ac);
+    if (!buffer || target !== grudge.target || document.hidden || scene === 'off') return;
+    // Skip the quiet lead-in, keeping the audio aligned even on a cold load.
+    const age = Math.max(0, performance.now() / 1000 - grudge.bangAt);
+    if (age >= WARNING_LENGTH) return;
+    fadeWarning();
+    const source = ac.createBufferSource();
+    const gain = ac.createGain();
+    source.buffer = buffer;
+    source.connect(gain).connect(ac.destination);
+    source.onended = () => { if (warningVoice?.source === source) warningVoice = null; };
+    source.start(0, WARNING_OFFSET + age, WARNING_LENGTH - age);
+    warningVoice = { source, gain, ac };
   }
   function ding() {
     const ac = sound();
@@ -612,11 +635,11 @@
   // never cut the warning short, even if the visitor taps very quickly.
   const ANNOYED_AT = 3;
   const STEAL_AT = ANNOYED_AT + 3;
-  const WARNING_SECONDS = 1;
+  const PASS_SECONDS = 1;
   const RAPID = .7;
   function swimBy(f, wall, dt) {
     const pass = grudge.target;
-    const t = (wall - grudge.bangAt) / WARNING_SECONDS;
+    const t = (wall - grudge.bangAt) / PASS_SECONDS;
     // Meet the pointer just below it, then keep swimming in the same direction.
     // Blend into a horizontal glide so the fish never stops at the pointer.
     const u = Math.min(1, t / .72);
@@ -666,9 +689,9 @@
       grudge.target = {
         startX: f.x, startY: f.y, direction, x: px,
         y: Math.max(shallowest(), Math.min(.9, py + (py > .84 ? -offset : offset))),
-        until: now + WARNING_SECONDS + 2.4
+        until: now + WARNING_LENGTH + 2.4
       };
-      try { warningSting(); } catch { /* Audio is optional. */ }
+      warningSting(grudge.target).catch(() => {});
     }
     if (grudge.taps >= STEAL_AT && !reducedMotion && grudge.target) {
       grudge.target.bite = { lastX: event.clientX, lastY: event.clientY, front: event.pointerType !== 'mouse' };
@@ -789,12 +812,12 @@
   function updateGrudge(f, dt) {
     if (f !== grudge.fish) return false;
     const wall = performance.now() / 1000;
-    if (grudge.target && wall - grudge.bangAt < WARNING_SECONDS) {
+    if (grudge.target && wall - grudge.bangAt < PASS_SECONDS) {
       swimBy(f, wall, dt);
       return true;
     }
     if (grudge.target?.bite && wall < grudge.target.until && !reducedMotion) {
-      try { ding(); } catch { /* Audio is optional. */ }
+      try { fadeWarning(); ding(); } catch { /* Audio is optional. */ }
       grudge.heist = { phase: 'charge', started: wall, pull: 0, tug: 0, ...grudge.target.bite };
       grudge.target = null;
       grudge.taps = 0;
@@ -1026,6 +1049,7 @@
     const changed = state.stage !== drain.stage;
     if (changed) {
       glassTap = null;
+      fadeWarning();
       if (grudge.heist) endHeist();
       grudge.target = null; grudge.fish = null; grudge.taps = 0; grudge.bangAt = -10;
     }
@@ -1186,7 +1210,7 @@
       }
       const angry = grudge.fish;
       const since = drawTime - grudge.bangAt;
-      if (angry && !angry.removed && grudge.target && since < WARNING_SECONDS) {
+      if (angry && !angry.removed && grudge.target && since < WARNING_LENGTH) {
         const { h } = fishGeometry(angry);
         const pop = Math.min(1, since / .12);
         const x = Math.max(14, Math.min(width - 14, angry.x * width));
@@ -1313,6 +1337,7 @@
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      fadeWarning();
       if (grudge.heist) endHeist();
       cancelAnimationFrame(frame); frame = 0;
     }
