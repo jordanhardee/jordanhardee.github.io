@@ -145,7 +145,7 @@
   // ---------- Tapping on the glass ----------
   // A click on the empty desktop is a tap on the aquarium glass. The nearest
   // fish takes it personally: one yellow "!" with a suspicious sting, and he
-  // freezes in place. All other nearby fish gently move away from the tap.
+  // swims past the pointer. All other nearby fish gently move away from the tap.
   // Tap three more times and he bites the mouse pointer and drags it
   // off the screen while you tug back. (The real pointer is hidden and a
   // stand-in arrow is drawn in his mouth; it comes back a moment later.)
@@ -608,14 +608,33 @@
     };
   }
 
-  // Three rapid taps give a warning. Count taps during the pause, but
+  // Three rapid taps give a warning. Count taps during the pass, but
   // never cut the warning short, even if the visitor taps very quickly.
   const ANNOYED_AT = 3;
   const STEAL_AT = ANNOYED_AT + 3;
   const WARNING_SECONDS = 1;
   const RAPID = .7;
-  function frozen(f, wall) {
-    return f === grudge.fish && grudge.target && wall - grudge.bangAt < WARNING_SECONDS;
+  function swimBy(f, wall, dt) {
+    const pass = grudge.target;
+    const t = (wall - grudge.bangAt) / WARNING_SECONDS;
+    // Meet the pointer just below it, then keep swimming in the same direction.
+    // Blend into a horizontal glide so the fish never stops at the pointer.
+    const u = Math.min(1, t / .72);
+    const ease = u * u * (3 - 2 * u);
+    const glide = pass.direction * Math.min(150 / width, .22);
+    const approach = Math.min(Math.abs(glide), Math.abs(pass.x - pass.startX) / .72);
+    const nextX = pass.startX + (pass.x - pass.startX) * ease
+      + pass.direction * approach * (Math.min(.72, t) - .72 * ease)
+      + glide * Math.max(0, t - .72);
+    const nextY = pass.startY + (pass.y - pass.startY) * ease;
+    const dy = (nextY - f.y) * height;
+    const dx = (nextX - f.x) * width;
+    f.pitch = Math.max(-.65, Math.min(.65, Math.atan2(dy, Math.max(.1, Math.abs(dx)))));
+    f.vx = pass.direction * .035;
+    f.vy = 0;
+    f.x = Math.max(.035, Math.min(.965, nextX));
+    f.y = nextY;
+    turn(f, dt);
   }
   function tapGlass(event) {
     if (scene === 'off' || drain.stage !== 0) return;
@@ -641,7 +660,14 @@
     if (!grudge.fish) { grudge.taps = 0; return; }
     if (grudge.taps === ANNOYED_AT) {
       grudge.bangAt = now;
-      grudge.target = { x: px, y: py, frame: elapsed, until: now + WARNING_SECONDS + 2.4 };
+      const f = grudge.fish;
+      const direction = Math.sign(px - f.x) || Math.sign(f.vx) || 1;
+      const offset = Math.min(32, fishGeometry(f).h * .45 + 8) / height;
+      grudge.target = {
+        startX: f.x, startY: f.y, direction, x: px,
+        y: Math.max(shallowest(), Math.min(.9, py + (py > .84 ? -offset : offset))),
+        until: now + WARNING_SECONDS + 2.4
+      };
       try { warningSting(); } catch { /* Audio is optional. */ }
     }
     if (grudge.taps >= STEAL_AT && !reducedMotion && grudge.target) {
@@ -763,7 +789,10 @@
   function updateGrudge(f, dt) {
     if (f !== grudge.fish) return false;
     const wall = performance.now() / 1000;
-    if (frozen(f, wall)) return true;
+    if (grudge.target && wall - grudge.bangAt < WARNING_SECONDS) {
+      swimBy(f, wall, dt);
+      return true;
+    }
     if (grudge.target?.bite && wall < grudge.target.until && !reducedMotion) {
       try { ding(); } catch { /* Audio is optional. */ }
       grudge.heist = { phase: 'charge', started: wall, pull: 0, tug: 0, ...grudge.target.bite };
@@ -948,15 +977,9 @@
       return true;
     }
     if (grudge.target && wall < grudge.target.until) {
-      const dx = grudge.target.x - f.x, dy = grudge.target.y - f.y;
-      f.vx += dx * 3 * dt;
-      f.vy += dy * 2 * dt;
-      f.vx = Math.max(-.12, Math.min(.12, f.vx));
       f.x += f.vx * dt;
-      f.y += f.vy * dt;
-      f.vy *= Math.max(0, 1 - dt * 1.5);
-      f.x = Math.max(.05, Math.min(.95, f.x));
-      f.y = Math.max(shallowest(), Math.min(.86, f.y)); // he can glare from below, not hover above
+      if (f.x < .04 || f.x > .96) f.vx = f.x < .04 ? .035 : -.035;
+      f.pitch *= Math.max(0, 1 - dt * 9);
       return true;
     }
     if (grudge.target && wall >= grudge.target.until) { grudge.taps = 0; grudge.target = null; f.vx = Math.sign(f.vx || 1) * .02; }
@@ -1132,8 +1155,7 @@
         const fishHeight = fishWidth * cropH / cropW;
         context.save();
         const pose = f.pose;
-        const frame = frozen(f, drawTime) ? grudge.target.frame : elapsed;
-        context.translate((pose?.x ?? f.x) * width, (pose?.y ?? f.y) * height + (pose ? 0 : Math.sin(frame * 1.4 + f.phase) * 7));
+        context.translate((pose?.x ?? f.x) * width, (pose?.y ?? f.y) * height + (pose ? 0 : Math.sin(elapsed * 1.4 + f.phase) * 7));
         if (pose) { context.rotate(pose.rotation); context.scale(pose.scale * (pose.mirror ?? 1), pose.scale); }
         else {
           const yaw = f.yaw ?? (f.vx < 0 ? Math.PI : 0);
@@ -1145,7 +1167,7 @@
           context.scale((side < 0 ? -1 : 1) * Math.max(.07, Math.abs(side), f.frontal ?? 0), 1 + Math.abs(Math.sin(yaw)) * .05);
           if (f.pitch) context.rotate(f.pitch);
         }
-        context.scale(1 + Math.sin(frame * 6.5 + f.phase) * .016, 1);
+        context.scale(1 + Math.sin(elapsed * 6.5 + f.phase) * .016, 1);
         if (showCatfish < 1) {
           const sx = sprites.naturalWidth / 1536;
           const sy = sprites.naturalHeight / 1024;
@@ -1164,11 +1186,11 @@
       }
       const angry = grudge.fish;
       const since = drawTime - grudge.bangAt;
-      if (angry && !angry.removed && frozen(angry, drawTime)) {
+      if (angry && !angry.removed && grudge.target && since < WARNING_SECONDS) {
         const { h } = fishGeometry(angry);
         const pop = Math.min(1, since / .12);
         const x = Math.max(14, Math.min(width - 14, angry.x * width));
-        const center = angry.y * height + Math.sin(grudge.target.frame * 1.4 + angry.phase) * 7;
+        const center = angry.y * height + Math.sin(elapsed * 1.4 + angry.phase) * 7;
         const y = Math.max(27, center - h * .55 - 26 - Math.sin(Math.min(1, since * 6) * Math.PI) * 8);
         context.save();
         context.translate(x, y);
