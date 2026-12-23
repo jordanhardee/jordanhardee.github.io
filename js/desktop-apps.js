@@ -98,12 +98,13 @@
       todoGrid.append(icon);
     }
     todoGrid.addEventListener('click', event => {
-      const selected = event.target.closest('.nostalgia-desktop-icon');
+      const selected = event.target.closest('.nostalgia-desktop-icon, .xp-desktop-shortcut');
       for (const icon of decorative) icon.classList.toggle('is-selected', icon === selected);
       if (status) {
-        status.textContent = selected && !selected.matches('button, a')
-          ? `${selected.textContent.trim()}: not built yet. It's on the to-do list.`
-          : total;
+        const name = selected?.lastElementChild.textContent.trim();
+        status.textContent = !selected ? total : selected.matches('button, a')
+          ? `${name}: not finished yet, but it opens.`
+          : `${name}: not built yet. It's on the to-do list.`;
       }
     });
   } else {
@@ -111,16 +112,16 @@
   }
 
   // ---------- Sections ----------
-  // Programs top left, Jordan's own sites and pages bottom left, other people's
-  // sites next to the programs, games under those, people top right, and the
-  // cats on their own.
+  // Four tidy blocks on the left, the same small gap between them both ways:
+  // programs over Jordan's own pages, and other sites over games. Guestbook and
+  // AIM hang down the right, and the cats sit on top of the visitor counter.
   const SECTIONS = {
     programs: ['media-player', 'vlc-shortcut', 'internet-explorer', 'cmd-shortcut', 'torrent-shortcut', 'ios-folder-shortcut',
       'unit-converter', 'graph-calculator', 'fractal-explorer'],
     mine: ['about', 'contact', 'biblio', 'cyberchef', 'mitre-attack', 'mitre-atlas', 'patrick-stewart', 'credits', 'todo-folder-shortcut'],
     links: ['hacker-news', 'threat-intel', 'news', 'wikipedia-featured', 'stellarium', 'nasa-apod', 'daily-office', 'bitcoin-wallet-shortcut'],
-    games: ['doom', 'space-cadet-pinball-shortcut', 'solitaire', 'chess', 'blackjack', 'brainrot-slots', 'floppa-exe-shortcut', 'xp-hack-planet'],
-    people: ['club-penguin-shortcut', 'messenger-shortcut', 'guestbook'],
+    games: ['doom', 'space-cadet-pinball-shortcut', 'solitaire', 'chess', 'blackjack', 'brainrot-slots', 'xp-hack-planet'],
+    people: ['guestbook', 'messenger-shortcut'],
     cats: ['release-cats'],
   };
   const place = {};
@@ -129,6 +130,7 @@
   desk.append(...[...desk.children].sort((a, b) => (place[keyOf(a)]?.[1] ?? 99) - (place[keyOf(b)]?.[1] ?? 99)));
 
   const sign = document.querySelector('.aquarium-fish-killer-sign');
+  const counter = document.getElementById('site-visit-counter');
   const signHeight = () => 8 + Math.min(155, Math.max(100, innerWidth * .11)) * 125 / 180;
 
   // Returns the right edge of the left-hand icons, or 0 if there's no room.
@@ -140,38 +142,31 @@
       if (icon.id === 'linux-desktop' || getComputedStyle(icon).display === 'none') continue;
       groups[place[keyOf(icon)]?.[0] || 'programs'].push(icon);
     }
-    const tall = desk.clientHeight, gutter = 20, apart = .4;
-    const rowsOf = (name, wide) => Math.ceil(groups[name].length / wide);
-    const rowsFor = wide => apart + Math.max(rowsOf('programs', wide) + rowsOf('mine', wide), rowsOf('links', wide) + rowsOf('games', wide));
-    const wide = [3, 2, 4].find(n => 2 * n * cell + gutter <= innerWidth * .6 && rowsFor(n) * fullRow * .84 <= tall);
+    const tall = desk.clientHeight, gap = 24;
+    const rowsOf = (wide, ...names) => Math.max(...names.map(name => Math.ceil(groups[name].length / wide)));
+    const upper = wide => rowsOf(wide, 'programs', 'links');
+    const rows = wide => upper(wide) + rowsOf(wide, 'mine', 'games');
+    const wide = [3, 2, 4].find(n => 2 * n * cell + gap <= innerWidth * .6 && rows(n) * fullRow * .84 + gap <= tall);
     if (!wide) return 0;
-    const row = Math.min(fullRow, Math.floor(tall / rowsFor(wide)));
+    const row = Math.min(fullRow, Math.floor((tall - gap) / rows(wide)));
     desk.style.setProperty('--row', row + 'px');
     if (row < fullRow) desk.style.setProperty('--art', Math.max(24, parseFloat(getComputedStyle(desk).getPropertyValue('--art')) - (fullRow - row)) + 'px');
-    // Once the FISH MURDERER sign is up, the bottom sections make room for it.
-    const spare = tall - rowsFor(wide) * row;
-    const lift = sign && !sign.hidden && spare >= signHeight() ? signHeight() : 0;
     const put = (name, x, y, columns) => groups[name].forEach((icon, i) => {
       icon.style.setProperty('--x', Math.round(x + i % columns * cell) + 'px');
       icon.style.setProperty('--y', Math.round(y + Math.floor(i / columns) * row) + 'px');
     });
-    const second = wide * cell + gutter;
+    const second = wide * cell + gap, below = upper(wide) * row + gap;
     put('programs', 0, 0, wide);
     put('links', second, 0, wide);
-    put('mine', 0, tall - lift - rowsOf('mine', wide) * row, wide);
-    put('games', second, tall - lift - rowsOf('games', wide) * row, wide);
-    // Across the top right if the site title still fits, otherwise down the side.
-    const left = desk.getBoundingClientRect().left;
+    put('mine', 0, below, wide);
+    put('games', second, below, wide);
+    const at = desk.getBoundingClientRect();
+    const side = innerWidth - at.left - 10 - cell;
+    const floor = (counter && !counter.hidden ? counter.getBoundingClientRect().top : at.top + tall) - at.top;
+    put('people', side, 0, 1);
+    put('cats', side, Math.max(groups.people.length * row + gap, floor - row), 1);
     const title = document.querySelector('.desktop-site-title');
-    const range = document.createRange();
-    if (title) range.selectNodeContents(title);
-    const middle = innerWidth - left - second - wide * cell - 10;
-    const across = middle - 3 * cell > (title ? range.getBoundingClientRect().width : 0) + 30;
-    const edge = innerWidth - left - 10;
-    if (!across) groups.people.reverse(); // Guestbook keeps the corner
-    put('people', edge - (across ? groups.people.length : 1) * cell, 0, across ? 3 : 1);
-    put('cats', edge - cell, Math.max(((across ? 1 : groups.people.length) + .6) * row, tall * .4), 1);
-    if (title) title.style.paddingRight = 10 + (across ? 3 : 1) * cell + 'px';
+    if (title) title.style.paddingRight = 10 + cell + 'px';
     return second + wide * cell;
   }
 
@@ -253,7 +248,7 @@
   arrange();
   window.addEventListener('resize', arrange);
   document.addEventListener('desktop:style', arrange);
-  if (sign) new MutationObserver(arrange).observe(sign, { attributes: true, attributeFilter: ['hidden'] });
+  for (const node of [sign, counter]) if (node) new MutationObserver(arrange).observe(node, { attributes: true, attributeFilter: ['hidden'] });
   document.fonts?.ready.then(arrange);
   new MutationObserver(arrange).observe(desk, { childList:true, subtree:true });
   new MutationObserver(arrange).observe(document.body, { attributes: true, attributeFilter: ['class'] });

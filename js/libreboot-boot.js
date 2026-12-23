@@ -849,57 +849,43 @@
 
   /* ---------- The keyboard ---------- */
 
-  // A clicky mechanical switch: the click, the key bottoming out on the plate,
-  // and a lighter tick as it springs back. Browsers only allow sound once the
-  // visitor has pressed or clicked something, so without that it stays silent.
+  // Recordings of real Cherry MX switches (assets/keyboard/SOURCES.md), one every
+  // 0.2 s: five MX Blue presses, a release, then Enter down and up. Browsers only
+  // allow sound once the visitor has pressed or clicked something.
+  const KEY_SLOT = .2;
+  const keyFile = fetch('assets/keyboard/cherry-mx.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
   let keyAudio = null;
-  const keySounds = [];
+  let keyTape = null;
+  let lastKey = -1;
   function wakeKeyboard() {
     try {
       const Context = window.AudioContext || window.webkitAudioContext;
       if (!Context) return;
-      keyAudio ??= new Context();
+      if (!keyAudio) {
+        keyAudio = new Context();
+        keyFile.then(data => data && keyAudio.decodeAudioData(data)).then(tape => { keyTape = tape; }).catch(() => {});
+      }
       if (keyAudio.state === 'suspended') keyAudio.resume().catch(() => {});
     } catch { keyAudio = null; }
   }
-  function renderKey(rate, big) {
-    const out = new Float32Array(Math.floor(rate * .15));
-    const strike = (at, level, hz, body) => {
-      const start = Math.floor(at * rate);
-      const tone = hz * (.92 + Math.random() * .16), low = body * (.93 + Math.random() * .14);
-      let last = 0;
-      for (let i = 0; start + i < out.length; i++) {
-        const t = i / rate, white = Math.random() * 2 - 1;
-        out[start + i] += level * (
-          (white - last) * .5 * Math.exp(-t / .0016)
-          + Math.sin(2 * Math.PI * tone * t) * .45 * Math.exp(-t / .0035)
-          + Math.sin(2 * Math.PI * tone * 1.73 * t) * .22 * Math.exp(-t / .0022)
-          + Math.sin(2 * Math.PI * low * t) * .6 * Math.exp(-t / (big ? .02 : .011)));
-        last = white;
-      }
-    };
-    strike(0, .55, 3900, 900); // the switch clicks
-    strike(.007 + Math.random() * .004, 1, big ? 1900 : 2500, big ? 185 : 290); // the key bottoms out
-    strike(.062 + Math.random() * .02, .3, 3300, 620); // and springs back
-    let peak = 0;
-    for (const value of out) peak = Math.max(peak, Math.abs(value));
-    return out.map(value => value / (peak || 1));
-  }
-  function keyClack(big = false) {
-    // Never queue sounds on a sleeping context: they'd all go off at once later.
-    if (!keyAudio || keyAudio.state !== 'running') return;
-    const slot = big ? 10 : Math.floor(Math.random() * 10);
-    if (!keySounds[slot]) {
-      const samples = renderKey(keyAudio.sampleRate, big);
-      keySounds[slot] = keyAudio.createBuffer(1, samples.length, keyAudio.sampleRate);
-      keySounds[slot].getChannelData(0).set(samples);
-    }
+  function playKey(slot, delay, level, rate) {
     const source = keyAudio.createBufferSource(), gain = keyAudio.createGain();
-    source.buffer = keySounds[slot];
-    source.playbackRate.value = .95 + Math.random() * .1;
-    gain.gain.value = big ? .42 : .24 + Math.random() * .1;
+    source.buffer = keyTape;
+    source.playbackRate.value = rate;
+    gain.gain.value = level;
     source.connect(gain).connect(keyAudio.destination);
-    source.start();
+    source.start(keyAudio.currentTime + delay, slot * KEY_SLOT, KEY_SLOT * .9);
+  }
+  function keyClack(enter = false) {
+    // Never queue sounds on a sleeping context: they'd all go off at once later.
+    if (!keyTape || !keyAudio || keyAudio.state !== 'running') return;
+    if (enter) { playKey(6, 0, .75, 1); playKey(7, .1, .5, 1); return; }
+    let slot = Math.floor(Math.random() * 5);
+    if (slot === lastKey) slot = (slot + 1) % 5;
+    lastKey = slot;
+    const rate = .93 + Math.random() * .14; // every key on a board sounds a little different
+    playKey(slot, 0, .42 + Math.random() * .18, rate);
+    playKey(5, .055 + Math.random() * .03, .4, rate);
   }
 
   // cryptroot's "Please unlock disk" through Plymouth: one bullet per key, Enter
@@ -921,12 +907,13 @@
       };
       input.escape = null;
       wakeKeyboard();
-      // Someone who has typed this passphrase a thousand times: fast and uneven.
+      // Someone who has typed this passphrase a thousand times: quick bursts, with the
+      // odd hesitation. Any faster than this and the clicks blur into a buzz.
       const type = () => {
         if (state.bullets >= length) { job.timer = setTimeout(submit, 260); return; }
         state.bullets += 1;
         keyClack();
-        job.timer = setTimeout(type, 22 + Math.random() * 36 + (Math.random() < .1 ? 60 : 0));
+        job.timer = setTimeout(type, 55 + Math.random() * 50 + (Math.random() < .14 ? 70 + Math.random() * 60 : 0));
       };
       job.timer = setTimeout(type, 900);
       input.key = event => {

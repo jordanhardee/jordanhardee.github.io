@@ -317,5 +317,11 @@ test('Crash Override fills wide screens, stays whole on upright phones, and the 
   assert.ok(parseFloat(video.style.height) > 100 && parseFloat(video.style.top) < 0);
   assert.match(boot, /if \(spread <= 1\) \{ style\.objectFit = style\.height = style\.top = ''; return; \}/);
   assert.match(boot, /state\.bullets \+= 1;\n\s+keyClack\(\);/);
-  assert.match(boot, /keyAudio\.state !== 'running'\) return;/); // no pile-up of sounds queued before a gesture
+  assert.match(boot, /keyAudio\.state !== 'running'\) return;/);  // no pile-up of sounds queued before a gesture
+});
+
+test('the passphrase uses recorded Cherry MX switches, credited to their source', () => {
+  assert.match(boot, /assets\/keyboard\/cherry-mx\.mp3/);
+  assert.ok(readFileSync(new URL('../assets/keyboard/cherry-mx.mp3', import.meta.url)).length > 10_000);
+  assert.match(readFileSync(new URL('../assets/keyboard/SOURCES.md', import.meta.url), 'utf8'), /Thomas Lai[\s\S]*Permission is hereby granted/);
 });

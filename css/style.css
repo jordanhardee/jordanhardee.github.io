@@ -3456,6 +3456,9 @@ a.bitcoin-wallet-shortcut:focus-visible { outline:2px solid #fff15c; outline-off
 .todo-folder-grid .nostalgia-desktop-icon { position:static; transform:none !important; width:auto; min-height:70px; color:#000; text-shadow:none; cursor:default; }
 .todo-folder-grid .nostalgia-desktop-icon span { color:#000; text-shadow:none; }
 .todo-folder-grid .nostalgia-desktop-icon img { width:40px; height:40px; }
+.todo-folder-grid .xp-desktop-shortcut { width:auto; min-height:70px; justify-content:flex-start; }
+.todo-folder-grid .xp-desktop-shortcut-image { width:40px; height:40px; }
+.todo-folder-grid .xp-desktop-shortcut-label { color:#000; text-shadow:none; }
 .todo-folder-grid .nostalgia-desktop-icon.is-selected span { background:#316ac5; color:#fff; }
 .todo-folder-grid .nostalgia-desktop-icon.is-selected img { filter:brightness(.75) sepia(1) hue-rotate(185deg) saturate(3); }
 .todo-folder-grid .nostalgia-desktop-icon:focus-visible span { outline:1px dotted #000; }

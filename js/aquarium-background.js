@@ -207,7 +207,7 @@
     }
     const source = ac.createBufferSource();
     const gain = ac.createGain();
-    gain.gain.value = .42 + Math.random() * .08;
+    gain.gain.value = .021 + Math.random() * .004; // barely there, on purpose
     source.buffer = knocks[pick];
     source.connect(gain).connect(ac.destination);
     source.start(ac.currentTime);
