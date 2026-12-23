@@ -32,8 +32,17 @@
   }));
 
   let scene = 'classic';
+  // Leave the sky clear during ordinary swimming.
+  function cruisingDepth(f) {
+    return scene === 'starlight' ? .355 + f.initial.y * .60 : f.initial.y;
+  }
+  function baseWidth() {
+    return Math.max(80, Math.min(width * .135, height * .26, 210)) * (scene === 'starlight' ? .79 : 1);
+  }
   document.addEventListener('aquarium:scene', event => {
+    const changeDepth = (scene === 'starlight') !== (event.detail === 'starlight');
     scene = event.detail;
+    if (changeDepth && !drain.stage) fish.forEach(f => { f.y = cruisingDepth(f); });
     if (scene === 'off') {
       if (grudge.heist) endHeist();
       glassTap = null;
@@ -458,7 +467,7 @@
   }
 
   function fishGeometry(f) {
-    const nominalWidth = Math.max(80, Math.min(width * .135, height * .26, 210));
+    const nominalWidth = baseWidth();
     const [, , cropW, cropH] = regions[f.sprite];
     const w = nominalWidth * f.size;
     return { w, h: w * cropH / cropW };
@@ -798,7 +807,7 @@
     const descent = 1 - Math.pow(1 - p, 2);
     f.pose = {
       x: f.initial.x + Math.sin(f.phase) * .045 * (1 - p),
-      y: -.17 + (f.initial.y + .17) * descent,
+      y: -.17 + (cruisingDepth(f) + .17) * descent,
       rotation: Math.sin(f.phase) * (1 - p) * .32,
       scale: .9 + p * .1,
       outflow: false,
@@ -942,7 +951,7 @@
     }
 
     if (sprites.naturalWidth) {
-      const nominalWidth = Math.max(80, Math.min(width * .135, height * .26, 210));
+      const nominalWidth = baseWidth();
       const showCatfish = catfishSprites.naturalWidth > 0 ? catfishBlend : 0;
       for (const f of fish) {
         if (f.removed) continue;
@@ -1025,6 +1034,7 @@
     for (let i = 0; i < (drain.level >= 1 ? 0 : 25); i++) {
       const x = (.05 + ((i * 41) % 91) / 100) * width + Math.sin(elapsed + i) * 3;
       const y = drain.level * height + ((i * .137 - elapsed * (.008 + i % 4 * .002)) % 1 + 1) % 1 * height * (1 - drain.level);
+      if (scene === 'starlight' && y < height * .36) continue;
       context.beginPath();
       context.arc(x, y, 1.5 + i % 3, 0, Math.PI * 2);
       context.strokeStyle = 'rgba(206,248,255,.24)';
@@ -1056,7 +1066,7 @@
       // own depth and cruising speed, so nobody stays hiding in the plants.
       if (avoidance.x || avoidance.y) f.spookedAt = now;
       else if (drain.stage === 0 && now - (f.spookedAt ?? -Infinity) > 900) {
-        const off = f.initial.y - f.y;
+        const off = cruisingDepth(f) - f.y;
         if (Math.abs(off) > .002) f.y += Math.sign(off) * Math.min(Math.abs(off), dt * Math.max(.02, Math.abs(off) * .9));
         const cruise = Math.abs(f.initial.vx), speed = Math.abs(f.vx);
         if (cruise && Math.abs(speed - cruise) > .0004) f.vx = Math.sign(f.vx || f.initial.vx) * (speed + (cruise - speed) * Math.min(1, dt * 1.2));
@@ -1086,7 +1096,7 @@
       f.x = Math.max(edge, Math.min(1 - edge, f.x));
       const floor = .91;
       const lowWater = [4, 5, 6].includes(drain.stage);
-      const waterTop = lowWater ? Math.min(floor - .025, drain.level + .045) : .09;
+      const waterTop = lowWater ? Math.min(floor - .025, drain.level + .045) : scene === 'starlight' ? .42 : .09;
       f.y = Math.max(waterTop, Math.min(lowWater ? floor : .87, f.y));
     }
     draw();
