@@ -19,6 +19,7 @@
     let initialized = false;
     let mode = 'shell';
     let msfModule = '';
+    let hacking = 0; // the Gibson is putting up a fight
     let cwd = kind === 'cmd' ? 'C:\\Users\\Guest' : '/root';
     const kaliTools = [
       'aircrack-ng', 'airmon-ng', 'airodump-ng', 'arpspoof', 'burpsuite', 'crunch',
@@ -153,6 +154,7 @@ No network interface was changed.`,
 
     function updatePrompt() {
       prompt.textContent = kind === 'cmd' ? `${cwd}>`
+        : mode === 'gibson' ? 'gibson:/garbage# '
         : mode === 'msf' ? `msf${msfModule ? ` exploit(${msfModule})` : ''} > `
           : `root@kali:${cwd === '/root' ? '~' : cwd}# `;
     }
@@ -178,10 +180,76 @@ No network interface was changed.`,
       }
     }
 
+    // Easter egg: msfconsole opens with the supercomputer from Hackers (1995)
+    // already in its sights. Pure theatre, like everything else in here.
+    const GIBSON = 'the_gibson';
+    const gibsonTower = [
+      '      ___________      ',
+      '     /          /|     ',
+      '    /__________/ |     ',
+      '    | :: :: :: | |     ',
+      '    |  GIBSON  | |     ',
+      '    | :: :: :: | |     ',
+      '    |  ______  | |     ',
+      '    | |::::::| | |     ',
+      '    | |::::::| | /     ',
+      '    |_|______|_|/      ',
+    ].join('\n');
+    const gibsonAttack = [
+      [300, '[*] Dialing in from a pay phone... 28.8 kbps. Yes, really.'],
+      [900, '[*] Target: THE GIBSON (Ellingson Mineral Company)'],
+      [700, gibsonTower],
+      [800, '[*] Trying the four most common passwords: love, secret, sex...'],
+      [900, '[+] god  <-- somebody never changed it'],
+      [600, '[*] Flying dramatically between glowing data towers...'],
+      [800, '[!] Security has noticed. He is on a skateboard.'],
+      [700, '[*] Releasing rabbit    [####......] 40%'],
+      [450, '[*] Releasing flu-shot  [#######...] 70%'],
+      [450, '[*] Releasing cookies   [##########] 100%'],
+      [800, '[+] Session 1 opened: root@gibson. You hacked the Gibson.\n    It is in that place where they put that thing that time.\n    Look around with "ls", or "exit" when they start tracing.'],
+    ];
+    function hackGibson() {
+      const run = ++hacking;
+      const next = i => {
+        if (run !== hacking) return; // the console was closed or cleared out
+        if (i === gibsonAttack.length) {
+          hacking = 0;
+          mode = 'gibson';
+          updatePrompt();
+          setTimeout(() => { if (mode === 'gibson') document.getElementById('xp-hack-planet')?.click(); }, 1500);
+          return;
+        }
+        setTimeout(() => {
+          if (run !== hacking) return;
+          write(gibsonAttack[i][1], i > 8 ? 'terminal-banner' : 'terminal-demo');
+          next(i + 1);
+        }, gibsonAttack[i][0]);
+      };
+      next(0);
+    }
+    function runGibson(command, argument) {
+      const file = argument.toLowerCase();
+      switch (command) {
+        case 'help': case '?': write('ls  cat <file>  whoami  clear  exit'); break;
+        case 'ls': case 'dir': write('garbage.dat   da_vinci.virus   payroll_skim.worm   ballast_controls/   README'); break;
+        case 'whoami': write('root (and, evidently, elite)'); break;
+        case 'cat': case 'type':
+          write(file === 'garbage.dat' ? 'It looks like garbage. It is not garbage. Copy it to a floppy and hide the floppy.'
+            : file === 'da_vinci.virus' ? 'A decoy that threatens to capsize oil tankers. Blamed on teenagers.'
+              : file === 'payroll_skim.worm' ? 'Shaving a few cents off every transaction. Total so far: $25,000,000.00. Author: The Plague.'
+                : file === 'readme' ? 'Welcome to the Gibson. If you can read this, someone is getting fired.'
+                  : `cat: ${argument || '(missing file)'}: access denied, or it never existed`);
+          break;
+        case 'clear': output.replaceChildren(); break;
+        case 'exit': case 'quit': mode = 'msf'; updatePrompt(); write('[*] You hang up the pay phone and skate away.'); break;
+        default: write(`${command}: the Gibson does not know that one. Try help.`, 'terminal-error');
+      }
+    }
+
     function runMetasploit(command, argument) {
       switch (command) {
         case 'help': case '?':
-          write('Metasploit Framework 4.11.x (2015 demo)\nCore Commands: help  banner  version  search  use  show options  set  back  exploit  clear  exit\nTry: search smb, use exploit/windows/smb/ms08_067_netapi, show options');
+          write('Metasploit Framework 4.11.x (2015 demo)\nCore Commands: help  banner  version  search  use  show options  set  back  exploit  clear  exit\nTry: exploit (the Gibson is already selected), search smb, use exploit/windows/smb/ms08_067_netapi, show options');
           break;
         case 'banner': case 'version':
           write('       =[ metasploit v4.11.x-dev (SIMULATED) ]\n+ -- --=[ 1,500+ exploits - 900+ auxiliary - 250+ post ]\nmsf >');
@@ -197,11 +265,18 @@ No network interface was changed.`,
           break;
         case 'show':
           write(argument === 'options'
-            ? 'Module options (illustrative):\n   Name    Current Setting  Required  Description\n   RHOSTS  192.0.2.42       yes       Reserved demo target\n   RPORT   445              yes       SMB service port\nNo sockets are ever opened.'
+            ? msfModule === GIBSON
+              ? 'Module options (exploit/mainframe/ellingson/the_gibson):\n   Name      Current Setting    Required  Description\n   RHOST     THE GIBSON         yes       The target. The only target.\n   PASSWORD  god                yes       Nobody ever changes it\n   HANDLE    (yours)            yes       Pick something cool\n   ROLLERBLADES  true           no        Strongly recommended\nType exploit to hack the Gibson.'
+              : 'Module options (illustrative):\n   Name    Current Setting  Required  Description\n   RHOSTS  192.0.2.42       yes       Reserved demo target\n   RPORT   445              yes       SMB service port\nNo sockets are ever opened.'
             : 'Try: show options');
           break;
         case 'set': write(`[*] ${argument || 'RHOSTS 192.0.2.42'} (display only; no settings applied)`); break;
+        case 'hack':
+          if (!/gibson/i.test(argument)) { write('Usage: hack the gibson'); break; }
+          msfModule = GIBSON; updatePrompt(); hackGibson();
+          break;
         case 'exploit': case 'run':
+          if (msfModule === GIBSON) { hackGibson(); break; }
           write('[*] Started fictional module against documentation-only host 192.0.2.42\n[+] Meterpreter session 1 opened (IN YOUR IMAGINATION)\n[*] No payload generated, connection opened, or exploit executed.');
           break;
         case 'back': msfModule = ''; updatePrompt(); break;
@@ -219,6 +294,11 @@ No network interface was changed.`,
       if (!line) return;
       write(`${prompt.textContent}${line}`, 'terminal-command');
 
+      if (hacking) { write('[*] Hold on. You are hacking the Gibson.'); return; }
+      if (kind === 'kali' && mode === 'gibson') {
+        runGibson(command, argument);
+        return;
+      }
       if (kind === 'kali' && mode === 'msf') {
         runMetasploit(command, argument);
         return;
@@ -278,8 +358,9 @@ No network interface was changed.`,
         case 'msfconsole':
           if (/^(--help|-h|--version|-v)$/.test(argument)) { showTool(command, argument); break; }
           mode = 'msf';
+          msfModule = GIBSON;
           updatePrompt();
-          write('       =[ metasploit v4.11.x-dev ]\n+ -- --=[ exploits  auxiliary  post  payloads  encoders ]\n\n[*] Metasploit initialized. All modules and sessions are fictional.\nType help or search smb.', 'terminal-banner');
+          write('       =[ metasploit v4.11.x-dev ]\n+ -- --=[ exploits  auxiliary  post  payloads  encoders ]\n\n[*] Metasploit initialized. All modules and sessions are fictional.\n\n[+] Target already selected: THE GIBSON (Ellingson Mineral Company)\n    Type exploit to hack the Gibson, or help for everything else.', 'terminal-banner');
           break;
         case 'nmap': case 'msfvenom': case 'aircrack-ng': case 'airmon-ng': case 'airodump-ng': case 'john': case 'hashcat': case 'hydra': case 'sqlmap': case 'nikto': case 'reaver': case 'wifite': case 'wireshark': case 'burpsuite': case 'ettercap': case 'tcpdump': case 'netcat': case 'nc': case 'macchanger': case 'searchsploit': case 'arpspoof': case 'crunch': case 'maltego': case 'theharvester': case 'wash': case 'wpscan': case 'yersinia':
           showTool(command, argument);
@@ -337,6 +418,11 @@ No network interface was changed.`,
         write('Type HELP for available commands. Nothing here runs on your computer.');
       }
       input.focus({ preventScroll: true });
+    });
+    document.addEventListener('xp:closed', event => {
+      if (kind !== 'kali' || event.detail?.window !== 'kali-terminal') return;
+      hacking = 0;
+      if (mode === 'gibson') { mode = 'msf'; updatePrompt(); }
     });
   }
 

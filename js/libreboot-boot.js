@@ -154,6 +154,19 @@
   hackersVideo.src = HACKERS_BOOT + 'crash-override.mp4';
   hackersVideo.load();
 
+  // The clip is 4:3. On a wider screen, zoom it until the icons near its top
+  // and bottom edges would be cut off, then widen it to cover what's left.
+  const CLIP = 1442 / 1080;
+  function fillScreen() {
+    const spread = (window.innerWidth / window.innerHeight) / CLIP;
+    const style = hackersVideo.style;
+    if (spread <= 1) { style.objectFit = style.height = style.top = ''; return; } // upright phones: show it whole
+    const zoom = Math.max(Math.min(spread, 1.14), spread / 1.25);
+    style.objectFit = 'fill';
+    style.height = `${zoom * 100}%`;
+    style.top = `${-(zoom - 1) * 66}%`; // the bottom icon sits closer to its edge
+  }
+
   function playHackersBoot() {
     return cancellable((done, job) => {
       const video = hackersVideo;
@@ -185,6 +198,8 @@
         sound.textContent = 'Retry boot animation';
         sound.hidden = false;
       };
+      fillScreen();
+      window.addEventListener('resize', fillScreen, { signal: listeners.signal });
       video.classList.add('is-playing');
       job.cleanup = () => {
         active = false;
@@ -832,6 +847,61 @@
     return phase;
   }
 
+  /* ---------- The keyboard ---------- */
+
+  // A clicky mechanical switch: the click, the key bottoming out on the plate,
+  // and a lighter tick as it springs back. Browsers only allow sound once the
+  // visitor has pressed or clicked something, so without that it stays silent.
+  let keyAudio = null;
+  const keySounds = [];
+  function wakeKeyboard() {
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      keyAudio ??= new Context();
+      if (keyAudio.state === 'suspended') keyAudio.resume().catch(() => {});
+    } catch { keyAudio = null; }
+  }
+  function renderKey(rate, big) {
+    const out = new Float32Array(Math.floor(rate * .15));
+    const strike = (at, level, hz, body) => {
+      const start = Math.floor(at * rate);
+      const tone = hz * (.92 + Math.random() * .16), low = body * (.93 + Math.random() * .14);
+      let last = 0;
+      for (let i = 0; start + i < out.length; i++) {
+        const t = i / rate, white = Math.random() * 2 - 1;
+        out[start + i] += level * (
+          (white - last) * .5 * Math.exp(-t / .0016)
+          + Math.sin(2 * Math.PI * tone * t) * .45 * Math.exp(-t / .0035)
+          + Math.sin(2 * Math.PI * tone * 1.73 * t) * .22 * Math.exp(-t / .0022)
+          + Math.sin(2 * Math.PI * low * t) * .6 * Math.exp(-t / (big ? .02 : .011)));
+        last = white;
+      }
+    };
+    strike(0, .55, 3900, 900); // the switch clicks
+    strike(.007 + Math.random() * .004, 1, big ? 1900 : 2500, big ? 185 : 290); // the key bottoms out
+    strike(.062 + Math.random() * .02, .3, 3300, 620); // and springs back
+    let peak = 0;
+    for (const value of out) peak = Math.max(peak, Math.abs(value));
+    return out.map(value => value / (peak || 1));
+  }
+  function keyClack(big = false) {
+    // Never queue sounds on a sleeping context: they'd all go off at once later.
+    if (!keyAudio || keyAudio.state !== 'running') return;
+    const slot = big ? 10 : Math.floor(Math.random() * 10);
+    if (!keySounds[slot]) {
+      const samples = renderKey(keyAudio.sampleRate, big);
+      keySounds[slot] = keyAudio.createBuffer(1, samples.length, keyAudio.sampleRate);
+      keySounds[slot].getChannelData(0).set(samples);
+    }
+    const source = keyAudio.createBufferSource(), gain = keyAudio.createGain();
+    source.buffer = keySounds[slot];
+    source.playbackRate.value = .95 + Math.random() * .1;
+    gain.gain.value = big ? .42 : .24 + Math.random() * .1;
+    source.connect(gain).connect(keyAudio.destination);
+    source.start();
+  }
+
   // cryptroot's "Please unlock disk" through Plymouth: one bullet per key, Enter
   // unlocks. Visitors may type; otherwise it is typed for them.
   function splashPassword(splash, length = 32) {
@@ -842,6 +912,7 @@
     return cancellable((done, job) => {
       let typed = false;
       const submit = () => {
+        keyClack(true); // Enter
         input.key = null;
         input.tap = null;
         state.dialog = false; // display_normal_callback (): the dialog fades out
@@ -849,18 +920,22 @@
         done();
       };
       input.escape = null;
-      job.timer = setTimeout(() => {
-        job.interval = setInterval(() => {
-          if (state.bullets < length) { state.bullets += 1; return; }
-          clearInterval(job.interval);
-          job.timer = setTimeout(submit, 350);
-        }, 55);
-      }, 900);
+      wakeKeyboard();
+      // Someone who has typed this passphrase a thousand times: fast and uneven.
+      const type = () => {
+        if (state.bullets >= length) { job.timer = setTimeout(submit, 260); return; }
+        state.bullets += 1;
+        keyClack();
+        job.timer = setTimeout(type, 22 + Math.random() * 36 + (Math.random() < .1 ? 60 : 0));
+      };
+      job.timer = setTimeout(type, 900);
       input.key = event => {
-        if (!typed) { typed = true; clearInterval(job.interval); state.bullets = 0; }
+        if (!typed) { typed = true; clearTimeout(job.timer); state.bullets = 0; }
+        wakeKeyboard();
         if (event.key === 'Enter') { submit(); return true; }
         if (event.key === 'Backspace') state.bullets = Math.max(0, state.bullets - 1);
         else if (event.key.length === 1) state.bullets += 1;
+        if (event.key === 'Backspace' || event.key.length === 1) keyClack();
         clearTimeout(job.timer);
         job.timer = setTimeout(submit, 6000);
         return true;
@@ -873,6 +948,7 @@
 
   function onKey(event) {
     if (finished) return;
+    wakeKeyboard();
     if ((event.target === skipButton || event.target?.classList?.contains('libreboot-video-sound')) && (event.key === 'Enter' || event.key === ' ')) return;
     if (event.key === 'Escape') {
       // Nested GRUB menus go back on Esc, as their help text says; elsewhere Esc skips.
@@ -892,6 +968,7 @@
   window.addEventListener('resize', onResize);
   skipButton.addEventListener('click', () => finish(true));
   canvas.addEventListener('pointerup', event => {
+    wakeKeyboard();
     if (!input.tap || !screen.term) return;
     const box = canvas.getBoundingClientRect();
     const fx = (event.clientX - box.left) * (screen.fbW / box.width);

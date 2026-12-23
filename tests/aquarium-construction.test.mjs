@@ -166,7 +166,7 @@ test('cursor bite activates an input shield and releases it when the heist ends'
   assert.doesNotMatch(source, /updateAnnoyedSchool/);
 });
 test('compact feed windows are fixed above desktop shortcuts and below the taskbar', () => {
-  assert.match(css, /:is\(\.intel-panel, \.hn-panel, \.office-panel\):not\(:fullscreen\):not\(\.module-is-expanded\)\s*\{[^}]*position: fixed;[^}]*aspect-ratio: auto;[^}]*z-index: 9999;/s);
+  assert.match(css, /:is\(\.intel-panel, \.hn-panel\):not\(:fullscreen\):not\(\.module-is-expanded\)\s*\{[^}]*position: fixed;[^}]*aspect-ratio: auto;[^}]*z-index: 9999;/s);
 });
 
 test('three taps break the glass and the separate repair button stops the waterfall and allows replay', () => {
@@ -433,7 +433,7 @@ test('after a knock stops pushing them, fish glide back to their own depth and c
   const aquarium = readFileSync(new URL('../js/aquarium-background.js', import.meta.url), 'utf8');
   assert.match(aquarium, /if \(avoidance\.x \|\| avoidance\.y\) f\.spookedAt = now;/);
   assert.match(aquarium, /now - \(f\.spookedAt \?\? -Infinity\) > 900/);
-  assert.match(aquarium, /const off = f\.initial\.y - f\.y;/);
+  assert.match(aquarium, /const off = cruisingDepth\(f\) - f\.y;/);
   assert.match(aquarium, /const cruise = Math\.abs\(f\.initial\.vx\)/);
 });
 
@@ -449,4 +449,12 @@ test('Starlight Lagoon drains and refills at the island waterline', () => {
   h.advance(4000,true);
   h.repair(); h.advance(7500,true);
   assert.equal(Number(h.fishCanvas.dataset.waterLevel), .33);
+});
+
+test('a fish that leaps out of the lagoon for the pointer falls back in with it', () => {
+  const tank = readFileSync(new URL('../js/aquarium-background.js', import.meta.url), 'utf8');
+  assert.match(tank, /const waterline = \(\) => scene === 'starlight' \? \.33 : -1;/);
+  assert.match(tank, /heist\.air = mouse\.y < waterline\(\) \* height;/);
+  assert.match(tank, /if \(heist\.air\) \{ heist\.next = heist\.phase; heist\.phase = 'fall';/);
+  assert.match(tank, /if \(f\.y >= shallowest\(\) \+ \.03\) \{\n\s+heist\.phase = heist\.next;/); // no swimming off through the sky
 });

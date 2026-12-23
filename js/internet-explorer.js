@@ -23,15 +23,25 @@
   const protocols = new Set(['gemini:', 'gopher:', 'finger:', 'spartan:', 'text:', 'nex:', 'scroll:']);
   const MAX_TABS = 12;
   const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
+  // The 2019 Daily Office for the visitor's own date and time of day (local, not
+  // UTC, so people in other time zones get the right day's readings).
+  const OFFICE = 'https://www.dailyoffice2019.com/';
+  function officeNow(now = new Date()) {
+    const hour = now.getHours();
+    const office = hour >= 5 && hour < 11 ? 'morning_prayer' : hour >= 11 && hour < 16 ? 'midday_prayer'
+      : hour >= 16 && hour < 21 ? 'evening_prayer' : 'compline';
+    return `${OFFICE}${office}/${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+  }
   // Desktop apps that are really web pages: their icons open an Internet Explorer
   // tab. NASA doesn't let other sites frame its own APOD page, so apod.html
   // shows NASA's daily feed instead.
   const APPS = {
     cyberchef: { url: new URL('cyberchef-mobile/index.html', document.baseURI).href, title: 'CyberChef' },
     'nasa-apod': { url: new URL('apod.html', document.baseURI).href, title: 'Astronomy Picture of the Day' },
+    'daily-office': { get url() { return officeNow(); }, covers: OFFICE, title: 'Daily Office' },
     stellarium: { url: 'https://stellarium.com/sky/', title: 'Stellarium Web', allow: 'fullscreen; geolocation' },
   };
-  const appFor = url => Object.values(APPS).find(app => app.url === url);
+  const appFor = url => Object.values(APPS).find(app => app.covers ? url.startsWith(app.covers) : app.url === url);
   const tabs = [];
   let active = null;
   let lastLoaded = null;
@@ -249,14 +259,15 @@
     return true;
   }
   document.addEventListener('ie:open-url', event => openInExplorer(event.detail?.url));
-  // CyberChef, NASA APOD and Stellarium: go to the tab if it's already open.
+  // CyberChef, NASA APOD, Daily Office and Stellarium: go to the tab if it's already open.
   document.addEventListener('xp:open-window', event => {
     const name = event.detail?.window;
     if (!Object.hasOwn(APPS, name || '')) return;
     const { url } = APPS[name];
-    const open = tabs.find(tab => tab.url === url);
+    const open = tabs.find(tab => appFor(tab.url) === APPS[name]);
     if (!open || panel?.classList.contains('module-closed')) { openInExplorer(url); return; }
     activate(open);
+    if (open.url !== url) navigate(open, url); // the hour has moved on to the next office
     document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: 'internet-explorer' } }));
   });
 

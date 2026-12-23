@@ -1,13 +1,13 @@
 // Desktop XP window manager: draggable title bars, eight-way edge resizing, stacking,
 // and locally saved positions. Narrow screens keep the original stacked layout.
 (function () {
-  const windows = [...document.querySelectorAll('.hn-panel, .intel-panel, .office-panel, .xp-app-window')];
+  const windows = [...document.querySelectorAll('.hn-panel, .intel-panel, .xp-app-window')];
   if (!windows.length) return;
 
   const properties = document.getElementById('display-properties');
   const desktop = window.matchMedia('(min-width: 1051px)');
   const storageKey = 'jordanhardee-xp-windows-v1';
-  const headerSelector = '.hn-header, .intel-header, .office-header, .xp-app-header';
+  const headerSelector = '.hn-header, .intel-header, .xp-app-header';
   const minWidth = 245;
   const minHeight = 185;
   let taskbarHeight = 38;
@@ -120,8 +120,7 @@
     const gap = parseFloat(styles.gap) || 0;
     const siblings = windows.filter(item => item.parentElement === sidebar);
     const index = siblings.indexOf(module);
-    const slots = Math.max(2, siblings.length); // a window alone in its column still takes half
-    const height = (bounds.height - paddingTop - paddingBottom - gap * (slots - 1)) / slots;
+    const height = (bounds.height - paddingTop - paddingBottom - gap * (siblings.length - 1)) / siblings.length;
     return {
       left: bounds.left + paddingLeft,
       top: bounds.top + paddingTop + index * (height + gap),
@@ -331,7 +330,6 @@
   const names = {
     'hacker-news': 'Hacker News',
     'threat-intel': 'Cyber Threat Wire',
-    'daily-office': 'Daily Office',
     'internet-explorer': 'Internet Explorer',
     biblio: 'Biblio',
     'cursor-phreak': 'CursorPhreak',

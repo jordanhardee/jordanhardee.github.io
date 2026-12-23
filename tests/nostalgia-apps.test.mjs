@@ -64,7 +64,8 @@ test('fake CMD and Kali accept commands but safely render input as text', () => 
     dispatchEvent(event) { dispatched.push(event.detail.window); },
   };
   const FakeEvent = class { constructor(type, options) { this.type = type; this.detail = options.detail; } };
-  vm.runInNewContext(terminals, { document, CustomEvent: FakeEvent, Date, console });
+  const timers = [];
+  vm.runInNewContext(terminals, { document, CustomEvent: FakeEvent, Date, console, setTimeout: fn => timers.push(fn) });
   listeners.get('cmd-shortcut:click')();
   assert.deepEqual(dispatched, ['cmd-terminal']);
   events.get('xp:window-opened').forEach(fn => fn({ detail: { window: 'cmd-terminal' } }));
@@ -114,8 +115,15 @@ test('fake CMD and Kali accept commands but safely render input as text', () => 
   assert.match(runKali('ls /usr/bin'), /searchsploit.*sqlmap/s);
   assert.match(runKali('fortune'), /nostalgia/);
   assert.match(runKali('history'), /nmap -sV/);
-  assert.match(runKali('msfconsole'), /metasploit v4\.11/);
-  assert.equal(nodes['kali-prompt'].textContent, 'msf > ');
+  assert.match(runKali('msfconsole'), /metasploit v4\.11.*THE GIBSON/s);
+  assert.equal(nodes['kali-prompt'].textContent, 'msf exploit(the_gibson) > ', 'the Gibson is already selected');
+  assert.match(runKali('show options'), /RHOST\s+THE GIBSON/);
+  runKali('exploit');
+  assert.match(runKali('ls'), /Hold on/);
+  while (nodes['kali-prompt'].textContent !== 'gibson:/garbage# ') timers.shift()();
+  assert.ok(nodes['kali-output'].children.some(node => /You hacked the Gibson/.test(node.textContent)));
+  assert.match(runKali('ls'), /garbage\.dat/);
+  runKali('exit');
   assert.match(runKali('search smb'), /ms08_067_netapi/);
   assert.match(runKali('use exploit/windows/smb/ms08_067_netapi'), /simulated module/);
   assert.match(nodes['kali-prompt'].textContent, /msf exploit\(ms08_067_netapi\)/);

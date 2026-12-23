@@ -13,7 +13,6 @@
   const bundles = {
     'hacker-news': ['js/hacker-news.js?v=20261029-three-panels'],
     'threat-intel': ['js/threat-intel.js?v=20261029-security-news'],
-    'daily-office': ['js/daily-office.js?v=20261029-xp-lazy-offices'],
     messenger: ['css/messenger.css?v=history-1', 'js/messenger.js?v=one-room-1'],
     'media-player': ['css/player.css?v=rtm-8', 'assets/era/visualizations.js?v=1', 'js/media-player.js?v=rtm-9'],
     savers: ['assets/era/classic.js?v=1', 'js/maze-saver.js?v=1'],

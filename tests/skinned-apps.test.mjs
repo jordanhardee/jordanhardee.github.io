@@ -78,7 +78,7 @@ test('apps load their files the first time they open, not with the page', () => 
   const lazy = read('js/lazy-apps.js');
   const opener = read('js/module-fullscreen.js');
   for (const file of ['js/jpod.js', 'css/jpod.css', 'js/messenger.js', 'css/messenger.css', 'js/media-player.js', 'css/player.css',
-    'assets/era/visualizations.js', 'assets/era/classic.js', 'js/maze-saver.js', 'js/hacker-news.js', 'js/threat-intel.js', 'js/daily-office.js']) {
+    'assets/era/visualizations.js', 'assets/era/classic.js', 'js/maze-saver.js', 'js/hacker-news.js', 'js/threat-intel.js']) {
     assert.ok(!html.includes(`"${file}`), `${file} should not load with the page`);
     assert.ok(lazy.includes(`'${file}?v=`), `${file} missing from js/lazy-apps.js`);
   }
@@ -90,14 +90,14 @@ test('apps load their files the first time they open, not with the page', () => 
 
 test('the fish bites with big teeth, the title anchors are invisible, and AIM is back on the desktop', () => {
   const tank = read('js/aquarium-background.js');
-  assert.match(tank, /function drawJaws\(x, y, dir, size, open, tone = \[196, 122, 110\]\)/);
+  assert.match(tank, /function drawJaws\(x, y, dir, size, open, tone = \[196, 122, 110\], pitch = 0\)/);
   assert.match(tank, /function drawFrontMouth\(x, y, r, open, tone\)/);
   assert.match(tank, /heist\.chomped = true;\n\s+chomp\(\);/);
   assert.match(read('js/sparklecursor.js'), /if \(window\.sparkleHeld\) return;/);
   assert.match(tank, /heist\.phase = 'bite';/);
   assert.match(tank, /heist\.phase = animatedCursor\(\) \? 'shake' : 'drag';/); // an animated cursor is shaken off first
   assert.match(tank, /if \(t >= 1 \|\| !cursor\) \{\n\s+if \(cursor\) popOff\(/);
-  assert.match(tank, /heist\.phase === 'shake' \|\| heist\.phase === 'drag'/); // jaws stay clamped while shaking
+  assert.match(tank, /\['bite', 'fall', 'shake', 'drag'\]\.includes\(heist\.phase\)/); // jaws stay clamped while shaking
   assert.match(read('css/style.css'), /\.title-pin \{ position: fixed; z-index: 51; width: 0; height: 0; pointer-events: none; \}/);
   // The chat server is live, so AIM left the To Do folder.
   assert.match(html, /id="messenger-shortcut" data-launch="messenger" type="button"/);

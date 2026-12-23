@@ -6,10 +6,10 @@
     <link rel="icon" href="/assets/img/icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Jordan's personal website.">
-    <link rel="stylesheet" href="css/style.css?v=moon-1">
-    <link rel="stylesheet" href="css/luna.css?v=moon-1">
-    <link rel="stylesheet" href="css/lagoon.css?v=ebb-2">
-    <link rel="stylesheet" href="css/linux-themes.css?v=moon-1">
+    <link rel="stylesheet" href="css/style.css?v=gibson-1">
+    <link rel="stylesheet" href="css/luna.css?v=gibson-1">
+    <link rel="stylesheet" href="css/lagoon.css?v=gibson-1">
+    <link rel="stylesheet" href="css/linux-themes.css?v=gibson-1">
     <link rel="stylesheet" href="css/skinned-apps.css?v=1">
     <link rel="stylesheet" href="css/clippy.css?v=1">
     <script>
@@ -41,7 +41,7 @@
     <script type="text/javascript" src="js/sparklecursor.js?v=fish-bite-1"></script>
   </head>
   <body>
-    <script src="js/libreboot-boot.js?v=crash-only-5" async></script>
+    <script src="js/libreboot-boot.js?v=gibson-1" async></script>
     <div class="site-matrix-background" aria-hidden="true">
       <div class="lagoon-floor"></div>
       <div class="lagoon-shore"></div>
@@ -130,6 +130,8 @@
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/publisher.png" alt=""><span>Publisher</span></div>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/excel.png" alt=""><span>Excel 2003</span></div>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/toontown.png" alt=""><span>ToonTown</span></div>
+          <div class="nostalgia-desktop-icon"><img src="assets/xp-icons/emulator-gba.svg" alt=""><span>Game Boy Advance</span></div>
+          <div class="nostalgia-desktop-icon"><img src="assets/xp-icons/emulator-nes.svg" alt=""><span>NES</span></div>
           <button class="nostalgia-desktop-icon nostalgia-launcher messenger-shortcut" id="messenger-shortcut" data-launch="messenger" type="button" title="AIM — unofficial recreation, chat with other visitors"><img src="assets/messenger/aim-running-man.svg" alt=""><span>AIM</span></button>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/pirates-online.png" alt=""><span>Pirates Online</span></div>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/virtualbox.png" alt=""><span>VirtualBox</span></div>
@@ -195,19 +197,7 @@
           <span class="rainbow-textRed" aria-hidden="true">J</span><span class="rainbow-textBlue" aria-hidden="true">o</span><span class="rainbow-textYellow" aria-hidden="true">r</span><span class="rainbow-textBlue" aria-hidden="true">d</span><span class="rainbow-textGreen" aria-hidden="true">a</span><span class="rainbow-textRed" aria-hidden="true">n</span><span class="rainbow-textBlue" aria-hidden="true">H</span><span class="rainbow-textGreen" aria-hidden="true">a</span><span class="rainbow-textYellow" aria-hidden="true">r</span><span class="rainbow-textRed" aria-hidden="true">d</span><span class="rainbow-textGreen" aria-hidden="true">e</span><span class="rainbow-textYellow" aria-hidden="true">e</span><span class="rainbow-textRed" aria-hidden="true">.</span><span class="rainbow-textBlue" aria-hidden="true">c</span><span class="rainbow-textYellow" aria-hidden="true">o</span><span class="rainbow-textGreen" aria-hidden="true">m</span>
         </h1>
       </div>
-      <aside class="sidebar-right" aria-label="Daily Office">
-        <section class="office-panel module-closed" data-window="daily-office" aria-labelledby="office-heading">
-          <div class="office-header">
-            <h2 id="office-heading"><img class="xp-task-icon xp-art" src="assets/xp-icons/office.svg" alt=""> DAILY OFFICE · 2019 BCP</h2>
-            <span class="xp-window-controls"><button class="xp-text-decrease" type="button" aria-label="Decrease Daily Office text size" title="Smaller text">−</button><button class="xp-text-increase" type="button" aria-label="Increase Daily Office text size" title="Larger text">+</button><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize 2019 Daily Office" title="Minimize to taskbar">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Open 2019 Daily Office fullscreen" title="Fullscreen Daily Office">□</button><button class="xp-close module-close-button" type="button" aria-label="Close Daily Office" title="Close Daily Office">×</button></span>
-          </div>
-          <div class="office-toolbar"><span id="office-date">TODAY</span><span id="office-name">Daily Office</span><span id="office-period">LOCAL TIME</span></div>
-          <div class="office-scroll office-embedded" aria-label="Full 2019 Daily Office prayers and readings">
-            <iframe id="office-service-frame" title="Current 2019 Book of Common Prayer Daily Office with psalms, readings and collects" referrerpolicy="no-referrer" loading="lazy"></iframe>
-          </div>
-          <div class="office-footer"><span>2019 BCP · ACNA</span><a id="office-full-link" href="https://www.dailyoffice2019.com/" target="_blank" rel="noopener noreferrer">PRAY TODAY'S OFFICE</a></div>
-        </section>
-      </aside>
+      <div class="sidebar-right"></div>
     </div><!-- /.page-wrapper -->
     <!-- Visitor counter: GoatCounter on the VPS (infrastructure/goatcounter). Stays hidden if it can't be reached. -->
     <button class="site-visit-counter" id="site-visit-counter" type="button" data-stats-endpoint="https://stats.jordanhardee.com/visitors.json" aria-label="Open visitor statistics" title="Open visitor statistics" hidden>
@@ -1330,7 +1320,6 @@
         <button class="xp-task-button module-task-hidden" type="button" data-window="visitor-stats" aria-label="Restore Visitor Statistics" aria-pressed="false"><span class="xp-task-icon" aria-hidden="true">▥</span><span class="xp-task-label">Visitor Statistics</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="hacker-news" aria-label="Restore Hacker News" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/hn.svg" alt=""><span class="xp-task-label">Hacker News</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="threat-intel" aria-label="Restore Cyber Threat Wire" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/threat.svg" alt=""><span class="xp-task-label">Cyber Threat Wire</span></button>
-        <button class="xp-task-button module-task-hidden" type="button" data-window="daily-office" aria-label="Restore Daily Office" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/office.svg" alt=""><span class="xp-task-label">Daily Office</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="internet-explorer" aria-label="Restore Internet Explorer" aria-pressed="false"><img class="xp-task-image-icon xp-ie-image" src="assets/nostalgia/xp/internet-explorer-6.png" alt=""><span class="xp-task-label">Internet Explorer</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="biblio" aria-label="Restore Biblio" aria-pressed="false"><img class="xp-task-image-icon xp-ie-image" src="assets/nostalgia/xp/internet-explorer-6.png" alt=""><span class="xp-task-label">Biblio</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="cursor-phreak" aria-label="Restore CursorPhreak" aria-pressed="false"><img class="xp-task-image-icon" src="assets/cursors/arrow-2.png" alt=""><span class="xp-task-label">CursorPhreak</span></button>
@@ -1374,32 +1363,20 @@
       <input id="xp-time-slider" type="range" min="0" max="1439" step="1" aria-label="Time of day">
       <div class="xp-time-ends" aria-hidden="true"><span>Midnight</span><span>Noon</span><span>Midnight</span></div>
     </div>
-    <nav id="leopard-dock" aria-label="Mac OS X Dock">
-      <button type="button" class="nostalgia-launcher" data-launch="todo-folder" aria-label="Finder" style="--pos:0% 0%"></button>
-      <button type="button" class="nostalgia-launcher" data-launch="internet-explorer" aria-label="Safari" style="--pos:50% 0%"></button>
-      <button type="button" class="nostalgia-launcher" data-launch="contact" aria-label="Mail" style="--pos:100% 0%"></button>
-      <button type="button" class="nostalgia-launcher" data-launch="media-player" aria-label="iTunes" style="--pos:0% 50%"></button>
-      <button type="button" class="nostalgia-launcher" data-launch="nasa-apod" aria-label="iPhoto" style="--pos:50% 50%"></button>
-      <button type="button" class="nostalgia-launcher" data-launch="messenger" aria-label="iChat" style="--pos:100% 50%"></button>
-      <button type="button" class="nostalgia-launcher" data-launch="graph-calculator" aria-label="Calculator" style="--pos:0% 100%"></button>
-      <button type="button" class="nostalgia-launcher" data-launch="chess" aria-label="Chess" style="--pos:50% 100%"></button>
-      <button type="button" class="nostalgia-launcher" data-launch="control-panel" aria-label="System Preferences" style="--pos:100% 100%"></button>
-    </nav>
     <script src="js/lagoon-clock.js?v=moon-1"></script>
-    <script src="js/leopard-dock.js?v=surf-1"></script>
     <script src="js/lagoon-ocean.js?v=ebb-2"></script>
     <script src="js/matrix-rain.js?v=sky-3"></script>
-    <script src="js/aquarium-background.js?v=moon-1"></script>
-    <script src="js/lazy-apps.js?v=moon-1"></script>
-    <script src="js/module-fullscreen.js?v=moon-1"></script>
-    <script src="js/window-text-size.js?v=moon-1"></script>
-    <script src="js/window-manager.js?v=moon-1"></script>
-    <script src="js/internet-explorer.js?v=moon-1"></script>
+    <script src="js/aquarium-background.js?v=gibson-1"></script>
+    <script src="js/lazy-apps.js?v=gibson-1"></script>
+    <script src="js/module-fullscreen.js?v=gibson-1"></script>
+    <script src="js/window-text-size.js?v=gibson-1"></script>
+    <script src="js/window-manager.js?v=gibson-1"></script>
+    <script src="js/internet-explorer.js?v=gibson-1"></script>
     <script src="js/seasonal-cursor.js?v=1"></script>
     <script src="js/cursor-phreak.js?v=seasonal-1"></script>
     <script src="js/visitor-counter.js?v=20261221-goatcounter"></script>
     <script data-goatcounter="https://stats.jordanhardee.com/count" async src="https://stats.jordanhardee.com/count.js"></script>
-    <script src="js/nostalgia-apps.js?v=20261103-kali-sana"></script>
+    <script src="js/nostalgia-apps.js?v=gibson-1"></script>
     <script src="js/space-cadet-pinball.js?v=20261220-self-hosted-pinball"></script>
     <script>
       (function () {
@@ -1423,8 +1400,8 @@
     <script src="js/start-menu.js?v=moon-1"></script>
 
     <script src="js/control-panel.js?v=starlight-1"></script>
-    <script src="js/xp-session.js?v=moon-1"></script>
-    <script src="js/desktop-apps.js?v=moon-1"></script>
+    <script src="js/xp-session.js?v=gibson-1"></script>
+    <script src="js/desktop-apps.js?v=gibson-1"></script>
     <script src="js/desktop-icons.js?v=fish-input-lock-5"></script>
     <script src="js/linux-desktop.js?v=distro-panels-1"></script>
     <script src="js/music.js?v=20261219-space-cadet-pinball"></script>

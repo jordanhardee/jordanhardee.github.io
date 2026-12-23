@@ -197,6 +197,7 @@ function bootPlayer({ blockAudio = false, pendingAudio = false } = {}) {
     document: { createElement: tag => { const element = new Element(tag); elements.push(element); return element; } },
     overlay: { insertBefore() {} }, skipButton: {},
     setTimeout: fn => fn, clearTimeout() {},
+    window: { innerWidth: 1920, innerHeight: 1080, addEventListener() {} },
     cancellable: run => new Promise(resolve => {
       const job = {}; jobs.push(job);
       run(value => { job.cleanup(); resolve(value); }, job);
@@ -306,4 +307,15 @@ test('the USB search finds a TempleOS drive that boots TempleOS Tribute until a 
 test('the boot shows a plain arrow; the site cursor waits for the desktop', () => {
   assert.match(css, /#libreboot-boot, #libreboot-boot \* \{ cursor:default !important; \}/);
   assert.doesNotMatch(css + boot, /has-pointer/);
+});
+
+test('Crash Override fills wide screens, stays whole on upright phones, and the passphrase clacks', () => {
+  const { play, elements } = bootPlayer();
+  play();
+  const video = elements.find(element => element.tag === 'video');
+  assert.equal(video.style.objectFit, 'fill');
+  assert.ok(parseFloat(video.style.height) > 100 && parseFloat(video.style.top) < 0);
+  assert.match(boot, /if \(spread <= 1\) \{ style\.objectFit = style\.height = style\.top = ''; return; \}/);
+  assert.match(boot, /state\.bullets \+= 1;\n\s+keyClack\(\);/);
+  assert.match(boot, /keyAudio\.state !== 'running'\) return;/); // no pile-up of sounds queued before a gesture
 });

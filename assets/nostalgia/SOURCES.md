@@ -56,6 +56,10 @@ All images on the desktop are sourced from identifiable historical app art, arch
 - The device body, wallpapers and `assets/jpod/folder.svg` are drawn for this site in CSS/SVG. No logos or wordmarks appear on it.
 - The earlier original SVG app icons in `assets/jpod/*.svg` are no longer used on the home screen.
 
+## Emulator icons (To Do folder)
+
+- `assets/xp-icons/emulator-gba.svg` and `emulator-nes.svg` are original drawings of invented hardware running homemade games, in the style of 2000s emulator icons. No console maker's or emulator's artwork is used.
+
 ## Hardee Media Player and screensavers
 
 - The media player skin, its visualizations ("Spectrum Bars", "Scope Ribbon", "Plasma Tunnel", "Starburst", "Water Rings") are original. It also plays the two tracks the site already streams from archive.org and the local Holy Moly clip.

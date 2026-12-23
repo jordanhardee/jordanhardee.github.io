@@ -103,7 +103,7 @@ test('The Bitcoin v0.1 desktop icon rickrolls in a new tab', () => {
 });
 
 test('CyberChef, NASA APOD and Stellarium open in Internet Explorer instead of their own windows', () => {
-  for (const name of ['cyberchef', 'nasa-apod', 'stellarium']) {
+  for (const name of ['cyberchef', 'nasa-apod', 'stellarium', 'daily-office']) {
     assert.doesNotMatch(html, new RegExp(`data-window="${name}"`));
     assert.match(html, new RegExp(`data-open-window="${name}"`));
   }
@@ -115,4 +115,15 @@ test('CyberChef, NASA APOD and Stellarium open in Internet Explorer instead of t
   for (const id of ['message', 'image', 'image-link', 'title', 'date', 'credit', 'explanation', 'visual', 'source', 'older', 'newer']) {
     assert.match(page, new RegExp(`id="apod-${id}"`));
   }
+});
+
+test('Daily Office opens the right service for the local hour', () => {
+  const body = script.slice(script.indexOf("  const OFFICE = "), script.indexOf('  // Desktop apps that are really web pages'));
+  const officeNow = vm.runInNewContext(`${body}; officeNow`, { Date });
+  const at = hour => officeNow(new Date(2026, 11, 22, hour));
+  assert.equal(at(8), 'https://www.dailyoffice2019.com/morning_prayer/2026/12/22');
+  assert.match(at(12), /midday_prayer/);
+  assert.match(at(18), /evening_prayer/);
+  assert.match(at(23), /compline/);
+  assert.match(at(2), /compline/);
 });

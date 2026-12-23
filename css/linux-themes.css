@@ -52,15 +52,15 @@ html[data-desktop]:not([data-desktop=xp]) {
   }
   & .xp-task-button.is-open {background:#7773;border-image:none;box-shadow:inset 0 1px 3px #0002}
   & .xp-task-label {font:12px var(--gtk);color:inherit;text-shadow:none}
-  & :is(.xp-app-window,.hn-panel,.office-panel,.intel-panel) {
+  & :is(.xp-app-window,.hn-panel,.intel-panel) {
     border:1px solid var(--edge);border-radius:var(--radius);box-shadow:0 4px 15px #0006;
     background:var(--face);padding:0;
   }
-  & :is(.xp-app-header,.hn-header,.office-header,.intel-header,.dp-heading) {
+  & :is(.xp-app-header,.hn-header,.intel-header,.dp-heading) {
     box-sizing:border-box;border:0;border-image:none;background:var(--bar);border-bottom:1px solid #0003;
     border-radius:0;min-height:27px;height:27px;padding:2px 5px;text-shadow:none;color:var(--title);
   }
-  & :is(.xp-app-header,.hn-header,.office-header,.intel-header) h2 {
+  & :is(.xp-app-header,.hn-header,.intel-header) h2 {
     flex:1;justify-content:center;color:var(--title);font:bold 13px var(--gtk);text-shadow:none;
     padding-left:min(7vw,56px);margin:0;line-height:21px;
   }
@@ -175,12 +175,12 @@ html[data-desktop=qubes][data-luna] {
   & .xp-task-button.is-open {box-shadow:inset 4px 0 var(--domain),inset 0 1px 2px #0002}
   & #linux-indicators button[title="Qube Manager"] {font-size:0;gap:0}
   & section[data-qube] {border:2px solid var(--domain);border-radius:1px;box-shadow:0 2px 9px #0008}
-  & section[data-qube] :is(.xp-app-header,.hn-header,.office-header,.intel-header) {
+  & section[data-qube] :is(.xp-app-header,.hn-header,.intel-header) {
     height:23px;min-height:23px;background:linear-gradient(#ffffff33,transparent 45%,#0001),var(--domain);
     padding:1px 3px;
   }
   & section[data-qube] h2[data-qube]::before,& .xp-task-label[data-qube]::before {content:'[' attr(data-qube) '] '}
-  & section[data-qube] :is(.xp-app-header,.hn-header,.office-header,.intel-header) h2 {font:bold 12px var(--gtk);color:#fff;text-shadow:0 1px 1px #0006}
+  & section[data-qube] :is(.xp-app-header,.hn-header,.intel-header) h2 {font:bold 12px var(--gtk);color:#fff;text-shadow:0 1px 1px #0006}
   & section:is([data-qube=dom0],[data-qube=personal]) .xp-app-header h2 {color:#171717;text-shadow:none}
   & .xp-window-controls {gap:2px}
   & .xp-window-controls button,& .xp-window-controls button.xp-close {

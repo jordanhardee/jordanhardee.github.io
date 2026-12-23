@@ -723,7 +723,7 @@ blockquote {
   gap: 5px;
 }
 
-.intel-header, .hn-header, .aquarium-header, .office-header {
+.intel-header, .hn-header, .aquarium-header {
   box-sizing: border-box;
   flex: none;
   display: flex;
@@ -738,7 +738,7 @@ blockquote {
   text-shadow: 1px 1px 1px #003985;
 }
 
-.intel-header h2, .hn-header h2, .aquarium-header h2, .office-header h2 {
+.intel-header h2, .hn-header h2, .aquarium-header h2 {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -998,83 +998,6 @@ blockquote {
 .hn-footer a { color: #194d9d; text-decoration: underline; text-underline-offset: 2px; }
 .hn-footer a:hover, .hn-footer a:focus { color: #c13400; }
 
-/* Right-side windows use the same XP chrome and resize with the viewport. */
-.office-panel {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  box-sizing: border-box;
-  min-width: 0;
-  min-height: 0;
-  width: 100%;
-  overflow: hidden;
-  padding: 0;
-  border: 2px solid #1255c3;
-  border-radius: 8px 8px 3px 3px;
-  background: #ece9d8;
-  color: #172238;
-  font: 11px/1.4 Tahoma, Verdana, sans-serif;
-  box-shadow: inset 0 0 0 1px #fff, 3px 5px 0 rgba(0, 0, 32, .28), 0 8px 18px rgba(0, 0, 0, .28);
-}
-.office-app-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 15px;
-  height: 15px;
-  border: 1px solid #d9faff;
-  border-radius: 2px;
-  box-shadow: 1px 1px #00358a;
-  background: linear-gradient(145deg, #333e86, #83b9f2);
-  color: #fff9b4;
-  font: 13px/1 Georgia, serif;
-}
-.office-app-icon { background: linear-gradient(145deg, #f4efcc, #b39b62); color: #34457c; }
-.office-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 7px;
-  flex: none;
-  min-height: 21px;
-  margin: 3px 5px 2px;
-  padding: 2px 4px;
-  border-top: 1px solid #fff;
-  box-shadow: inset 0 1px #aaa99c;
-  color: #626878;
-  font: 9px/1.25 Tahoma, Verdana, sans-serif;
-}
-.office-footer a { flex: none; color: #194d9d; text-decoration: underline; text-underline-offset: 2px; }
-.office-footer a:hover { color: #c13400; }
-.office-toolbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  flex: none;
-  padding: 5px 10px;
-  margin: 7px 7px 0;
-  border: 1px solid #9ab2cd;
-  border-bottom: 0;
-  color: #3b5f91;
-  background: linear-gradient(#fff, #dce7f6);
-  font: bold 9px/1.2 Tahoma, sans-serif;
-}
-.office-scroll {
-  flex: 1 1 0;
-  min-height: 0;
-  margin: 0 7px;
-  padding: 13px 15px 18px;
-  overflow-y: auto;
-  border: 1px solid #7f9db9;
-  background: #fffef7;
-  box-shadow: inset 1px 1px #d5dce6;
-  scrollbar-color: #b8cbe4 #e8edf6;
-}
-.office-scroll h3 { margin: 0 0 5px; color: #24355b; font: bold 18px/1.2 Georgia, 'Times New Roman', serif; }
-.office-scroll .office-label { margin: 0 0 13px; color: #60708b; font: 10px/1.35 Tahoma, sans-serif; }
-.office-scroll .office-prayer { margin: 0; color: #2c2c34; font: 15px/1.55 Georgia, 'Times New Roman', serif; }
-.office-scroll.office-embedded { overflow:hidden; padding:0; background:#fff; }
-.office-embedded iframe { display:block; width:100%; height:100%; border:0; background:#fff; }
 
 .xp-taskbar {
   position: fixed;
@@ -1480,7 +1403,7 @@ blockquote {
   max-width: none;
   max-height: none;
 }
-.xp-floating-window :is(.hn-header, .intel-header, .office-header, .xp-app-header) {
+.xp-floating-window :is(.hn-header, .intel-header, .xp-app-header) {
   cursor: move;
   touch-action: none;
   user-select: none;
@@ -1528,7 +1451,7 @@ blockquote {
 }
 
 /* Native Fullscreen API on desktop; fixed overlay fallback for iPhone Safari. */
-:is(.aquarium-display, .intel-panel, .hn-panel, .office-panel, .xp-app-window):is(:fullscreen, .module-is-expanded) {
+:is(.aquarium-display, .intel-panel, .hn-panel, .xp-app-window):is(:fullscreen, .module-is-expanded) {
   position: fixed;
   inset: 0;
   z-index: 99999;
@@ -1545,14 +1468,11 @@ blockquote {
 }
 .aquarium-display:is(:fullscreen, .module-is-expanded) { background: #001d50; }
 .aquarium-display:is(:fullscreen, .module-is-expanded) .aquarium-water { width: 100%; height: auto; aspect-ratio: auto; }
-:is(.intel-panel, .hn-panel, .aquarium-display, .office-panel, .xp-app-window):is(:fullscreen, .module-is-expanded) :is(.intel-header, .hn-header, .aquarium-header, .office-header, .xp-app-header) { min-height: 38px; }
-:is(.intel-panel, .hn-panel, .aquarium-display, .office-panel):is(:fullscreen, .module-is-expanded) :is(.intel-header h2, .hn-header h2, .aquarium-header h2, .office-header h2) { font-size: 15px; }
+:is(.intel-panel, .hn-panel, .aquarium-display, .xp-app-window):is(:fullscreen, .module-is-expanded) :is(.intel-header, .hn-header, .aquarium-header, .xp-app-header) { min-height: 38px; }
+:is(.intel-panel, .hn-panel, .aquarium-display):is(:fullscreen, .module-is-expanded) :is(.intel-header h2, .hn-header h2, .aquarium-header h2) { font-size: 15px; }
 :is(.intel-panel, .hn-panel):is(:fullscreen, .module-is-expanded) :is(.intel-entry-link, .hn-title) { font-size: 14px; }
 :is(.intel-panel, .hn-panel):is(:fullscreen, .module-is-expanded) :is(.intel-entry-summary, .hn-meta) { font-size: 12px; }
 body.module-overlay-open { overflow: hidden; }
-.office-panel:is(:fullscreen, .module-is-expanded) .office-scroll { padding: clamp(20px, 7vw, 65px); }
-.office-panel:is(:fullscreen, .module-is-expanded) .office-scroll.office-embedded { padding: 0; }
-.office-panel:is(:fullscreen, .module-is-expanded) .office-prayer { font-size: clamp(19px, 3vw, 29px); max-width: 800px; }
 
 @media (max-height: 740px) and (min-width: 1051px) {
   .intel-status, .hn-status { display: none; }
@@ -1562,7 +1482,7 @@ body.module-overlay-open { overflow: hidden; }
 @media (max-width: 1050px) {
   .xp-app-window { position:fixed!important; inset:10px 10px calc(var(--xp-taskbar-height) + 8px) 10px!important; width:auto!important; height:auto!important; z-index:9999!important; }
   /* Feed panels are real windows too, not content behind the desktop icons. */
-  :is(.intel-panel, .hn-panel, .office-panel):not(:fullscreen):not(.module-is-expanded) {
+  :is(.intel-panel, .hn-panel):not(:fullscreen):not(.module-is-expanded) {
     position: fixed; inset: 10px 10px calc(var(--xp-taskbar-height) + 8px) 10px;
     width: auto; height: auto; max-width: none; max-height: none;
     aspect-ratio: auto; margin: 0; z-index: 9999;
@@ -1572,7 +1492,7 @@ body.module-overlay-open { overflow: hidden; }
   .content { order: 0; box-sizing: border-box; width: 100%; max-width: 500px; margin: auto; padding: 0; }
   .sidebar-left { order: 1; justify-content: center; align-items: center; height: auto; min-height: 0; padding: 20px 20px 40px; }
   .sidebar-right { order: 2; align-items: center; justify-content: center; height: auto; min-height: 0; padding: 0 20px 40px; }
-  .aquarium-display, .intel-panel, .hn-panel, .office-panel { width: min(500px, 100%); flex: none; aspect-ratio: 1.42; }
+  .aquarium-display, .intel-panel, .hn-panel { width: min(500px, 100%); flex: none; aspect-ratio: 1.42; }
   .aquarium-water { aspect-ratio: auto; height: auto; }
   .container span { font-size: clamp(22px, 6.1vw, 34px); }
 }
@@ -1588,18 +1508,18 @@ body.module-overlay-open { overflow: hidden; }
 @media (prefers-color-scheme: dark) {
   :root { color-scheme: dark; }
 
-  :is(.hn-panel, .intel-panel, .office-panel, .xp-app-window) {
+  :is(.hn-panel, .intel-panel, .xp-app-window) {
     background: #202633;
     color: #e4ecf8;
     border-color: #4266a1;
     box-shadow: inset 0 0 0 1px #405375, 3px 5px 0 rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.45);
   }
-  :is(.hn-header, .intel-header, .office-header, .xp-app-header) {
+  :is(.hn-header, .intel-header, .xp-app-header) {
     background: linear-gradient(#2f66b1, #154b92 22%, #113d7a 75%, #0e2d58);
     border-bottom-color: #081f43;
   }
 
-  :is(.hn-list, .intel-items, .office-scroll, .office-scroll.office-embedded, .xp-app-body) {
+  :is(.hn-list, .intel-items, .xp-app-body) {
     background: #161e2a;
     color: #e5edf8;
     border-color: #526782;
@@ -1610,10 +1530,10 @@ body.module-overlay-open { overflow: hidden; }
   :is(.hn-title, .intel-entry-link) { color: #a6d1ff; }
   :is(.hn-title, .intel-entry-link):is(:hover, :focus-visible) { color: #ffd091; }
   :is(.hn-meta, .intel-entry-meta) { color: #a6b5ca; }
-  :is(.hn-meta a, .intel-footer a, .hn-footer a, .office-footer a) { color: #a8ceff; }
+  :is(.hn-meta a, .intel-footer a, .hn-footer a) { color: #a8ceff; }
   :is(.hn-message, .intel-message, .intel-entry-summary) { color: #d2dbea; }
 
-  :is(.hn-subheading, .office-toolbar) {
+  :is(.hn-subheading) {
     background: linear-gradient(#31445e, #263750);
     color: #dce7f9;
     border-color: #596e89;
@@ -1622,12 +1542,11 @@ body.module-overlay-open { overflow: hidden; }
   .intel-tab { background: linear-gradient(#2f4057, #233248); color: #c4d4eb; border-color: #586c86; }
   .intel-tab.is-active { background: #161e2a; color: #e8f1ff; border-bottom-color: #161e2a; }
 
-  :is(.hn-footer, .intel-footer, .office-footer) {
+  :is(.hn-footer, .intel-footer) {
     color: #b6c4d8;
     border-top-color: #3b4a60;
     box-shadow: inset 0 1px #121b28;
   }
-  .office-embedded iframe { background: #161513; color-scheme: dark; }
   .xp-app-footer { color: #b5c6dd; }
   .xp-app-footer a { color: #aed1ff; }
   .xp-app-window .wikipedia-body { background:#202633; color:#e9edf5; scrollbar-color:#54657c #1b2636; }
@@ -1680,7 +1599,6 @@ body.module-overlay-open { overflow: hidden; }
 .intel-panel :is(.intel-entry-meta, .intel-footer, .intel-tabs, .intel-message) {
   font-size: calc(9px * var(--xp-text-scale, 1));
 }
-.office-panel :is(.office-toolbar, .office-footer) { font-size: calc(9px * var(--xp-text-scale, 1)); }
 .contact-panel :is(.contact-actions button, .contact-actions a, #contact-copy-feedback) {
   font-size: calc(11px * var(--xp-text-scale, 1));
 }
@@ -2821,7 +2739,7 @@ body.solitaire-drag-active { cursor:grabbing !important; user-select:none; }
    .libreboot-booting before the body renders, so only the boot shows. */
 html.libreboot-booting { overflow:hidden; background:#000; }
 html.libreboot-booting body { overflow:hidden; visibility:hidden; }
-#libreboot-boot { position:fixed; inset:0; z-index:2147483000; visibility:visible; background:#000; opacity:1; outline:none; transition:opacity .45s ease; touch-action:manipulation; }
+#libreboot-boot { position:fixed; inset:0; overflow:hidden; z-index:2147483000; visibility:visible; background:#000; opacity:1; outline:none; transition:opacity .45s ease; touch-action:manipulation; }
 #libreboot-boot.is-done { opacity:0; pointer-events:none; }
 .templeos-screen { position:absolute; left:50%; top:50%; width:960px; height:780px; border:0; background:#0000a8; transform:translate(-50%, -50%); transform-origin:50% 50%; }
 .libreboot-screen { position:absolute; top:0; left:0; display:block; width:100%; height:100%; image-rendering:pixelated; cursor:default; }
@@ -2876,7 +2794,7 @@ html.libreboot-booting body { overflow:hidden; visibility:hidden; }
 .xp-all-programs { font-weight: bold; font-size: 13px; }
 /* Window captions: Trebuchet MS Bold with the Luna drop shadow. */
 .xp-app-header h2,
-.intel-header h2, .hn-header h2, .aquarium-header h2, .office-header h2 {
+.intel-header h2, .hn-header h2, .aquarium-header h2 {
   font-family: var(--xp-title-font);
   font-weight: bold;
   font-size: 13px;
@@ -3380,9 +3298,12 @@ html.desktop-dragging *,html.ipod-swiping * {user-select:none!important;-webkit-
 .xp-app-shortcut.is-selected .xp-app-shortcut-label { background: #316ac5; text-shadow: none; outline: 1px dotted #c9dcff; outline-offset: -1px; }
 .xp-app-shortcut:focus-visible { outline: 1px dotted #fff; outline-offset: -1px; }
 body .desktop-app-icons [data-app="space-cadet-pinball"] { display: none; }
-/* Guestbook sits on its own in the top-right corner of the XP desktop. */
+/* The XP desktop sorts its icons into sections: js/desktop-apps.js works out
+   where each one goes. Without room for that, they fall back to one grid. */
+.desktop-icon-museum .desktop-app-icons.is-sectioned { display:block; }
+.desktop-app-icons.is-sectioned > .xp-draggable-icon { position:absolute; left:var(--x); top:var(--y); height:var(--row); justify-content:flex-start; }
 @media (min-width: 651px) {
-  html:is(:not([data-desktop]),[data-desktop=xp]) .desktop-icon-museum .desktop-app-icons > [data-app="guestbook"] {
+  html:is(:not([data-desktop]),[data-desktop=xp]) .desktop-icon-museum .desktop-app-icons:not(.is-sectioned) > [data-app="guestbook"] {
     position: fixed;
     top: 8px;
     right: 10px;

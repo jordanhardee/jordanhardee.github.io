@@ -1,10 +1,8 @@
-// Each XP app has independent, bounded text zoom. The external Daily Office
-// page is cross-origin: scale its iframe viewport instead
-// of trying to change the contents of a page we do not own.
+// Each XP app has independent, bounded text zoom.
 (function () {
   const storageKey = 'jordanhardee-window-text-scale-v1';
   const limits = { min: 0.75, max: 1.75, step: 0.125 };
-  const modules = document.querySelectorAll('[data-window].hn-panel, [data-window].intel-panel, [data-window].office-panel, [data-window].xp-app-window');
+  const modules = document.querySelectorAll('[data-window].hn-panel, [data-window].intel-panel, [data-window].xp-app-window');
   let saved = {};
   try {
     const value = JSON.parse(localStorage.getItem(storageKey) || '{}');
@@ -17,13 +15,6 @@
 
   function apply(module, scale) {
     module.style.setProperty('--xp-text-scale', String(scale));
-    const frame = module.querySelector('#office-service-frame');
-    if (frame) {
-      frame.style.transformOrigin = 'top left';
-      frame.style.transform = `scale(${scale})`;
-      frame.style.width = `${100 / scale}%`;
-      frame.style.height = `${100 / scale}%`;
-    }
     const smaller = module.querySelector('.xp-text-decrease');
     const larger = module.querySelector('.xp-text-increase');
     if (smaller) smaller.disabled = scale <= limits.min;
