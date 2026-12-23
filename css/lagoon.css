@@ -23,8 +23,9 @@ html[data-aquarium=starlight] .site-matrix-background::after,
 }
 .dp-tank[data-scene=starlight] {--view:70% center / auto 100% no-repeat}
 html[data-aquarium=starlight] #site-matrix-canvas {
-  opacity:.55;
-  mask-image:linear-gradient(transparent 35%, black 49%, black 78%, transparent 99%);
+  position:relative;
+  opacity:.68;
+  mask-image:linear-gradient(black 0%,black 20%,transparent 32%);
 }
 html[data-aquarium=starlight] .site-aquarium-background::before {
   content:""; position:absolute; inset:0;
@@ -84,3 +85,11 @@ html[data-aquarium=starlight] .site-matrix-background:not(.ocean-ready)::before 
 }
 html[data-aquarium=starlight] .site-matrix-background.ocean-ready::before,
 html[data-aquarium=starlight] .site-matrix-background.ocean-ready::after {content:none}
+
+/* Reveal the same dry shore when WebGL is unavailable or motion is reduced. */
+html[data-aquarium=starlight] .site-matrix-background:not(.ocean-ready) .lagoon-shore {
+  position:absolute; inset:0; z-index:0;
+  background:var(--shade),url('../assets/aquarium/exposed.webp') var(--view);
+  clip-path:inset(33% 0 calc(100% - var(--lagoon-level,33%)) 0);
+  filter:brightness(calc(1 - .54 * var(--night,0))) sepia(calc(.32 * var(--dusk,0) - .32 * var(--night,0)));
+}

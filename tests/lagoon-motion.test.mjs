@@ -56,3 +56,18 @@ test('refracted light moves across fixed floor coordinates and retains stable av
   assert.ok(mean(a.map((x,i)=>Math.abs(x-b[i])))>8);
   assert.deepEqual(project(3),a);
 });
+
+test('lagoon renderer and motion fallback track the glass through collapse and refill',()=>{
+  const events={};
+  const values={};
+  const layer={classList:{add(){},remove(){}},style:{setProperty:(key,v)=>values[key]=v}};
+  const src=read('js/lagoon-ocean.js');
+  const scope={document:{documentElement:{dataset:{aquarium:'starlight'}},querySelector:()=>layer,
+    createElement:()=>({}),addEventListener:(key,fn)=>events[key]=fn},matchMedia:()=>({matches:false})};
+  const current=vm.runInNewContext(src.slice(0,src.indexOf('  const vertex ='))+'return ()=>level;})();',scope);
+  for(const [stage,level,expected] of [[3,0,.33],[4,.57,.57],[5,1.05,1],[6,1,1],[6,.72,.72],[7,.33,.33],[0,0,.33]]){
+    events['xp:aquarium-drain']({detail:{stage,level}});
+    assert.equal(current(),expected);
+    assert.equal(values['--lagoon-level'],expected*100+'%');
+  }
+});

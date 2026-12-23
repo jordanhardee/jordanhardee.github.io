@@ -914,7 +914,7 @@
     }
 
     const full = scene === 'starlight' ? .33 : 0;
-    if (drain.stage >= 4 && drain.level > full) {
+    if (scene !== 'starlight' && drain.stage >= 4 && drain.level > full) {
       const surface = Math.min(height + 20, drain.level * height);
       // The exposed part loses its cool water tint and becomes slightly brighter.
       const air = context.createLinearGradient(0, 0, 0, height);

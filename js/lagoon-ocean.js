@@ -6,6 +6,12 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = document.createElement('canvas');
   canvas.id = 'lagoon-ocean';
+  // The glass simulation reports a viewport fraction during both drain and refill.
+  let level=.33;
+  document.addEventListener('xp:aquarium-drain', ({detail})=>{
+    level=detail.stage>=4 ? Math.max(.33,Math.min(1,detail.level)) : .33;
+    layer.style.setProperty('--lagoon-level', (level*100)+'%');
+  });
   const vertex = `
     attribute vec2 position;
     varying vec2 uv;
@@ -16,8 +22,8 @@
   const fragment = `
     precision highp float;
     varying vec2 uv;
-    uniform sampler2D day, dusk, dark, tones, seabed, flux, wind;
-    uniform float t, evening, night, crop, aspect;
+    uniform sampler2D day, dusk, dark, tones, seabed, dryBed, flux, wind;
+    uniform float t, evening, night, crop, aspect, level;
     const float sunX = .5955;
 
     // Bend each crown around its own attachment point. Tips yield most,
@@ -44,8 +50,11 @@
     void main(){
       vec2 p=vec2(.7+(uv.x-.7)*crop,uv.y);
       vec2 q=p;
-      float band=1.-smoothstep(.366,.462,p.y);
-      float sand=smoothstep(.89,1.13,p.y+p.x*.41);
+      float drop=level-.33;
+      float exposed=smoothstep(0.,.024,drop);
+      float waterY=p.y-drop;
+      float band=1.-smoothstep(.366,.462,waterY);
+      float sand=smoothstep(.89,1.13,p.y+p.x*.41)*smoothstep(.332,.445,waterY);
       vec3 sea=vec3(0.);
 
       if(p.y<.322){
@@ -57,7 +66,9 @@
         q+=palm(p,vec2(.664,.228),0.)+palm(p,vec2(.731,.229),.48)+palm(p,vec2(.772,.20),1.03);
       }
       // The water meets the photographic shoreline at a shallow moving edge.
-      float horizon=.328+.0019*sin(42.*p.x-.59*t)+.0012*sin(73.*p.x+.43*t);
+      float horizon=.328+drop+.002*exposed+
+        (.0019*sin(42.*p.x-.59*t)+.0012*sin(73.*p.x+.43*t))*(1.+exposed);
+      if(level>=1.) horizon=1.02;
       float water=smoothstep(horizon-.002,horizon+.002,p.y);
       vec3 sunlight=texture2D(day,q).rgb;
       vec3 ember=texture2D(dusk,q).rgb;
@@ -78,14 +89,26 @@
 
       vec3 light=mix(mix(vec3(.74,.96,1.),vec3(1.,.76,.42),evening),vec3(.61,.84,1.),night);
       float source=mix(mix(.78,sunX,evening),.61,night);
+      // Keep the sky and island anchored. Reveal the ground behind the
+      // receding surface, shading the freshly exposed strip of wet sand.
+      if(drop>0. && p.y>.268){
+        vec3 land=texture2D(dryBed,p).rgb;
+        vec3 tint=mix(mix(vec3(1.),vec3(1.,.69,.48),evening),
+                      vec3(.31,.45,.66),night);
+        float wet=(1.-smoothstep(0.,.075,horizon-p.y))*(1.-smoothstep(.91,1.,level));
+        land*=tint*(1.-.23*wet);
+        float islands=.041*smoothstep(.846,.884,p.x);
+        color=mix(color,land,exposed*smoothstep(.311-islands,.327-islands,p.y));
+      }
       if(water>0.){
         // Keep the original water column and the shafts of light. Fade to
         // the diffuse color palette before reaching the old seabed highlights.
-        vec2 palette=vec2(p.x,clamp((p.y-.34)/.66,.0625,.9375)/3.);
+        vec2 palette=vec2(p.x,clamp((waterY-.34)/.66,.0625,.9375)/3.);
         vec3 base=mix(mix(texture2D(tones,palette).rgb,
                       texture2D(tones,palette+vec2(0.,1./3.)).rgb,evening),
                       texture2D(tones,palette+vec2(0.,2./3.)).rgb,night);
-        float clearWater=smoothstep(.415,.48,p.y)*(1.-smoothstep(.82,.93,p.y+p.x*.41));
+        float clearWater=smoothstep(.415,.48,waterY)*(1.-smoothstep(.82,.93,p.y+p.x*.41));
+        if(drop>0. && clearWater>0.) color=exposure(vec2(p.x,waterY));
         color=mix(color,base,water*(1.-clearWater));
         float depth=max(0.,p.y-horizon);
         float distanceX=p.x-source;
@@ -196,7 +219,7 @@
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
     gl.enableVertexAttribArray(pos);
     gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-    for(const name of ['t','evening','night','crop','aspect']) uniforms[name]=gl.getUniformLocation(program,name);
+    for(const name of ['t','evening','night','crop','aspect','level']) uniforms[name]=gl.getUniformLocation(program,name);
     return true;
   }
   function upload(img,i){
@@ -205,7 +228,7 @@
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
     for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
-    gl.uniform1i(gl.getUniformLocation(program,['day','dusk','dark','tones','seabed'][i]),i);
+    gl.uniform1i(gl.getUniformLocation(program,['day','dusk','dark','tones','seabed','dryBed'][i]),i);
   }
   // Forward-project a periodic grid of rays through the wave field. A
   // converging bundle hits fewer texels and forms a bright caustic. Bilinear
@@ -255,6 +278,7 @@
     });
     upload(small,3);
     upload(images[3],4);
+    upload(images[4],5);
     // Seed once so ripples stay coherent across frames and scene changes.
     const wind=new Uint8Array(128*128*4);
     let seed=7381;
@@ -286,10 +310,11 @@
     frame=requestAnimationFrame(draw);
     if(now-last<32) return;
     last=now;
+    gl.uniform1f(uniforms.level,level);
     gl.uniform1f(uniforms.t,now*.001);
     gl.uniform1f(uniforms.evening,Number(root.style.getPropertyValue('--dusk')));
     gl.uniform1f(uniforms.night,Number(root.style.getPropertyValue('--night')));
-    gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,side,side,gl.LUMINANCE,gl.UNSIGNED_BYTE,projectLight(now*.001));
+    if(level<1) gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,side,side,gl.LUMINANCE,gl.UNSIGNED_BYTE,projectLight(now*.001));
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   let loading=false,ready=false;
@@ -305,7 +330,7 @@
       loading=true;
       try {
         if(!setup()){ failed=true; return; }
-        const images=await Promise.all(['lagoon','sunset','moonlight','sand'].map(async name=>{
+        const images=await Promise.all(['lagoon','sunset','moonlight','sand','exposed'].map(async name=>{
           const img=new Image();
           img.src='assets/aquarium/'+name+'.webp';
           await img.decode();
