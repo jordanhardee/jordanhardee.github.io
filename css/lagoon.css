@@ -93,3 +93,13 @@ html[data-aquarium=starlight] .site-matrix-background:not(.ocean-ready) .lagoon-
   clip-path:inset(33% 0 calc(100% - var(--lagoon-level,33%)) 0);
   filter:brightness(calc(1 - .54 * var(--night,0))) sepia(calc(.32 * var(--dusk,0) - .32 * var(--night,0)));
 }
+
+/* The static renderer uses the same viewing angle on both sides of the water. */
+html[data-aquarium=starlight] .site-matrix-background:not(.ocean-ready) .lagoon-floor {
+  position:absolute; inset:0;
+  background:var(--shade),url('../assets/aquarium/exposed.webp') var(--view);
+  mask-image:linear-gradient(155deg,transparent 56%,black 81%);
+  clip-path:inset(var(--lagoon-level,33%) 0 0);
+  filter:brightness(calc(.87 - .42 * var(--night,0))) sepia(.3) hue-rotate(155deg);
+  opacity:.75;
+}
