@@ -552,6 +552,57 @@
     if (state === 'locked') resetKnob(false);
   }
 
+
+  // ---------- Drag scrolling inside apps ----------
+  // Use one delegated gesture for every scrollable app list. Wait for a real
+  // vertical movement before capturing the pointer, so a tap still opens a row.
+  let scrollDrag = null;
+  let suppressScrollClick = false;
+  window.addEventListener('pointerdown', event => {
+    if (!event.isPrimary) return;
+    suppressScrollClick = false;
+    if (event.button !== 0 || !view.contains(event.target) ||
+        event.target.closest('input, textarea, select, [contenteditable]')) return;
+    const scroller = event.target.closest('.jpod-view-scroll, .jpod-laps, .jpod-term-output');
+    if (!scroller || scroller.scrollHeight <= scroller.clientHeight) return;
+    scrollDrag = {
+      id: event.pointerId, scroller, x: event.clientX, y: event.clientY,
+      top: scroller.scrollTop, scale: scaleNow(), moved: false,
+    };
+  }, true);
+  window.addEventListener('pointermove', event => {
+    const drag = scrollDrag;
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = (event.clientX - drag.x) / drag.scale;
+    const dy = (event.clientY - drag.y) / drag.scale;
+    if (!drag.moved) {
+      if (Math.abs(dy) <= 6 || Math.abs(dy) < Math.abs(dx)) return;
+      drag.moved = true;
+      suppressScrollClick = true;
+      drag.scroller.classList.add('is-drag-scrolling');
+      try { drag.scroller.setPointerCapture(event.pointerId); } catch { /* window listeners also work */ }
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    drag.scroller.scrollTop = drag.top - dy;
+  }, { capture: true, passive: false });
+  function endScrollDrag(event) {
+    if (!scrollDrag || (event.type !== 'blur' && event.pointerId !== scrollDrag.id)) return;
+    // Touch may transfer implicit capture from the original row to the scroller.
+    if (event.type === 'lostpointercapture' && event.target !== scrollDrag.scroller) return;
+    scrollDrag.scroller.classList.remove('is-drag-scrolling');
+    scrollDrag = null;
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) {
+    window.addEventListener(type, endScrollDrag, true);
+  }
+  window.addEventListener('click', event => {
+    if (!suppressScrollClick || event.detail === 0) return;
+    suppressScrollClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+
   // ---------- Slide to open ----------
   let slide = null;
   const maxSlide = () => slider.clientWidth - knob.offsetWidth - 6;
