@@ -12,13 +12,12 @@
     [null, 'Welcome to my website. Would you like a tour?'],
     ['#xp-start-button', 'Before you open the Start menu for the first time, make sure your computer’s sound is all the way up!'],
     ['cyberchef', 'Open Jordan’s custom, mobile-friendly version of CyberChef here. He hosts it right on this site.'],
-    ['mitre-atlas', 'Explore MITRE ATLAS and MITRE ATT&CK for TTPs (tactics, techniques, and tuna).', 'mitre-attack'],
     ['biblio', 'Learning Esperanto? Biblio is an Esperanto–English interlinear Bible. Read the two languages side by side.'],
     ['#bitcoin-wallet-shortcut', 'Jordan’s Bitcoin wallet. Don’t open that! There’s lots of secret financial information inside.'],
     ['#ios-folder-shortcut', 'Here’s Jordan’s iPod touch from back in the day.'],
     ['internet-explorer', 'Let’s open Internet Explorer. I want to show you something on the My Web Search toolbar.'],
     ['#ie-cursor-phreak', 'Click Cursor Mania to see CursorPhreak, Jordan’s take on Cursor Mania for modern computers. Let me open it for you.'],
-    ['.cursor-phreak-panel .xp-app-header', 'Try a cursor! When you’re ready, I’ll close these windows and show you what’s down in the corner.'],
+    ['.cursor-phreak-panel', 'Try a cursor! When you’re ready, I’ll close these windows and show you what’s down in the corner.'],
     ['release-cats', 'Whatever you do, DO NOT release the cats.'],
     ['#messenger-shortcut', 'Open AIM to chat live with other people visiting the site.'],
     ['guestbook', 'Feel free to leave a message in our guestbook!'],
@@ -117,7 +116,7 @@
   function render() {
     const [key, text, extra] = tour[step];
     if (key === '#ie-cursor-phreak') openWindow('internet-explorer');
-    if (key === '.cursor-phreak-panel .xp-app-header') openWindow('cursor-phreak', '#ie-cursor-phreak');
+    if (key === '.cursor-phreak-panel') openWindow('cursor-phreak', '#ie-cursor-phreak');
     if (key === 'release-cats') cleanup();
     rings.splice(0).forEach(ring => ring.remove());
     targets = [key,extra].filter(Boolean).map(resolve).filter(Boolean);

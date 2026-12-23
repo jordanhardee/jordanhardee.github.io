@@ -106,3 +106,8 @@
 @media(max-height:430px) {
   #xp-clippy-sprite { height:65px; margin-top:6px; scale:.69; transform-origin:top }
 }
+
+/* Session and firmware overlays are modal even during a desktop tour. */
+html:has(.xp-session-fade:not([hidden]), .xp-session-dialog:not([hidden]), .xp-session-screen:not([hidden])) #xp-clippy { z-index:10049; }
+html:has(.xp-session-fade:not([hidden]), .xp-session-dialog:not([hidden]), .xp-session-screen:not([hidden])) .xp-tour-ring { z-index:10048; }
+html.libreboot-booting #xp-clippy, html.libreboot-booting .xp-tour-ring { visibility:hidden; }

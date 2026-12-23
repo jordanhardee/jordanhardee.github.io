@@ -631,8 +631,8 @@
     };
   }
 
-  // Three rapid taps give a warning. Count taps during the pass, but
-  // never cut the warning short, even if the visitor taps very quickly.
+  // Three rapid taps give a warning. Every further tap counts and makes the
+  // other fish react, but a fresh tap after the full sting arms the bite.
   const ANNOYED_AT = 3;
   const STEAL_AT = ANNOYED_AT + 3;
   const PASS_SECONDS = 1;
@@ -672,7 +672,9 @@
     const now = performance.now() / 1000;
     const px = event.clientX / width, py = event.clientY / height;
     const glaring = grudge.target && now < grudge.target.until;
-    if (now - grudge.lastTap > RAPID && !glaring) { grudge.taps = 0; grudge.fish = null; grudge.target = null; }
+    if (!glaring && (grudge.target || now - grudge.lastTap > RAPID)) {
+      grudge.taps = 0; grudge.fish = null; grudge.target = null;
+    }
     grudge.lastTap = now;
     grudge.taps++;
     if (grudge.taps < ANNOYED_AT) return;
@@ -693,8 +695,12 @@
       };
       warningSting(grudge.target).catch(() => {});
     }
-    if (grudge.taps >= STEAL_AT && !reducedMotion && grudge.target) {
-      grudge.target.bite = { lastX: event.clientX, lastY: event.clientY, front: event.pointerType !== 'mouse' };
+    if (grudge.target && now - grudge.bangAt >= WARNING_LENGTH) {
+      // Keep the opportunity open as long as the visitor keeps tapping.
+      grudge.target.until = now + 2.4;
+      if (grudge.taps >= STEAL_AT && !reducedMotion) {
+        grudge.target.bite = { lastX: event.clientX, lastY: event.clientY, front: event.pointerType !== 'mouse' };
+      }
     }
     startLoop();
   }
@@ -816,7 +822,7 @@
       swimBy(f, wall, dt);
       return true;
     }
-    if (grudge.target?.bite && wall < grudge.target.until && !reducedMotion) {
+    if (grudge.target?.bite && wall - grudge.bangAt >= WARNING_LENGTH && wall < grudge.target.until && !reducedMotion) {
       try { fadeWarning(); ding(); } catch { /* Audio is optional. */ }
       grudge.heist = { phase: 'charge', started: wall, pull: 0, tug: 0, ...grudge.target.bite };
       grudge.target = null;
