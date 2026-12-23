@@ -34,13 +34,13 @@
     // Deep water dispersion. Each component returns height and two
     // horizontal slopes, used both for refraction and specular lighting.
     vec3 swell(vec2 p,vec2 dir,float k,float amp,float seed){
-      float a = k*dot(p,dir)-sqrt(9.81*k)*t+seed;
+      float a = k*dot(p,dir)-sqrt(9.81*k)*(.23*t)+seed;
       return vec3(amp*sin(a),dir*(amp*k*cos(a)));
     }
     void main(){
       vec2 p=vec2(.7+(uv.x-.7)*crop,uv.y);
       vec2 q=p;
-      float band=smoothstep(.285,.326,p.y)*(1.-smoothstep(.365,.49,p.y));
+      float band=1.-smoothstep(.366,.462,p.y);
       float sand=smoothstep(.91,1.12,p.y+p.x*.39);
       vec3 sea=vec3(0.);
 
@@ -52,15 +52,9 @@
         q.x-=.008*sin(.074*t+p.y*2.)*cloud*(1.-island)*(1.-protect)*(1.-boat);
         q+=palm(p,vec2(.664,.228),0.)+palm(p,vec2(.731,.229),.48)+palm(p,vec2(.772,.20),1.03);
       }
-      // Perspective compresses the short waves toward the distant shore.
-      // Leave the island, sailboat and floor fixed in world space.
-      vec2 ocean=vec2((p.x-.6)*24.,(p.y-.33)*95.);
-      if(band>0.){
-        sea=swell(ocean,vec2(.89,.456),.64,.064,.8)
-           +swell(ocean,vec2(-.63,.777),1.25,.029,2.)
-           +swell(ocean,vec2(.32,.947),2.3,.012,4.);
-        q.y+=smoothstep(.322,.344,p.y)*band*sea.x*.039;
-      }
+      // The water meets the photographic shoreline at a shallow moving edge.
+      float horizon=.328+.0019*sin(42.*p.x-.59*t)+.0012*sin(73.*p.x+.43*t);
+      float water=smoothstep(horizon-.002,horizon+.002,p.y);
       vec3 sunlight=texture2D(day,q).rgb;
       vec3 ember=texture2D(dusk,q).rgb;
       vec3 blue=texture2D(dark,q).rgb;
@@ -77,28 +71,39 @@
       float halo=.84*exp(-r*53.)+.32*exp(-r*11.);
       color+=power*sky*halo*vec3(1.,.64,.21);
       color=mix(color,vec3(1.,1.,.93),disk*sky*power);
-      float water=smoothstep(.321,.35,p.y);
+
       vec3 light=mix(mix(vec3(.74,.96,1.),vec3(1.,.76,.42),evening),vec3(.61,.84,1.),night);
       float source=mix(mix(.78,sunX,evening),.61,night);
       if(water>0.){
-        // Suppress photographed highlights before adding dynamic illumination.
-        vec3 base=mix(mix(texture2D(dayBase,p).rgb,texture2D(duskBase,p).rgb,evening),
-                      texture2D(darkBase,p).rgb,night);
-        color=mix(color,base,water*(.74*sand+.54*band));
-        float depth=max(0.,p.y-.33);
+        // Below the shore the only photographic input is a low-frequency
+        // palette. No full-detail ripples or caustics survive the transition.
+        vec2 palette=vec2(p.x,clamp((p.y-.34)/.66,0.,1.));
+        vec3 base=mix(mix(texture2D(dayBase,palette).rgb,texture2D(duskBase,palette).rgb,evening),
+                      texture2D(darkBase,palette).rgb,night);
+        color=mix(color,base,water);
+        float depth=max(0.,p.y-horizon);
         float distanceX=p.x-source;
         float beam=exp(-abs(distanceX+.105*depth)*4.3);
         if(band>0.){
-          vec2 slopes=sea.yz+swell(ocean,vec2(.78,.626),5.2,.007,1.).yz
-            +swell(ocean,vec2(-.47,.883),9.2,.0047,3.).yz
-            +swell(ocean,vec2(.95,.312),15.,.0019,7.).yz;
-          // The half-vector picks out wave facets reflecting the light source.
-          vec2 delta=slopes-vec2(distanceX*1.53,.028-depth*.42);
-          float spec=exp(-dot(delta,delta)*3000.);
-          float sheen=exp(-dot(delta,delta)*145.);
-          float facet=smoothstep(-.12,.14,slopes.y);
-          color+=water*band*(color*(facet-.5)*.55
-            +light*(.115*sheen+.055*facet*facet+spec*(.94+.46*power)));
+          // Project the wave field onto the surface. Long swells advect the
+          // short ripples, so the moving reflection breaks up into patches.
+          float z=1./(1.+depth*12.);
+          vec2 ocean=vec2(distanceX*40.*z,52.*(1.-z));
+          sea=swell(ocean,vec2(.41,.912),.69,.068,.8)
+             +swell(ocean,vec2(-.63,.777),1.05,.033,2.)
+             +swell(ocean,vec2(.18,.984),1.65,.013,4.);
+          vec2 drift=ocean+vec2(sea.x*2.,sea.z*3.);
+          vec2 slopes=sea.yz+swell(drift,vec2(.52,.854),2.53,.010,1.).yz
+            +swell(drift,vec2(-.31,.951),3.75,.005,3.).yz
+            +swell(drift,vec2(.94,.341),4.7,.002,7.).yz;
+          vec2 delta=slopes-vec2(distanceX*1.65,.026-depth*.4);
+          float d=dot(delta,delta);
+          float facet=smoothstep(-.105,.11,slopes.y);
+          float shine=.14*exp(-d*135.)+.57*exp(-d*1220.);
+          // Low-angle sky reflection gives way to transmitted light.
+          float fresnel=.28+.72*z*z;
+          color+=water*band*(color*((facet-.5)*.72-.08)
+            +light*fresnel*(shine+.07*facet*facet));
         }
         // Integrate light scattered along a short underwater sightline.
         // Perspective fans the rays outward beneath the sun or moon.
@@ -109,10 +114,16 @@
         color+=light*beam*water*(1.-smoothstep(.04,.57,depth))*(.023+.18*scatter);
         if(sand>0.){
           vec2 bed=vec2((p.x-.5)*1.52,.89)/(p.y-.24);
-          float energy=texture2D(flux,bed).r;
+          // Give each bundle a soft penumbra as it travels to the floor.
+          vec2 radius=vec2(.004,0.);
+          float energy=.48*texture2D(flux,bed).r+.13*(
+            texture2D(flux,bed+radius).r+texture2D(flux,bed-radius).r+
+            texture2D(flux,bed+radius.yx).r+texture2D(flux,bed-radius.yx).r);
+          float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+          color+=sand*(grain-.5)*.024;
           float lit=sand*(.54+.46*beam);
           color*=1.-.27*lit;
-          color+=lit*light*(energy*.52+energy*energy*.28);
+          color+=lit*light*(energy*.47+energy*energy*.17);
         }
       }
       color=mix(color,vec3(0.,.141,.294),.5*max(0.,1.-uv.x/.36));
@@ -163,7 +174,7 @@
     dx.fill(0); dy.fill(0); density.fill(0);
     for(const [kx,ky,amplitude] of waves){
       const k=Math.hypot(kx,ky);
-      const phase=seconds*Math.sqrt(k)*.53;
+      const phase=seconds*Math.sqrt(k)*.39;
       for(let i=0;i<N;i++) table[i]=amplitude*Math.cos(i*2*Math.PI/N-phase)/k;
       for(let y=0,i=0;y<N;y++){
         for(let x=0;x<N;x++,i++){
@@ -189,11 +200,13 @@
   }
   function prepareLight(images){
     const small=document.createElement('canvas');
-    small.width=96; small.height=48;
+    small.width=24; small.height=8;
     const ctx=small.getContext('2d');
     ctx.imageSmoothingQuality='high';
     images.forEach((image,i)=>{
-      ctx.drawImage(image,0,0,small.width,small.height);
+      // Area-average only underwater pixels, excluding the sky and island.
+      const cut=Math.ceil(image.height*.34);
+      ctx.drawImage(image,0,cut,image.width,image.height-cut,0,0,small.width,small.height);
       upload(small,i+3);
     });
     gl.activeTexture(gl.TEXTURE6);
