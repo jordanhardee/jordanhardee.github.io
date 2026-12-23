@@ -3230,8 +3230,8 @@ html.libreboot-booting body { overflow:hidden; visibility:hidden; }
   --caption:11px;
   position:fixed;
   left:7px;
-  top:8px;
-  height:calc(100dvh - var(--xp-taskbar-height) - 12px);
+  top:calc(8px + var(--title-gap, 0px));
+  height:calc(100dvh - var(--xp-taskbar-height) - 12px - var(--title-gap, 0px));
   z-index:18;
   display:grid;
   grid-auto-flow:row;
@@ -3473,3 +3473,18 @@ a.bitcoin-wallet-shortcut:focus-visible { outline:2px solid #fff15c; outline-off
 
 /* Hourglass while an app loads for the first time (js/lazy-apps.js). */
 html.xp-busy, html.xp-busy * { cursor: progress !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .desktop-site-title > span {
+    animation: desktop-colors 4s steps(1, end) infinite;
+  }
+  .desktop-site-title > .rainbow-textYellow { animation-delay:-1s }
+  .desktop-site-title > .rainbow-textBlue { animation-delay:-2s }
+  .desktop-site-title > .rainbow-textGreen { animation-delay:-3s }
+}
+@keyframes desktop-colors {
+  0%, 100% { color:red }
+  25% { color:yellow }
+  50% { color:blue }
+  75% { color:green }
+}

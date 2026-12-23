@@ -165,15 +165,14 @@
     const floor = (counter && !counter.hidden ? counter.getBoundingClientRect().top : at.top + tall) - at.top;
     put('people', side, 0, 1);
     put('cats', side, Math.max(groups.people.length * row + gap, floor - row), 1);
-    const title = document.querySelector('.desktop-site-title');
-    if (title) title.style.paddingRight = 10 + cell + 'px';
     return second + wide * cell;
   }
 
   // Use as few columns as fit the height, filled row by row. When there is
   // too little horizontal space, scroll the left grid vertically and leave
   // the glass accessible.
-  function arrange() {
+  function arrange(reserved = false) {
+    if (reserved !== true) desk.style.removeProperty("--title-gap");
     desk.style.removeProperty('--row');
     desk.style.removeProperty('--art');
     desk.style.removeProperty('max-height');
@@ -183,7 +182,6 @@
     const count = [...desk.querySelectorAll(':scope > :not(#linux-desktop), #linux-desktop > button')]
       .filter(el => { const st = getComputedStyle(el); return st.display !== 'none' && st.position !== 'fixed'; }).length;
     const title = document.querySelector('.desktop-site-title');
-    if (title) title.style.paddingLeft = title.style.paddingRight = '';
     desk.classList.remove('is-sectioned');
     const sectioned = arrangeSections(cell, row);
     desk.classList.toggle('is-sectioned', sectioned > 0);
@@ -223,14 +221,15 @@
     const free = innerWidth - taken - 25;
     const width = Math.min(Math.max(150, innerWidth * .23), 315, Math.max(50, free));
     const right = Math.min(free - width + 7, Math.max(14, innerWidth * .13));
-    // If the centred site title would sit on top of the icons, centre it in
-    // the open desktop to the right of them instead.
-    if (title) {
+    // Give the centered heading its own row only if the icons reach it.
+    if (title && innerWidth > 650 && reserved !== true) {
       const range = document.createRange();
       range.selectNodeContents(title);
       const text = range.getBoundingClientRect();
-      const edge = desk.getBoundingClientRect().left + taken + 12;
-      if (innerWidth > 650 && text.width && (sectioned || text.left < edge)) title.style.paddingLeft = edge + 'px';
+      if (text.width && text.left < desk.getBoundingClientRect().left + taken + 8) {
+        desk.style.setProperty('--title-gap', Math.ceil(text.bottom) + 'px');
+        return arrange(true);
+      }
     }
     // The FISH MURDERER sign goes as near the Start menu as it can: just past
     // whichever icons reach down as far as the sign does.

@@ -144,7 +144,7 @@
 
   // ---------- Tapping on the glass ----------
   // A click on the empty desktop is a tap on the aquarium glass. The nearest
-  // fish takes it personally: one yellow "!" with one sharp piano ding, and he
+  // fish takes it personally: one yellow "!" with a suspicious sting, and he
   // charges the spot. All other nearby fish gently move away from the tap.
   // Tap again after that and he bites the mouse pointer and drags it
   // off the screen while you tug back. (The real pointer is hidden and a
@@ -237,6 +237,25 @@
     click.buffer = buffer;
     click.connect(band).connect(clickGain).connect(ac.destination);
     click.start(now);
+  }
+  // A short, low brass-like slide with a dissonant upper voice.
+  function warningSting() {
+    const ac = sound();
+    if (!ac) return;
+    const now = ac.currentTime;
+    for (const [from, to, level] of [[155, 110, .15], [310, 220, .065], [329, 233, .05]]) {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(from, now);
+      osc.frequency.exponentialRampToValueAtTime(to, now + .14);
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(level, now + .018);
+      gain.gain.exponentialRampToValueAtTime(.0005, now + .48);
+      osc.connect(gain).connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + .5);
+    }
   }
   function ding() {
     const ac = sound();
@@ -592,7 +611,7 @@
   // Every tap knocks, but only a quick burst of taps bothers a fish: each
   // tap has to come within RAPID seconds of the one before, or the streak
   // starts over. The third rapid tap annoys the nearest fish ("!" and a
-  // ding, once, and he charges the glass). That's the warning: one more tap
+  // warning sting, and he charges the glass). That's the warning: one more tap
   // while he's still glaring gets the pointer stolen. Slow, occasional taps
   // never add up.
   const ANNOYED_AT = 3;
@@ -623,9 +642,10 @@
     if (grudge.taps === ANNOYED_AT) {
       grudge.bangAt = now;
       grudge.target = { x: px, y: py, until: now + 2.4 };
-      try { ding(); } catch { /* Audio is optional. */ }
+      try { warningSting(); } catch { /* Audio is optional. */ }
     }
     if (grudge.taps >= STEAL_AT && !reducedMotion) {
+      try { ding(); } catch { /* Audio is optional. */ }
       // With a mouse he steals the pointer; on a touch screen there's no
       // pointer, so he comes at the glass head-on and bites the finger.
       grudge.heist = { phase: 'charge', started: now, pull: 0, tug: 0, lastX: event.clientX, lastY: event.clientY, front: event.pointerType !== 'mouse' };
