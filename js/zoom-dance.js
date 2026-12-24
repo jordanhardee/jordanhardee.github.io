@@ -7,11 +7,11 @@
   const canvas = document.getElementById('zoom-dance');
   if (!panel || !video || !image || !canvas) return;
 
-  // Measured from the existing happy.mp4's bass onsets (164 BPM).
+  // Beat grids measured from the two existing clips' audio onsets.
   // One alternate lean per beat; use media time rather than a free-running
   // animation clock so seeking, looping and playback-rate changes stay synced.
-  const beatSeconds = 0.3663;
-  const firstBeat = 0.094;
+  const happyBeat = [0.3663, 0.094]; // ~164 BPM
+  const trioBeat = [0.429, 0.283]; // ~140 BPM
   const dancers = [
     // Camera bounds (left, top, right, bottom), head/shoulders (cx, cy, rx, ry),
     // sideways travel, tilt, nod, slight personal timing offset, facing direction.
@@ -131,6 +131,7 @@
   function render(time, neutral = false) {
     if (!ready) return;
     const strength = reducedMotion?.matches ? 0.25 : 1;
+    const [beatSeconds, firstBeat] = video.getAttribute('src')?.endsWith('/dance-trio.mp4') ? trioBeat : happyBeat;
     const beat = (time - firstBeat) / beatSeconds;
     dancers.forEach(([, , travel, tilt, nod, lag, direction], i) => {
       const phase = beat - lag;

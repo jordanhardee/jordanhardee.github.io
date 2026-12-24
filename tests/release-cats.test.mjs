@@ -130,14 +130,15 @@ test('Release the Cats also opens a draggable XP Zoom.exe window with the suppli
   assert.equal(page.zoomPanel.classList.contains('module-closed'),false);
 });
 
-test('happy.exe is a separate XP window with a looping, sound-capable, lazy video', () => {
+test('happy.exe is a separate XP window with a looping playlist of sound-capable lazy videos', () => {
   assert.match(html, /data-window="happy-exe"/);
-  assert.match(html, /id="happy-video" controls loop playsinline preload="none"/);
+  assert.match(html, /id="happy-video" controls playsinline preload="none"/);
   assert.match(html, /id="cats-recall"[^>]*>KITTY JAIL</);
   assert.match(html, /data-window="happy-exe" aria-label="Restore happy.exe"/);
   assert.match(html, /src="js\/release-cats\.js\?v=/);
   assert.doesNotMatch(html, /<video[^>]+autoplay/);
   assert.ok(existsSync(new URL('../assets/cats/happy.mp4', import.meta.url)));
+  assert.ok(existsSync(new URL('../assets/cats/dance-trio.mp4', import.meta.url)));
 });
 
 test('happy.exe fills a proportional 512:910 video window as it changes size', () => {
@@ -293,4 +294,20 @@ test('background music pauses for happy.exe and resumes only when enabled', () =
   handlers.get('xp:happy-playback-stop')();
   assert.equal(audio.playCount, 2);
   assert.equal(audio.paused, false);
+});
+
+test('happy.exe automatically plays the dancing trio, then returns to Happy', () => {
+  const page = makePage();
+  page.dispatch('xp:window-opened');
+  assert.equal(page.video.src, 'assets/cats/happy.mp4');
+  page.video.listeners.ended();
+  assert.equal(page.video.src, 'assets/cats/dance-trio.mp4');
+  assert.equal(page.video.playCount, 2);
+  page.video.listeners.playing();
+  page.video.listeners.ended();
+  assert.equal(page.video.src, 'assets/cats/happy.mp4');
+  assert.equal(page.video.playCount, 3);
+  page.recall.listeners.click();
+  page.video.listeners.ended();
+  assert.equal(page.video.getAttribute('src'), null);
 });

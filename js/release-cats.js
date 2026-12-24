@@ -27,6 +27,8 @@
   ];
 
   if (!panel || !happyPanel || !zoomPanel || !video || !swarm || !runway || !releaseButton || !recallButton) return;
+  const happyPlaylist = ['assets/cats/happy.mp4', 'assets/cats/dance-trio.mp4'];
+  let switchingClip = false;
   let released = false;
   let playToken = 0;
   let huhContext = null;
@@ -174,6 +176,7 @@
 
   function stopHappy() {
     ++playToken;
+    switchingClip = false;
     resumeHappyAfterKali = false;
     video.pause();
     if (video.getAttribute('src')) {
@@ -190,7 +193,7 @@
       emit('xp:open-window', 'happy-exe');
     }
     if (hint) hint.hidden = true;
-    if (!video.getAttribute('src')) video.src = 'assets/cats/happy.mp4';
+    if (!video.getAttribute('src')) video.src = happyPlaylist[0];
     if (kaliSoundActive) {
       resumeHappyAfterKali = true;
       return;
@@ -201,6 +204,7 @@
     if (attempt && typeof attempt.catch === 'function') {
       attempt.catch(error => {
         if (token !== playToken) return;
+        switchingClip = false;
         emit('xp:happy-playback-stop', 'happy-exe');
         if (hint) {
           hint.textContent = error.name === 'NotAllowedError'
@@ -251,6 +255,7 @@
   }
 
   video.addEventListener('playing', () => {
+    switchingClip = false;
     if (kaliSoundActive) { video.pause(); return; }
     if (hint) hint.hidden = true;
     emit('xp:happy-playback-start', 'happy-exe');
@@ -260,8 +265,22 @@
     happyPanel.style.setProperty('--happy-video-ratio', `${video.videoWidth} / ${video.videoHeight}`);
     emit('xp:happy-video-metadata', 'happy-exe');
   });
-  video.addEventListener('pause', () => emit('xp:happy-playback-stop', 'happy-exe'));
-  video.addEventListener('error', () => emit('xp:happy-playback-stop', 'happy-exe'));
+  video.addEventListener('ended', () => {
+    if (!released || happyPanel.classList.contains('module-closed')) return;
+    switchingClip = true;
+    const next = (happyPlaylist.indexOf(video.getAttribute('src')) + 1) % happyPlaylist.length;
+    video.src = happyPlaylist[next];
+    openHappy();
+  });
+  video.addEventListener('pause', () => {
+    // Natural clip boundaries should not briefly restart background music.
+    if (switchingClip || (video.ended && released && !happyPanel.classList.contains('module-closed'))) return;
+    emit('xp:happy-playback-stop', 'happy-exe');
+  });
+  video.addEventListener('error', () => {
+    switchingClip = false;
+    emit('xp:happy-playback-stop', 'happy-exe');
+  });
 
   releaseButton.addEventListener('click', release);
   recallButton.addEventListener('click', recall);

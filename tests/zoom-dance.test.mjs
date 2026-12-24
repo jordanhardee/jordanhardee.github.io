@@ -97,3 +97,14 @@ test('pause, buffering, minimized and closed Zoom stop animation; restore resync
   p.open();
   assert.ok(p.poses.at(-1).every(v => v === 0));
 });
+
+test('dancing trio uses its own measured beat rather than Happy tempo', () => {
+  const p = setup();
+  p.open(); p.play();
+  p.video.src = 'assets/cats/dance-trio.mp4';
+  p.video.fire('playing');
+  const a = p.tick(.283);
+  const b = p.tick(.283 + .429);
+  for (let i = 0; i < 27; i += 3) assert.ok(a[i] * b[i] < 0);
+  assert.deepEqual(p.tick(.283), a);
+});
