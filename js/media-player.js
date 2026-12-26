@@ -1,12 +1,11 @@
-// Windows Media Player for XP, browser recreation. Visualizations are drawn
-// from a Web Audio analyser, or improvised when a track can't be analysed.
+// XP player. WMP Legacy Visualizers supplies the renderers and stereo analyzer.
+// WMP 9 chrome and timing adapted from the same project. See assets/era/SOURCES.md.
 (function () {
   'use strict';
 
   const root = document.getElementById('media-player');
   const canvas = document.getElementById('media-canvas');
-  const ctx = canvas?.getContext('2d');
-  if (!root || !ctx) return;
+  if (!root || !canvas) return;
 
   const $ = id => document.getElementById(id);
   const titleEl = $('media-title');
@@ -23,8 +22,50 @@
     { title: 'Voodoo People', artist: 'The Prodigy', src: 'https://archive.org/download/prodigydisco_202004/The%20Prodigy/The%20Prodigy/1994%20-%20The%20Prodigy%20-%20Voodoo%20People/01.%20The%20Prodigy%20-%20Voodoo%20People.mp3' },
     { title: 'Holy Moly', artist: 'Floppa Friday', src: 'assets/floppa-friday/holy-moly.mp3' },
   ];
-  const { VIZ_PRESETS: VIZ, drawViz, resolveViz } = window.XPVisuals;
-  let preset = resolveViz(VIZ[0]);
+  const { PRESETS, createEngine, createAnalyserSource, makeLevel } = window.XPVisuals;
+  const level = makeLevel();
+  const panel = root.closest('.media-panel');
+  let engine, preset;
+  let viz = 0;
+  let VIZ = [];
+  let version = 9;
+  const timings = [];
+  let due = 0;
+
+  // The port lists unchanged effects once and adds numbered variants only
+  // where a release actually changed the renderer. Keep WMP's menu order.
+  function presetsFor(version) {
+    const entries = new Map();
+    for (const p of PRESETS) {
+      const [, name, from, to = from] = /^(.*?)(?: \(WMP (\d+)(?:-(\d+))?\))?$/.exec(p.name);
+      const key = p.group + ': ' + name;
+      const target = p.vis === 'alchemy' ? 9 : version;
+      if (!from || (+from <= target && target <= +to)) entries.set(key, { ...p, name, key });
+    }
+    return [...entries.values()];
+  }
+
+  function useSkin(n) {
+    version = n;
+    panel.classList.toggle('wmp9', n === 9);
+    root.classList.remove('compact', 'collapsed');
+    $('media-handle').setAttribute('aria-pressed', 'true');
+    $('media-compact').setAttribute('aria-pressed', 'false');
+    VIZ = presetsFor(n);
+    vizName.replaceChildren();
+    let group;
+    for (const p of VIZ) {
+      if (group?.label !== p.group) {
+        group = document.createElement('optgroup');
+        group.label = p.group;
+        vizName.append(group);
+      }
+      group.append(new Option(p.key, p.key));
+    }
+    const key = preset?.key || (n === 9 ? 'Alchemy: Random' : 'Ambience: Water');
+    selectViz(Math.max(0, VIZ.findIndex(p => p.key === key)), false);
+    try { localStorage.setItem('jh-wmp-skin', String(n)); } catch {}
+  }
   let shuffle = false;
   let repeat = false;
   const bands = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
@@ -77,13 +118,10 @@
   let audioCtx = null;
   let analyser = null;
   let master = null;
-  let freq = new Uint8Array(128);
-  let wave = new Uint8Array(256);
   let current = 0;
   let playing = false;
+  let requested = false;
   let seeking = false;
-  let viz = 0;
-  VIZ.forEach(name => vizName.add(new Option(name)));
   let mediaEl = null;
   let mediaSource = null;
   let analysedMedia = true;
@@ -155,11 +193,8 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     audioCtx = new AC();
-    analyser = audioCtx.createAnalyser();
-    analyser.fftSize = 512;
-    analyser.smoothingTimeConstant = .78;
-    freq = new Uint8Array(analyser.frequencyBinCount);
-    wave = new Uint8Array(analyser.fftSize);
+    analyser = createAnalyserSource({ context: audioCtx });
+    configureAnalyser();
     master = audioCtx.createGain();
     master.gain.value = volume.value / 100;
     let tail = master;
@@ -172,8 +207,8 @@
       filters.push(filter);
       tail = tail.connect(filter);
     });
-    tail.connect(analyser);
-    analyser.connect(audioCtx.destination);
+    tail.connect(analyser.input);
+    tail.connect(audioCtx.destination);
     return true;
   }
 
@@ -183,12 +218,11 @@
     artistEl.textContent = TRACKS[current].artist;
   }
 
-  function stopAll() {
-    if (mediaEl) { mediaEl.pause(); }
-  }
-
   function load(index) {
-    stopAll();
+    requested = false;
+    mediaEl?.pause();
+    setPlaying(false);
+    root.classList.remove('paused');
     current = (index + TRACKS.length) % TRACKS.length;
     highlight();
     seek.value = '0';
@@ -196,7 +230,7 @@
     root.classList.toggle('has-video', !!track.video);
     if (track.video) $('media-playing').click();
     $('media-status').textContent = 'Ready';
-    if (mediaEl) { mediaEl.removeAttribute('src'); mediaEl.load(); }
+    startLoop();
     makeMedia(true);
     mediaEl.src = track.src;
     updateTime();
@@ -227,16 +261,17 @@
     mediaEl.addEventListener('timeupdate', updateTime);
     mediaEl.addEventListener('error', event => {
       if (event.target !== mediaEl || !TRACKS[current].src) return;
-      // Some hosts don't allow the analyser to listen in. Play the track plainly
-      // and let the visualizations improvise to its beat instead.
-      if (analysedMedia && TRACKS[current].src) {
+      // Cross-origin media can still play without access to its samples.
+      if (analysedMedia && /^https?:/.test(TRACKS[current].src)) {
         const src = TRACKS[current].src;
         makeMedia(false);
         mediaEl.src = src;
-        if (playing) mediaEl.play().catch(() => setPlaying(false));
+        if (requested) play();
       } else {
-        artistEl.textContent = 'This track could not load.';
+        requested = false;
         setPlaying(false);
+        $('media-status').textContent = 'Cannot play file';
+        artistEl.textContent = 'This track could not load.';
       }
     });
   }
@@ -248,7 +283,7 @@
     playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
     playBtn.title = on ? 'Pause' : 'Play';
     root.classList.toggle('is-playing', on);
-    if (on) startLoop();
+    if (on || preset.vis === 'particle') startLoop();
   }
 
   function quietOtherMusic() {
@@ -260,20 +295,32 @@
     ensureAudio();
     audioCtx?.resume?.();
     quietOtherMusic();
-    if (!mediaEl) load(current);
-    mediaEl.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    if (!mediaEl || mediaEl.error) load(current);
+    requested = true;
+    const el = mediaEl;
+    el.play().then(() => {
+      if (requested && el === mediaEl && !el.paused) setPlaying(true);
+    }).catch(error => {
+      if (el === mediaEl && error.name !== 'AbortError' && !el.error) {
+        requested = false;
+        setPlaying(false);
+      }
+    });
   }
 
   function pause() {
+    requested = false;
     if (mediaEl) mediaEl.pause();
     setPlaying(false);
   }
 
   function stop() {
+    requested = false;
     if (mediaEl) { mediaEl.pause(); try { mediaEl.currentTime = 0; } catch { /* not loaded */ } }
     setPlaying(false);
     root.classList.remove('paused');
     $('media-status').textContent = 'Stopped';
+    startLoop();
     seek.value = '0';
     updateTime();
   }
@@ -292,10 +339,10 @@
     if (total && !seeking) seek.value = String(Math.round(now / total * 1000));
   }
 
-  playBtn.addEventListener('click', () => (playing ? pause() : play()));
+  playBtn.addEventListener('click', () => (requested ? pause() : play()));
   $('media-stop').addEventListener('click', stop);
-  $('media-next').addEventListener('click', () => { const was = playing; load(nextIndex()); if (was) play(); });
-  $('media-prev').addEventListener('click', () => { const was = playing; load(current - 1); if (was) play(); });
+  $('media-next').addEventListener('click', () => { const was = requested; load(nextIndex()); if (was) play(); });
+  $('media-prev').addEventListener('click', () => { const was = requested; load(current - 1); if (was) play(); });
   seek.addEventListener('input', () => { seeking = true; });
   seek.addEventListener('pointercancel', () => { seeking = false; });
   seek.addEventListener('change', () => {
@@ -321,18 +368,84 @@
     if (master) master.gain.value = volume.value / 100;
     if (mediaEl && !analysedMedia) mediaEl.volume = volume.value / 100;
   });
-  function selectViz(index) {
+  function configureAnalyser() {
+    const old = preset.vis === 'musical' || (version === 8 && preset.vis !== 'alchemy');
+    analyser?.setBuild(old ? 'wmp7' : 'wmp9', preset.vis === 'musical');
+  }
+  function selectViz(index, show = true) {
     viz = (index + VIZ.length) % VIZ.length;
     vizName.selectedIndex = viz;
-    preset = resolveViz(VIZ[viz]);
-    ctx.clearRect(0, 0, W, H);
-    if (root.classList.contains('is-library')) $('media-playing').click();
+    preset = VIZ[viz];
+    vizName.title = preset.key;
+    configureAnalyser();
+    // Reuse the same canvas and family state across presets.
+    if (engine?.kind === preset.vis && preset.vis !== 'spikes') engine.setPreset(preset.preset);
+    else engine = createEngine(preset.vis, canvas, {
+      preset: preset.preset, scale: 'original',
+      options: { foregroundColor: version === 9 ? 0x89e116 : null }
+    });
+    timings.length = 0;
+    due = 0;
+    if (root.classList.contains('paused')) {
+      level.state = 2;
+      engine.render(level);
+      engine.present();
+    }
+    if (show && root.classList.contains('is-library')) $('media-playing').click();
     startLoop();
   }
   vizName.onchange = () => selectViz(vizName.selectedIndex);
   $('media-viz-back').onclick = () => selectViz(viz - 1);
-  $('media-viz').onclick = canvas.onclick = () => selectViz(viz + 1);
+  $('media-viz').onclick = () => selectViz(viz + 1);
+  canvas.ondblclick = () => $('media-expand').click();
   const stage = canvas.parentElement;
+  // Use the XP flyout on desktop and the native grouped picker for touch and keyboard.
+  const popup = document.createElement('div');
+  popup.className = 'media-effects';
+  popup.popover = 'auto';
+  stage.append(popup);
+  function effectsMenu(event) {
+    if (!popup.showPopover || event.pointerType === 'touch') return;
+    event.preventDefault();
+    if (popup.matches(':popover-open')) popup.hidePopover();
+    popup.replaceChildren();
+    const families = document.createElement('div');
+    const choices = document.createElement('div');
+    popup.append(families, choices);
+    function button(list, name, active, action) {
+      const item = document.createElement('button');
+      item.textContent = name;
+      item.classList.toggle('checked', active);
+      item.onclick = action;
+      list.append(item);
+      return item;
+    }
+    for (const family of new Set(VIZ.map(p => p.group))) {
+      const fill = () => {
+        for (const row of families.children) row.classList.toggle('selected', row === entry);
+        choices.replaceChildren();
+        VIZ.forEach((p, i) => {
+          if (p.group === family) button(choices, p.name, i === viz, () => {
+            popup.hidePopover();
+            selectViz(i);
+          });
+        });
+      };
+      const entry = button(families, family, family === preset.group, fill);
+      entry.onmouseenter = entry.onfocus = fill;
+      if (family === preset.group) fill();
+    }
+    // Let long families scroll without moving the row under the pointer.
+    const y = Math.max(0, Math.min(event.clientY, innerHeight - 300));
+    popup.style.setProperty('--room', (innerHeight - y - 4) + 'px');
+    popup.showPopover();
+    popup.style.left = Math.max(0, Math.min(event.clientX, innerWidth - popup.offsetWidth)) + 'px';
+    popup.style.top = y + 'px';
+  }
+  canvas.oncontextmenu = effectsMenu;
+  vizName.onmousedown = event => {
+    if (event.button === 0 && matchMedia('(hover: hover) and (pointer: fine)').matches) effectsMenu(event);
+  };
   $('media-expand').onclick = async () => {
     if (document.fullscreenElement === stage) return document.exitFullscreen();
     if (root.classList.contains('expanded')) return root.classList.remove('expanded');
@@ -346,11 +459,24 @@
   });
   $('media-list-toggle').onclick = event => {
     if (root.classList.contains('is-library')) $('media-playing').click();
+    if (root.classList.contains('compact')) {
+      $('media-compact').click();
+      root.classList.add('no-list');
+    }
     event.currentTarget.setAttribute('aria-pressed', String(!root.classList.toggle('no-list')));
   };
-  $('media-compact').onclick = () => $('media-skin').click();
-  $('media-skin').onclick = event => {
-    event.currentTarget.setAttribute('aria-pressed', String(root.classList.toggle('compact')));
+  toggle('media-compact', on => {
+    if (on) $('media-playing').click();
+    root.classList.toggle('compact', on);
+  });
+  const skins = $('media-skins');
+  $('media-skin').onclick = () => {
+    skins.returnValue = '';
+    skins.querySelectorAll('button').forEach(b => b.classList.toggle('current', +b.value === version));
+    skins.showModal();
+  };
+  skins.onclose = () => {
+    if (['8', '9'].includes(skins.returnValue)) useSkin(+skins.returnValue);
   };
   document.addEventListener('xp:restored', event => {
     if (event.detail?.window === 'media-player') startLoop();
@@ -360,6 +486,7 @@
   // Stop the music when the window closes; keep it going when minimized.
   document.addEventListener('xp:closed', event => {
     if (event.detail?.window === 'media-player') {
+      popup.hidePopover?.();
       root.classList.remove('expanded');
       stop();
     }
@@ -371,54 +498,44 @@
   });
 
   // ---------- Visualizations ----------
-  let W = 1;
-  let H = 1;
   function resize() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = Math.max(1, canvas.clientWidth);
-    H = Math.max(1, canvas.clientHeight);
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
-  resize();
-
-  function sample(now) {
-    const audible = playing && analyser && analysedMedia;
-    if (audible) {
-      analyser.getByteFrequencyData(freq);
-      analyser.getByteTimeDomainData(wave);
-      return;
-    }
-    // Silent or not analysable: an improvised spectrum that still dances.
-    const beat = playing ? Math.pow(Math.max(0, Math.sin(now / 1000 * Math.PI * 2 * 1.9)), 6) : 0;
-    for (let i = 0; i < freq.length; i++) {
-      const base = playing ? 150 * Math.exp(-i / 40) + 60 * beat * Math.exp(-i / 18) : 18 * Math.exp(-i / 60);
-      freq[i] = Math.max(0, Math.min(255, base + (playing ? 45 : 8) * (Math.sin(now / 260 + i * .7) + Math.sin(now / 410 + i * .23)) / 2));
-    }
-    for (let i = 0; i < wave.length; i++) {
-      wave[i] = 128 + (playing ? 40 + 50 * beat : 6) * Math.sin(i / wave.length * Math.PI * 6 + now / 180) * Math.sin(now / 900 + i / 30);
-    }
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
+    engine.resize();
+    engine.present();
+    startLoop();
   }
   function draw(now) {
     frame = 0;
-    if (root.closest('.module-closed, .module-minimized') || document.hidden) return;
-    if (TRACKS[current].video || root.classList.contains('is-library')) {
-      updateTime();
-      frame = requestAnimationFrame(draw);
-      return;
+    if (document.hidden || !canvas.clientWidth || !canvas.clientHeight ||
+        panel.matches('.module-closed, .module-minimized')) return;
+    if (now + 2 < due) return startLoop();
+    const start = performance.now();
+    const paused = root.classList.contains('paused');
+    if (paused && preset.vis !== 'particle') return;
+    if (playing && analysedMedia && analyser) analyser.fill(level);
+    else {
+      level.freq.forEach(bytes => bytes.fill(0));
+      level.wave.forEach(bytes => bytes.fill(128));
+      level.timeStamp = Math.floor(now * 10000);
     }
-    sample(now);
-    ctx.save();
-    ctx.resetTransform();
-    drawViz(ctx, preset, freq, wave, { playing });
-    ctx.restore();
-    updateTime();
-    frame = requestAnimationFrame(draw);
+    // Preview before play, hold the image on pause. Particle keeps rotating.
+    level.state = paused ? 1 : 2;
+    engine.render(level);
+    engine.present();
+    const elapsed = performance.now() - start;
+    timings.push(elapsed);
+    if (timings.length > 8) timings.shift();
+    const avg = timings.reduce((sum, ms) => sum + ms, 0) / timings.length;
+    due = now + elapsed + (timings.length < 8 ? 30 :
+      Math.trunc(Math.min(500, Math.max(10, Math.max(avg / .6, 100 / 3) - avg))));
+    startLoop();
   }
   function startLoop() { if (!frame) frame = requestAnimationFrame(draw); }
 
+  try { if (localStorage.getItem('jh-wmp-skin') === '8') version = 8; } catch {}
+  useSkin(version);
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(canvas);
+  else window.addEventListener('resize', resize);
   highlight();
-  startLoop();
+  updateTime();
 })();

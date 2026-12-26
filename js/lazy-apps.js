@@ -14,7 +14,7 @@
     'hacker-news': ['js/hacker-news.js?v=20261029-three-panels'],
     'threat-intel': ['js/threat-intel.js?v=20261029-security-news'],
     messenger: ['css/messenger.css?v=history-1', 'js/messenger.js?v=one-room-1'],
-    'media-player': ['css/player.css?v=rtm-8', 'assets/era/visualizations.js?v=1', 'js/media-player.js?v=rtm-9'],
+    'media-player': ['css/player.css?v=wmp9-1', 'assets/era/visualizations.js?v=wmp9-1', 'js/media-player.js?v=wmp9-1'],
     savers: ['assets/era/classic.js?v=1', 'js/maze-saver.js?v=1'],
     jpod: ['css/jpod.css?v=drag-scroll-1', 'js/jpod.js?v=drag-scroll-1'],
   };

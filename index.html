@@ -497,13 +497,21 @@
         <div class="xp-app-body media-body" id="media-player">
           <nav class="media-menu" aria-label="Windows Media Player menus">
             <details><summary>File</summary><div><button data-command="media-file">Open…</button><button data-command="close">Close</button></div></details>
-            <details><summary>View</summary><div><button data-command="media-playing">Now Playing</button><button data-command="media-library">Media Library</button><button data-command="media-viz">Next Visualization</button></div></details>
+            <details><summary>View</summary><div><button data-command="media-playing">Now Playing</button><button data-command="media-library">Media Library</button><button data-command="media-viz">Next Visualization</button><button data-command="media-list-toggle">Show Playlist</button><button data-command="media-eq">Graphic Equalizer</button><button data-command="media-skin">Skin Chooser…</button><button data-command="media-compact">Compact Mode</button></div></details>
             <details><summary>Play</summary><div><button data-command="media-play">Play / Pause</button><button data-command="media-stop">Stop</button><button data-command="media-prev">Previous</button><button data-command="media-next">Next</button></div></details>
             <details><summary>Tools</summary><div><button data-command="media-mute">Mute / Unmute</button></div></details>
             <details><summary>Help</summary><div><button data-command="media-about">About Windows Media Player</button></div></details>
           </nav>
           <input hidden id="media-file" type="file" accept="audio/*,video/*" multiple>
-          <dialog id="media-about"><strong>Windows Media Player for Windows XP</strong><p>Version 8.00.00.4477 skin. Browser adaptation using web-xp.</p><form method="dialog"><button>OK</button></form></dialog>
+          <dialog id="media-about"><strong>Windows Media Player for Windows XP</strong><p>9 Series and XP skins. Adapted from WMP Legacy Visualizers by Ryan Circelli and web-xp by Aaron Duncan.</p><form method="dialog"><button>OK</button></form></dialog>
+          <dialog id="media-skins" aria-labelledby="skins-title">
+            <strong id="skins-title">Skin Chooser</strong>
+            <form method="dialog">
+              <button value="9">Windows Media Player 9 Series</button>
+              <button value="8">Windows Media Player for XP (8)</button>
+              <button value="cancel">Cancel</button>
+            </form>
+          </dialog>
           <div class="wmp-frame">
             <div class="wmp-shell"></div>
             <button id="media-menubar" title="Show or hide menu bar" aria-label="Show menu bar" aria-pressed="true"></button>
@@ -519,7 +527,7 @@
               <button id="media-library" aria-pressed="false">Media<br>Library</button>
               <button disabled>Radio<br>Tuner</button>
               <button disabled>Copy to CD<br>or Device</button>
-              <button id="media-skin" aria-pressed="false">Skin<br>Chooser</button>
+              <button id="media-skin" aria-haspopup="dialog">Skin<br>Chooser</button>
             </nav>
             <button id="media-handle" title="Show or hide taskbar" aria-label="Show feature taskbar" aria-pressed="true"></button>
             <div class="media-main">
@@ -1359,7 +1367,7 @@
     <script src="js/lagoon-ocean.js?v=ebb-2"></script>
     <script src="js/matrix-rain.js?v=sky-3"></script>
     <script src="js/aquarium-background.js?v=sus-full-warning-2"></script>
-    <script src="js/lazy-apps.js?v=drag-scroll-1"></script>
+    <script src="js/lazy-apps.js?v=wmp9-1"></script>
     <script src="js/module-fullscreen.js?v=gibson-1"></script>
     <script src="js/window-text-size.js?v=gibson-1"></script>
     <script src="js/window-manager.js?v=gibson-1"></script>

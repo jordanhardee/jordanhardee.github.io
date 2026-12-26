@@ -16,13 +16,36 @@ test('all WMP and Luna skin states have their bitmap data', () => {
   }
 });
 
-test('the WMP visualization menu maps to distinct registered presets', () => {
+test('both skins expose XP variants and each engine renders a stereo level', () => {
   const window = {};
-  runInNewContext(read('assets/era/visualizations.js'), {window});
-  const {VIZ_PRESETS, resolveViz} = window.XPVisuals;
-  assert.equal(VIZ_PRESETS[0], 'Ambience: Water');
-  assert.ok(VIZ_PRESETS.length >= 25);
-  for (const name of VIZ_PRESETS) assert.equal(typeof resolveViz(name).draw, 'function', name);
+  class Canvas {
+    width = 200;
+    height = 150;
+    getContext() { return null; }
+  }
+  const load = new Function("window", "OffscreenCanvas", read("assets/era/visualizations.js"));
+  load(window, Canvas);
+  const { PRESETS, createEngine, makeLevel } = window.XPVisuals;
+  const select = read('js/media-player.js').match(/function presetsFor\(version\)[^]*?\n  }/)[0];
+  const menu = runInNewContext('(' + select + ')', { PRESETS });
+  const level = makeLevel();
+  level.timeStamp = 1000000;
+  level.state = 2;
+  level.freq[0].fill(90);
+  level.freq[1].fill(170);
+  for (const v of [8, 9]) {
+    const presets = menu(v);
+    assert.equal(new Set(presets.map(p => p.key)).size, presets.length);
+    assert.equal(presets.find(p => p.key === 'Ambience: Water').preset, 20);
+    assert.equal(presets.find(p => p.key === 'Battery: Randomization').preset, v === 9 ? 52 : 26);
+    assert.equal(presets.find(p => p.key === 'Bars and Waves: Bars').preset, v === 9 ? 8 : 4);
+    assert.equal(new Set(presets.map(p => p.vis)).size, 8);
+    for (const {vis, preset, key} of presets) {
+      const engine = createEngine(vis, new Canvas(), { preset });
+      const surface = engine.render(level);
+      assert.ok(surface && surface.w * surface.h === surface.px.length, key);
+    }
+  }
 });
 
 test('the Start button uses the five-cell glider and Display Properties offers all three Luna schemes', () => {
