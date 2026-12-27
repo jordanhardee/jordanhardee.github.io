@@ -7,7 +7,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/img/floppa-180.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Jordan's personal website.">
-    <link rel="stylesheet" href="css/style.css?v=zoom-dance-1">
+    <link rel="stylesheet" href="css/style.css?v=iji-run-1">
     <link rel="stylesheet" href="css/luna.css?v=gibson-1">
     <link rel="stylesheet" href="css/lagoon.css?v=tour-1">
     <link rel="stylesheet" href="css/linux-themes.css?v=gibson-1">
@@ -137,6 +137,7 @@
           <button class="nostalgia-desktop-icon nostalgia-launcher messenger-shortcut" id="messenger-shortcut" data-launch="messenger" type="button" title="AIM — unofficial recreation, chat with other visitors"><img src="assets/messenger/aim-running-man.svg" alt=""><span>AIM</span></button>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/pirates-online.png" alt=""><span>Pirates Online</span></div>
           <div class="nostalgia-desktop-icon"><img src="assets/nostalgia/xp/virtualbox.png" alt=""><span>VirtualBox</span></div>
+          <button class="nostalgia-desktop-icon nostalgia-launcher" id="iji-run-shortcut" data-launch="iji-run" type="button" title="Play IJI Run"><img src="assets/xp-icons/iji-run.png" alt=""><span>IJI Run</span></button>
           <button class="xp-desktop-shortcut nostalgia-launcher pinball-shortcut" id="space-cadet-pinball-shortcut" data-launch="space-cadet-pinball" type="button" aria-label="Open 3D Pinball for Windows – Space Cadet" title="3D Pinball for Windows – Space Cadet">
             <span class="xp-desktop-shortcut-image" aria-hidden="true"><img src="assets/nostalgia/xp/space-cadet-pinball.png" alt=""><span class="xp-desktop-shortcut-arrow">➚</span></span>
             <span class="xp-desktop-shortcut-label">Space Cadet Pinball</span>
@@ -417,6 +418,16 @@
           <iframe id="doom-frame" title="Original DOOM Episode 1 shareware, playable with keyboard or touch controls" data-src="./doom.html?embedded=1&amp;v=20261104-kali-audio-focus" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
         </div>
         <div class="xp-app-footer">ORIGINAL DOOM SHAREWARE · EPISODE 1 <a href="./doom.html?fullscreen=1&amp;v=20261104-touch-fix" target="_blank" rel="noopener noreferrer">⛶ OPEN FULLSCREEN TAB</a></div>
+      </section>
+      <section class="xp-app-window iji-run-panel module-closed" data-window="iji-run" aria-labelledby="iji-run-heading">
+        <div class="xp-app-header">
+          <h2 id="iji-run-heading"><img class="xp-app-icon" src="assets/xp-icons/iji-run.png" alt=""> IJI Run</h2>
+          <span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize IJI Run">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize IJI Run">□</button><button class="xp-close module-close-button" type="button" aria-label="Close IJI Run">×</button></span>
+        </div>
+        <div class="xp-app-body iji-run-body">
+          <iframe id="iji-run-frame" title="Play IJI Run" data-src="./games/iji-run/index.html"></iframe>
+        </div>
+        <div class="xp-app-footer"><a href="./games/iji-run/index.html" target="_blank" rel="noopener noreferrer">⛶ OPEN IN NEW TAB</a></div>
       </section>
       <section class="xp-app-window pinball-panel module-closed" data-window="space-cadet-pinball" aria-labelledby="pinball-heading">
         <div class="xp-app-header">
@@ -1068,6 +1079,7 @@
           <button class="xp-menu-item xp-folder-toggle" type="button" data-folder-toggle aria-expanded="false" aria-controls="xp-folder-games"><span class="xp-folder-icon" aria-hidden="true"></span><span class="xp-menu-label"><strong>Games</strong></span><span class="xp-folder-caret" aria-hidden="true">▸</span></button>
           <div class="xp-folder-contents" id="xp-folder-games" hidden>
             <button class="xp-menu-item" type="button" data-open-window="doom"><img class="xp-app-icon xp-art" src="assets/xp-icons/doom.svg" alt=""><span class="xp-menu-label"><strong>DOOM.exe</strong><small>Original 1993 shareware · Episode 1</small></span></button>
+            <button class="xp-menu-item" type="button" data-open-window="iji-run"><img class="xp-menu-image-icon" src="assets/xp-icons/iji-run.png" alt=""><span class="xp-menu-label"><strong>IJI Run</strong><small>Side-scrolling platform game</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="space-cadet-pinball"><img class="xp-menu-image-icon" src="assets/nostalgia/xp/space-cadet-pinball.png" alt=""><span class="xp-menu-label"><strong>3D Pinball</strong><small>Space Cadet · the Windows classic</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="blackjack"><img class="xp-app-icon xp-art" src="assets/xp-icons/blackjack.svg" alt=""><span class="xp-menu-label"><strong>Blackjack</strong><small>Play against the dealer</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="brainrot-slots"><img class="xp-app-icon xp-art" src="assets/xp-icons/slots.svg" alt=""><span class="xp-menu-label"><strong>Brainrot Bonanza.exe</strong><small>Unhinged slots · fake coins</small></span></button>
@@ -1327,6 +1339,7 @@
         <button class="xp-task-button module-task-hidden" type="button" data-window="club-penguin" aria-label="Restore Club Penguin" aria-pressed="false"><img class="xp-task-image-icon" src="assets/nostalgia/club-penguin/orange-penguin.png" alt=""><span class="xp-task-label">Club Penguin.exe</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="doom" aria-label="Restore DOOM" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/doom.svg" alt=""><span class="xp-task-label">DOOM.exe</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="torrent" aria-label="Restore TorrentXP" aria-pressed="false"><img class="xp-task-image-icon" src="torrent/icon.svg" alt=""><span class="xp-task-label">TorrentXP</span></button>
+        <button class="xp-task-button module-task-hidden" type="button" data-window="iji-run" aria-label="Restore IJI Run" aria-pressed="false"><img class="xp-task-image-icon" src="assets/xp-icons/iji-run.png" alt=""><span class="xp-task-label">IJI Run</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="space-cadet-pinball" aria-label="Restore 3D Pinball" aria-pressed="false"><img class="xp-task-image-icon" src="assets/nostalgia/xp/space-cadet-pinball.png" alt=""><span class="xp-task-label">3D Pinball</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="qube-manager" aria-label="Restore Qube Manager" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/linux/qubes-logo.png" alt=""><span class="xp-task-label">Qube Manager</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="linux-files" aria-label="Restore Home Folder" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/linux/user-home.png" alt=""><span class="xp-task-label">Home Folder</span></button>
@@ -1377,6 +1390,7 @@
     <script src="js/visitor-counter.js?v=20261221-goatcounter"></script>
     <script data-goatcounter="https://stats.jordanhardee.com/count" async src="https://stats.jordanhardee.com/count.js"></script>
     <script src="js/nostalgia-apps.js?v=gibson-1"></script>
+    <script src="js/iji-run.js" defer></script>
     <script src="js/space-cadet-pinball.js?v=20261220-self-hosted-pinball"></script>
     <script>
       (function () {

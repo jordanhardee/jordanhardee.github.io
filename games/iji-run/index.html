@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IJI Run · Relay District</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./src/config.js"></script>
+<script defer src="./levels/relay.js"></script>
+<script defer src="./levels/campaign.js"></script>
+<script defer src="./src/express.js"></script>
+<script defer src="./src/guardian.js"></script>
+<script defer src="./src/systems.js"></script>
+<script defer src="./src/world.js"></script>
+<script defer src="./src/props.js"></script>
+<script defer src="./src/runner.js"></script>
+<script defer src="./src/render.js"></script>
+<script defer src="./src/audio.js"></script>
+<script defer src="./src/story.js"></script>
+<script defer src="./src/circuit.js"></script>
+<script defer src="./src/main.js"></script>
+</head>
+<body>
+<main>
+<header>
+<h1><i>IJI</i> RUN</h1>
+<span id="stage"></span>
+<button id="home" title="Main menu" aria-label="Main menu">☰</button>
+<button id="sound" aria-label="Mute sound" title="Sound (M)">♫</button>
+<button id="pause" aria-label="Pause" title="Pause (P)">Ⅱ</button>
+<button id="reset" aria-label="Restart" title="Restart (R)">↻</button>
+</header>
+<div id="readout">
+  <span id="health"></span><span id="armor"></span><span id="boost"></span>
+  <span id="hud">◆ <output></output> <span id="charge"></span></span>
+  <span id="points"></span><span id="status"></span>
+</div>
+<section>
+<canvas width="480" height="270" aria-label="Rooftop platform game. Reach the green doors."></canvas>
+<div id="lost" hidden></div>
+<button id="tommy" hidden aria-pressed="false">Tommy gun · F to start</button>
+<button id="use" hidden></button>
+<div id="overlay" hidden>
+  <div id="art"></div>
+  <button id="skip">Skip ›</button>
+  <strong></strong><div id="brief"></div>
+  <div id="mixer">
+    <label>Music <input id="music" type="range" min="0" max="100"><span id="musicValue"></span></label>
+    <label>Effects <input id="effects" type="range" min="0" max="100"><span id="effectsValue"></span></label>
+  </div>
+  <div id="choices"></div>
+  <button id="resume"></button>
+</div>
+</section>
+<div id="radio" aria-live="polite"></div>
+
+<div id="strip" aria-label="Campaign progress"></div>
+<div id="mission"><span id="goal"></span><button id="weapon"></button></div>
+<div id="route"><span id="location"></span><button id="admin">G · Admin</button></div>
+<footer id="keys"></footer>
+<nav aria-label="Touch controls"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><button data-key="Dash">DASH</button><button data-key="KeyX">FIRE</button><button data-key="Space">JUMP</button></nav>
+<p id="tip">Collect two blue Nano fields to earn a Cyborg upgrade. Green shards earn points.</p>
+<small>Inspired by <em>Iji</em> by Daniel Remar · <a href="https://github.com/jordanhardee/iii-run" target="_blank" rel="noopener noreferrer">Source on GitHub</a></small>
+</main>
+</body>
+</html>
