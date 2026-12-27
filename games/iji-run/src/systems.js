@@ -14,7 +14,8 @@ function systems(level){
     stats:Object.fromEntries(Object.keys(upgrades).map(k=>[k,0])),
     hp:2,armor:100,nano:0,points:0,weapon:'pistol',weapons:['pistol'],
     items:(level.items||[]).map(([x,y,kind])=>({x,y,kind})),
-    turrets:(level.turrets||[]).map(([x,y])=>({x,y,hp:3,timer:1.6})),
+    turrets:(level.turrets||[]).map(([x,y,kind])=>({x,y,home:x,kind,hp:kind==='bulwark'?7:3,timer:1.6})),
+    linkedRelays:new Set(),disabledBreakers:0,
     boss:level.boss?globalThis.IIIRun.guardian(...level.boss):null,
     hostile:[],open:false,saved:new Set(),rescued:0,peace:false,
     platforms:[...level.roofs,...(level.balconies||[]),...(level.catches||[])],notice:'',noticeTime:0
@@ -50,24 +51,42 @@ function damage(w,amount){
   w.small=w.hp<=1
   return w.hp?'HP LOST':'DOWN'
 }
-function interactable(w){
+function interaction(w){
   const l=w.level
-  const near=([x,y],reach=19)=>Math.abs(w.x-x)<=reach && Math.abs(w.y-y)<3
-  if(l.tunnel && near(l.tunnel)) return 'tunnel'
-  if(l.station && near(l.station)) return 'station'
-  if(l.gate && !w.open && near(l.gate,33)) return 'crack'
-  if(l.console && w.boss && near(l.console,26)) return 'crack'
-  if(w.lifts.some(f=>!f.progress && near([f.x,f.y],30))) return 'lift'
-  if(l.shelters?.some((s,i)=>!w.saved.has(i)&&near(s,26))) return 'rescue'
-  if(near(l.checkpoint)) return 'log'
-  return ''
+  const near=([x,y],reach=25)=>Math.abs(w.x-x)<=reach && Math.abs(w.y-y)<6
+  const target=(action,position)=>({action,x:position[0],y:position[1]})
+  if(l.tunnel && near(l.tunnel,19)) return target('tunnel',l.tunnel)
+  if(l.station && near(l.station,28)) return target('station',l.station)
+  if(l.gate && !w.open && near(l.gate,33)) return target('crack',[l.gate[0]-17,l.gate[1]])
+  const breaker=l.breakers?.[w.disabledBreakers]
+  if(w.boss && breaker && near(breaker,22)) return target('breaker',breaker)
+  if(l.range && !w.rangeArmed && !w.rangeCleared && near(l.range) && w.turrets.some(t=>t.home===l.range[2]))
+    return target('range',l.range)
+  const relay=l.relays?.find((position,i)=>!w.linkedRelays.has(i) && near(position))
+  if(relay) return target('relay',relay)
+  const lift=w.lifts.find(f=>!f.progress && (!f.needsPower || w.linkedRelays.has(0)) && near([f.x,f.y],30))
+  if(lift) return target('lift',[lift.x,lift.y])
+  const shelter=l.shelters?.find((position,i)=>!w.saved.has(i) && near(position,26))
+  if(shelter) return target('rescue',shelter)
+  if(near(l.checkpoint,19)) return target('log',l.checkpoint)
 }
+const interactable=w=>interaction(w)?.action||''
 function activate(w,action){
-  if(action!==interactable(w)) return
+  const target=interaction(w)
+  if(action!==target?.action) return
   if(action==='lift'){
     // Use is a shortcut for the pressure switch. Movement stays live.
     const f=w.lifts.find(f=>!f.progress && Math.abs(w.x-f.x)<=30 && Math.abs(w.y-f.y)<3)
     f.ready=true
+  } else if(action==='range'){
+    w.rangeArmed=true
+    tell(w,'Weapons test · Reflect the marked bulwark’s shot')
+  } else if(action==='relay'){
+    w.linkedRelays.add(w.level.relays.findIndex(([x])=>x===target.x))
+    w.score+=350
+    tell(w,w.linkedRelays.size===w.level.relays.length?'Shuttle doors powered':'First relay powered')
+  } else if(action==='breaker'){
+    globalThis.IIIRun.disableBreaker(w)
   } else if(action==='rescue'){
     const n=w.level.shelters.findIndex(([x,y])=>Math.abs(w.x-x)<=26 && Math.abs(w.y-y)<3)
     w.saved.add(n)
@@ -75,20 +94,12 @@ function activate(w,action){
     w.score+=300
     tell(w,w.saved.size===3?'Train ready · reach the doors':'Shelter open · '+w.saved.size+'/3')
   } else if(action==='crack'){
-    if(w.boss){
-      w.peace=true
-      w.boss=null
-      w.hostile=[]
-      w.score+=1200
-      tell(w,'Guardian in standby')
-    } else {
-      w.open=true
-      tell(w,'Access granted')
-    }
+    w.open=true
+    tell(w,'Access granted')
   }
 }
 function locked(w){
-  return !!(w.ship && w.ship.disabled<3 || w.boss || w.level.shelters && w.saved.size<3 || w.level.gate && !w.open)
+  return !!(w.ship && w.ship.disabled<3 || w.boss || w.level.shelters && w.saved.size<3 || w.level.gate && !w.open || w.level.relays && w.linkedRelays.size<w.level.relays.length)
 }
 function ventPhase(w,i){return w.cooled?0:(w.time+i*.84)%3.2}
 
@@ -104,6 +115,15 @@ function trainingShot(w,dt){
   }
 }
 function rewardReturn(w,source){
+  if(w.rangeArmed && source.home===w.level.range[2]){
+    w.rangeArmed=false
+    w.rangeCleared=true
+    w.shield=true
+    w.score+=750
+    tell(w,'Weapons test complete · Shield online · +750')
+    w.events.push('power')
+    w.effects.push({x:w.x,y:w.y-30,age:0,type:'burst',label:'+750'})
+  }
   if(source===w.trainer && !source.done){
     source.done=true
     w.shield=true
@@ -155,10 +175,17 @@ function hazards(w,dt,hurt){
   }
   if(w.boss) globalThis.IIIRun.updateGuardian(w,dt,hurt)
   for(const unit of w.turrets){
+    unit.relocation=Math.max(0,(unit.relocation||0)-dt)
+    if(unit.kind==='hunter' && unit.destination!==undefined && unit.relocation===0){
+      unit.x=unit.destination
+      delete unit.destination
+      w.effects.push({x:unit.x,y:unit.y-14,age:0,type:'burst'})
+    }
     const y=unit.y-13
     for(const b of w.shots){
       if(b.life<=0 || Math.abs(unit.x-b.x)>13 || Math.abs(y-b.y)>15) continue
-      unit.hp-=b.damage
+      const blocked=unit.kind==='bulwark' && unit.aim===undefined && b.gun!=='return'
+      if(!blocked) unit.hp-=b.damage
       if(unit.hp>0 && !unit.flash) w.events.push('ping')
       unit.flash=.09
       w.effects.push({x:b.x,y:b.y,type:'spark',age:0})
@@ -166,6 +193,10 @@ function hazards(w,dt,hurt){
     }
     unit.flash=Math.max(0,(unit.flash||0)-dt)
     if(unit.hp<=0){
+      if(w.rangeArmed && w.level.range[2]===unit.home){
+        w.rangeArmed=false
+        tell(w,'Weapons test ended · Target destroyed')
+      }
       w.score+=350
       w.events.push('boom')
       w.effects.push({x:unit.x,y,type:'boom',age:0,label:'+350'})
@@ -182,8 +213,16 @@ function hazards(w,dt,hurt){
       unit.timer=2.1
       const angle=unit.aim
       delete unit.aim
-      w.hostile.push({source:unit,x:unit.x,y,vx:Math.cos(angle)*108,vy:Math.sin(angle)*108,life:4})
+      const offsets=unit.kind==='bulwark'?[-.2,0,.2]:[0]
+      for(const offset of offsets){
+        const a=angle+offset
+        w.hostile.push({source:unit,x:unit.x,y,vx:Math.cos(a)*108,vy:Math.sin(a)*108,life:4})
+      }
       w.events.push('enemy')
+      if(unit.kind==='hunter'){
+        unit.destination=unit.x<=unit.home?unit.home+25:unit.home-25
+        unit.relocation=.52
+      }
     }
   }
   w.turrets=w.turrets.filter(t=>t.hp>0)
@@ -207,5 +246,5 @@ function hazards(w,dt,hurt){
     return b.life>0
   })
 }
-Object.assign(globalThis.IIIRun,{systems,upgrades,spend,switchGun,damage,interactable,activate,locked,ventPhase,hazards,tell})
+Object.assign(globalThis.IIIRun,{systems,upgrades,spend,switchGun,damage,interaction,interactable,activate,locked,ventPhase,hazards,tell})
 })()

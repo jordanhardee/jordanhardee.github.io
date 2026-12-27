@@ -11,13 +11,38 @@ function guardian(x,y){
   return {x,y,hp:36,phase:0,timer:patterns[0].duration,active:false,flash:0,
     charging:false,broken:false,after:0,columns:[],cycles:0}
 }
+function disableBreaker(w){
+  const g=w.boss
+  const count=++w.disabledBreakers
+  w.effects.push({x:w.x,y:w.y-18,age:0,type:'burst',label:count+'/3'})
+  if(count===3){
+    g.shutdown=true
+    g.phase=2
+    g.after=0
+    g.timer=.9
+    g.charging=false
+    return
+  }
+  if(count>g.phase){
+    g.phase=count
+    g.hp=Math.min(g.hp,36-12*count)
+    g.broken=false
+    g.cycles=0
+    g.after=0
+    g.charging=false
+    g.timer=patterns[count].duration
+    w.hostile=w.hostile.filter(b=>b.source!==g)
+  }
+  globalThis.IIIRun.tell(w,'Breaker '+count+'/3 offline · Climb to the next deck')
+}
 function phaseHint(w){
   const g=w.boss
   if(!g?.active) return ''
   const pattern=patterns[g.phase]
+  if(g.shutdown) return 'Final sweep · Move out of the violet columns'
   if(g.charging) return pattern.hint
   if(g.broken) return 'Ring broken · Clear the incoming attack'
-  return 'Guardian '+(g.phase+1)+'/3 · '+pattern.name+' · Upper console bypasses combat'
+  return 'Guardian '+(g.phase+1)+'/3 · '+pattern.name+' · Breakers '+w.disabledBreakers+'/3'
 }
 function discharge(w,g,hurt){
   g.cycles++
@@ -48,7 +73,7 @@ function updateGuardian(w,dt,hurt){
     g.charging=false
     return
   }
-  for(const shot of w.shots){
+  for(const shot of (g.shutdown?[]:w.shots)){
     if(shot.life<=0 || Math.abs(shot.x-g.x)>27 || Math.abs(shot.y-g.y+28)>29) continue
     shot.life=0
     if(g.broken) continue
@@ -63,7 +88,7 @@ function updateGuardian(w,dt,hurt){
       w.effects.push({x:g.x,y:g.y-60,type:'boom',age:0,label:'BREAK'})
     }
   }
-  if(g.broken && g.cycles && !g.charging && !g.after){
+  if(!g.shutdown && g.broken && g.cycles && !g.charging && !g.after){
     if(g.phase===2){
       w.score+=1200
       w.hostile=[]
@@ -92,16 +117,26 @@ function updateGuardian(w,dt,hurt){
     g.charging=false
     g.timer=pattern.duration
     discharge(w,g,hurt)
+    if(g.shutdown){
+      w.peace=true
+      w.standby=g
+      w.boss=null
+      w.hostile=w.hostile.filter(b=>b.source!==g)
+      w.score+=1200
+      w.events.push('unlock')
+      globalThis.IIIRun.tell(w,'Guardian in standby · Reach the doors')
+    }
   }
 }
 
 const ink='#0b0a20',plate='#454068',steel='#a1a4cc'
 const colors=['#ff5475','#ffbf4c','#c492ff']
 function renderGuardian(w,box,label){
-  const g=w.boss
+  const g=w.boss||w.standby
   if(!g) return
-  const {x,y,phase,charging,after}=g
-  const tone=colors[phase], pattern=patterns[phase]
+  const {x,y,phase}=g
+  const charging=!w.standby && g.charging, after=!w.standby && g.after
+  const tone=w.standby?'#617a87':colors[phase], pattern=patterns[phase]
   const t=w.time
   const pressure=charging?1-g.timer/pattern.warning:0
   const bob=Math.round(2*Math.sin(3*t))
@@ -169,7 +204,8 @@ function renderGuardian(w,box,label){
     box(x-r,core+j,2*r+1,1,tone)
   }
   box(x-2,core-4,5,9,'white')
-  label(x,y-97,pattern.name.toUpperCase(),tone)
+  label(x,y-97,w.standby?'STANDBY':pattern.name.toUpperCase(),tone)
+  if(w.standby) return
   for(let i=0;i<3;i++){
     const left=x-55+i*37
     box(left,y-91,36,7,ink)
@@ -177,5 +213,5 @@ function renderGuardian(w,box,label){
     box(left+2,y-89,32*amount/12,3,colors[i])
   }
 }
-Object.assign(globalThis.IIIRun,{guardian,updateGuardian,renderGuardian,phaseHint})
+Object.assign(globalThis.IIIRun,{guardian,disableBreaker,updateGuardian,renderGuardian,phaseHint})
 })()

@@ -131,8 +131,10 @@ function props(c,w,box){
       box(x+dx,y,5,9,ink)
       box(x+dx+1,y+1,3,6,'white')
     }
-    if(!progress && Math.abs(w.x-base)<102 && w.y>top+36)
-      label(base,floor-51,'STAND HERE',aqua)
+    if(!progress && Math.abs(w.x-base)<102 && w.y>top+36){
+      const unpowered=f.needsPower && !w.linkedRelays.has(0)
+      label(base,floor-51,unpowered?'POWER RELAY ←':'STAND HERE',unpowered?orange:aqua)
+    }
     if(docked){
       for(let j=-4;j<=4;j++) box(end+17-Math.abs(j),top-12+j,3,2,lime)
     }
@@ -190,7 +192,16 @@ function props(c,w,box){
     label(x,y-39,title,color)
   }
   if(l.gate && !w.open) terminal([l.gate[0]-17,l.gate[1]],'LINK',orange)
-  if(l.console && w.boss) terminal(l.console,'BYPASS',orange)
+  l.breakers?.forEach((spot,i)=>{
+    const off=i<w.disabledBreakers
+    terminal(spot,off?'OFF':'BREAKER '+(i+1),off?lime:i===w.disabledBreakers?orange:'#7a7692')
+  })
+  l.relays?.forEach((spot,i)=>{
+    terminal(spot,w.linkedRelays.has(i)?'POWER ON':i===0?'LOWER RELAY':'UPPER RELAY',w.linkedRelays.has(i)?lime:orange)
+  })
+  if(l.range && (w.rangeCleared || w.turrets.some(t=>t.home===l.range[2]))){
+    terminal(l.range,w.rangeCleared?'TEST PASSED':w.rangeArmed?'TEST LIVE':'WEAPON TEST',w.rangeCleared?lime:aqua)
+  }
   if(l.station) terminal(l.station,'CYBORG',lime)
   for(const [i,[x,y]] of (l.shelters||[]).entries()){
     const saved=w.saved.has(i)
@@ -241,21 +252,40 @@ function props(c,w,box){
     }
   }
   for(const t of w.turrets){
+    if(t.destination!==undefined){
+      const height=28*(1-t.relocation/.52)
+      box(t.destination-11,t.y-height,22,2,aqua)
+      box(t.destination-11,t.y-height,1,height,aqua)
+      box(t.destination+10,t.y-height,1,height,aqua)
+    }
     if(t.aim!==undefined) for(let r=14;r<310;r+=9){
       box(t.x+r*Math.cos(t.aim),t.y-13+r*Math.sin(t.aim),3,1,t.timer<.16?'#ffec97':'#ff7395b0')
     }
     const dir=w.x<t.x?-1:1
     const x=t.x,y=t.y
+    if(t.kind==='bulwark'){
+      const plating=t.aim===undefined
+      for(const side of [-1,1]){
+        box(x+side*13-5,y-23,10,22,ink)
+        box(x+side*13-3,y-(plating?21:28),6,16,plating?'#ad8cbc':orange)
+      }
+    }
+    if(t.kind==='hunter'){
+      box(x-16,y-18,32,7,'#33566c')
+      box(x-15,y-11,5,4,aqua)
+      box(x+10,y-11,5,4,aqua)
+    }
     box(x-11,y-24,22,24,ink)
     box(x-8,y-21,16,12,t.flash?'white':'#854a69')
     box(x-5,y-18,10,3,red)
     box(x+(dir<0?-20:5),y-14,15,6,ink)
     box(x+dir*19,y-13,3,3,t.timer<.55?orange:red)
     box(x-10,y-28,20,2,ink)
-    box(x-10,y-28,20*t.hp/3,2,red)
-    if(t.timer<.55) label(x,y-30,'!',orange)
+    box(x-10,y-28,20*t.hp/(t.kind==='bulwark'?7:3),2,red)
+    if(w.rangeArmed && t.home===l.range[2]) label(x,y-35,'REFLECT',aqua)
+    else if(t.timer<.55) label(x,y-30,'!',orange)
   }
-  if(w.boss) globalThis.IIIRun.renderGuardian(w,box,label)
+  if(w.boss || w.standby) globalThis.IIIRun.renderGuardian(w,box,label)
   for(const b of w.hostile){
     box(b.x-4,b.y-4,8,8,ink)
     box(b.x-3,b.y-3,6,6,b.source && b.source===w.trainer?aqua:red)

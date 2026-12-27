@@ -42,7 +42,7 @@ const levels=[relay,{
   id:'3-1',name:'Komato Foundry',theme:'forge',track:'sec5',title:'Seven Four',
   goal:'Cross the casting line. Vents glow yellow before they erupt.',
   log:'Shift log — A quiet second after each pour. Long enough to get across. Not long enough to look back.',
-  spawn:[30,217],finish:1510,checkpoint:[698,202],station:[754,202],
+  spawn:[30,217],finish:1510,checkpoint:[698,202],station:[744,202],
   roofs:[[0,217,283],[326,190,158],[526,157,112],[680,202,246],[973,166,189],[1208,200,180],[1432,169,160]],
   lifts:[[805,202,945,118,'BYPASS']],poster:[1022,118,'Seven four'],
   vents:[[193,217],[423,190],[866,202],[1028,166],[1297,200]],
@@ -54,25 +54,19 @@ const levels=[relay,{
   shards:[[164,146],[274,191],[383,114],[554,130],[722,180],[914,176],[1049,93],[1075,139],[1294,125],[1466,140]]
 },{
   id:'3-2',name:'Tor’s Command Deck',theme:'orbit',track:'tor',title:'Tor',
-  goal:'Silence the relay guardian. Fire at its core or crack the upper console.',
+  goal:'Silence the relay guardian. Break its core rings or disable all three breakers under fire.',
   log:'Dan — The ship is tracking the distress frequency. Turn it off and they disappear. So does the only way home.',
   spawn:[36,222],checkpoint:[422,222],station:[485,222],finish:1070,
   roofs:[[0,222,212],[243,182,116],[390,222,765]],
   balconies:[[535,177,85],[646,135,92],[762,95,104]],
   blocks:[[98,190,'shield'],[292,150,'rapid']],
   items:[[158,222,'pulse'],[258,182,'nano'],[397,222,'nano'],[566,177,'armor'],[777,95,'med']],
-  patrols:[[299,182,27]],turrets:[[348,182]],boss:[936,222],console:[838,95],
+  patrols:[[299,182,27]],turrets:[[348,182]],boss:[936,222],breakers:[[567,177],[687,135],[838,95]],
   shards:[[116,157],[206,195],[317,150],[443,191],[590,149],[680,107],[799,66],[871,195],[1009,190]]
 }]
-// Keep internal IDs for saved runs, radio cues and older playtest notes.
-levels.forEach((l,i)=>{
-  l.speed=i*.23
-  l.number=String(i+1).padStart(2,'0')
-  l.chapter='Sector '+l.number
-})
 // Optional branch. Keep the six campaign indices stable for existing saves.
 const express={
-  id:'2-X',number:'EX',chapter:'Bonus',name:'Night Express',theme:'express',track:'sec3',title:'Welcome to the Party, Pal',
+  id:'2-X',number:'EX',chapter:'Bonus',name:'Night Express',theme:'express',track:'hero3d',title:'Hero (Wretched8 Remix)',
   goal:'Draw the gunship’s fire onto all three trackers.',
   log:'Dan — Once the targeting ring goes red, move. The pilot can’t steer a shot after it locks.',
   spawn:[35,188],checkpoint:[670,176],finish:1415,speed:.8,
@@ -84,9 +78,47 @@ const express={
   shards:[[122,161],[188,132],[264,139],[367,141],[429,120],[570,163],[610,132],
     [804,148],[862,113],[942,122],[1030,97],[1199,137],[1275,117],[1376,154]]
 }
-const stages=[...levels,express]
+// Stable save IDs. The new sectors sit before the existing finale in play order.
+const underworks={
+  id:'4-1',name:'Signal Underworks',theme:'underworks',track:'dark',title:'Hade Shade',
+  goal:'Restore both power relays to open the shuttle doors.',
+  log:'The lower relay feeds the lift shaft. The upper one feeds the shuttle.',
+  spawn:[36,223],finish:1625,checkpoint:[789,220],station:[850,220],
+  roofs:[[0,223,330],[373,197,210],[624,220,316],[986,163,228],[1260,190,460]],
+  balconies:[[680,172,111],[836,129,114],[970,121,190],[1340,149,124],[1479,107,118]],
+  lifts:[[910,220,956,163,'UPPER RELAY',true]],
+  relays:[[505,197],[1060,121]],
+  blocks:[[102,190,'shield'],[1154,89,'rapid']],
+  patrols:[[218,223,22],[734,220,27],[1360,190,31]],
+  turrets:[[485,197,'hunter'],[1140,163,'hunter'],[1570,190,'hunter']],
+  items:[[150,223,'pulse'],[400,197,'nano'],[667,220,'nano'],[795,220,'armor'],[1455,190,'med']],
+  shards:[[186,194],[324,184],[390,169],[520,168],[576,163],[749,147],[888,104],[1035,97],[1387,125],[1517,82],[1601,162]]
+}
+const interception={
+  id:'4-2',name:'Orbital Interception',theme:'intercept',track:'boss',title:'Face to Face',
+  goal:'Cross the weapons deck. Bulwarks open their armor when they aim.',
+  log:'Keep above the sweep on the catwalk, or dash a shot back at the gun that fired it.',
+  spawn:[35,221],finish:1690,checkpoint:[895,214],station:[955,214],
+  roofs:[[0,221,283],[327,186,215],[590,214,470],[1105,178,188],[1340,220,430]],
+  balconies:[[158,174,91],[358,138,120],[488,105,109],[628,152,147],[803,166,144],[1137,130,98],[1385,172,116],[1520,128,108]],
+  blocks:[[89,188,'shield'],[967,181,'rapid']],
+  patrols:[[410,186,26],[688,214,31],[1225,178,24],[1433,220,30]],
+  range:[408,138,500],
+  turrets:[[500,186,'bulwark'],[817,214,'hunter'],[1180,178,'bulwark'],[1585,220,'bulwark']],
+  items:[[131,221,'pulse'],[274,221,'nano'],[682,152,'armor'],[908,214,'med'],[1468,172,'armor']],
+  shards:[[188,146],[278,196],[365,110],[530,79],[710,124],[843,139],[1043,185],[1194,101],[1425,146],[1560,101],[1670,190]]
+}
+const stages=[...levels,express,underworks,interception]
+const campaign=[0,1,2,3,4,7,8,5]
+campaign.forEach((index,position)=>{
+  const level=stages[index]
+  level.speed=position*.23
+  level.number=String(position+1).padStart(2,'0')
+  level.chapter='Sector '+level.number
+})
+const displayOrder=[0,1,2,3,6,4,7,8,5]
 const expressIndex=stages.indexOf(express)
-const nextIndex=i=>i===expressIndex?4:i===levels.length-1?null:i+1
+const nextIndex=i=>i===expressIndex?4:campaign[campaign.indexOf(i)+1]??null
 function enter(index,from){
   const next=globalThis.IIIRun.createWorld(stages[index])
   if(from){
@@ -97,5 +129,5 @@ function enter(index,from){
   }
   return next
 }
-Object.assign(globalThis.IIIRun,{levels,stages,enter,nextIndex,expressIndex})
+Object.assign(globalThis.IIIRun,{levels:campaign.map(i=>stages[i]),stages,campaign,displayOrder,enter,nextIndex,expressIndex})
 })()

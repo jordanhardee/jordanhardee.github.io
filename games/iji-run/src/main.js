@@ -1,7 +1,7 @@
 (() => {
 'use strict'
-const {circuit,route,stages:levels,nextIndex,expressIndex,expressHint,enter,step,toggleTommy,draw,sound,scenes,radio,defaults,keyName,read,save,snapshot,checkpoint,
-  interactable,activate,switchGun,upgrades,spend}=globalThis.IIIRun
+const {circuit,route,stages:levels,displayOrder,nextIndex,expressIndex,expressHint,enter,step,toggleTommy,draw,sound,scenes,radio,themes,musicCredits,defaults,keyName,read,save,snapshot,checkpoint,
+  interaction,activate,switchGun,upgrades,spend}=globalThis.IIIRun
 const get=selector=>document.querySelector(selector)
 const ctx=get('canvas').getContext('2d')
 const held=new Set()
@@ -35,10 +35,10 @@ function stageInfo(){
   write('#admin',world.god?'G · GOD ON':'G · Admin')
   const strip=get('#strip')
   strip.replaceChildren()
-  for(const i of [0,1,2,3,expressIndex,4,5]){
+  for(const i of displayOrder){
     const level=levels[i]
     const node=document.createElement('span')
-    node.textContent=level.number+(i===index?' '+['Relay','Ducts','Lab','Refuge','Forge','Orbit','Train'][i]:'')
+    node.textContent=level.number
     node.title=level.name
     node.className=i===index?'current':i===expressIndex?'optional':''
     if(i===index) segment=node
@@ -62,7 +62,7 @@ function start(i,carry=false,story=false,data=null){
   if(i===expressIndex && carry && !practice && !god) checkpoint(world,i)
   entry=snapshot(world,i)
   stageInfo()
-  const opening=[0,null,null,3,null,5,7][i]
+  const opening=({0:0,3:3,5:5,6:7})[i]??null
   if(story && opening!==null){scene=opening;menu('scene')}
   else menu('')
   sound.unlock(true)
@@ -77,8 +77,18 @@ function openControls(){
   back=panel
   menu('controls')
 }
+let musicPage=0, audition='mainmenu', playTrack=''
+const sectorTrack=()=>world.boss?.shutdown?'doom':world.rangeArmed?'asha':world.level.track
 function music(){
-  sound.music(!panel || panel==='scene' || panel==='title' || (panel==='end' && !world.over))
+  const sceneTracks=['calm','calm','secintro','sad','sad',world.rescued===3?'lightstroke':'darkstroke','ending','calm']
+  const special={title:'mainmenu',scene:sceneTracks[scene],end:world.over?'gameover':'clear',soundtrack:audition}
+  const track=special[panel] || sectorTrack()
+  const on=!panel || ['scene','title','end','soundtrack'].includes(panel)
+  sound.music(false)
+  sound.select(track)
+  if(on) sound.music(true)
+  playTrack=track
+  write('#song','“'+themes[track]+'” · '+(musicCredits[track] || 'Chris Geehan & Dan Byrne McCullough'))
 }
 function menu(mode){
   held.clear()
@@ -86,6 +96,7 @@ function menu(mode){
   dash=false
   capture=''
   panel=mode
+  sound.continuous('')
   if(!mode) sound.unlock(true)
   music()
   const overlay=get('#overlay')
@@ -100,7 +111,7 @@ function menu(mode){
   let title='Paused',detail=name(world.level),label='Resume'
   if(mode==='title'){
     overlay.setAttribute('data-art','city')
-    title='III RUN'
+    title='IJI RUN'
     detail='CHANNEL 37'
     label='New game'
     const data=read('sector')
@@ -111,6 +122,24 @@ function menu(mode){
     })
     choice('Configure controls',openControls)
     choice('Stage select',admin)
+    choice('Sound test',()=>{
+      musicPage=0
+      audition='mainmenu'
+      sound.unlock(false)
+      menu('soundtrack')
+    })
+  } else if(mode==='soundtrack'){
+    title='Sound test'
+    const tracks=Object.keys(themes)
+    detail='Playing '+themes[audition]+' · Page '+(musicPage+1)+' of 4'
+    tracks.slice(musicPage*5,musicPage*5+5).forEach(track=>choice(themes[track],()=>{
+      audition=track
+      sound.unlock(false)
+      menu('soundtrack')
+    }))
+    choice('Previous page',()=>{musicPage=(musicPage+3)%4;menu('soundtrack')})
+    choice('Next page',()=>{musicPage=(musicPage+1)%4;menu('soundtrack')})
+    label='Main menu'
   } else if(mode==='scene'){
     const [art,speaker,line]=scenes[scene]
     overlay.setAttribute('data-art',art)
@@ -160,7 +189,7 @@ function menu(mode){
     }
   } else if(mode==='crack'){
     title='Route the signal'
-    board=circuit(!!world.boss,world.stats.Crack)
+    board=circuit(false,world.stats.Crack)
     detail='Arrow keys or tap one step at a time. Link ◆ before ◎.'
     board.cells.forEach((cell,i)=>choice('',()=>moveSignal(i)))
     paintBoard()
@@ -174,15 +203,20 @@ function menu(mode){
       stageInfo()
       menu('admin')
     })
-    levels.forEach((level,i)=>choice(name(level)+(posters[i] && level.poster?' · ★ '+level.poster[2]:'')+(records[i]?' · '+clock(records[i]):''),()=>{
-      practice=true
-      start(i)
-    }))
+    displayOrder.forEach(i=>{
+      const level=levels[i]
+      const poster=posters[i] && level.poster?' · ★ '+level.poster[2]:''
+      const best=records[i]?' · '+clock(records[i]):''
+      choice(name(level)+poster+best,()=>{
+        practice=true
+        start(i)
+      })
+    })
     label='Back'
   } else if(mode==='tunnel'){
     title='Freight tunnel'
     detail='Express lift · skipping the refuge changes the ending.'
-    for(const i of [3,4,5]) choice(name(levels[i]),()=>start(i,true,true))
+    for(const i of [3,4,7,5]) choice(name(levels[i]),()=>start(i,true,true))
     label='Back to the conduits'
   } else if(mode==='log'){
     title='Log · '+world.level.name
@@ -196,8 +230,10 @@ function menu(mode){
     if(world.cooled) results.push('Foundry cooled')
     if(world.level.poster) results.push(world.poster?'★ '+world.level.poster[2]:'Poster missed')
     if(world.level.shelters || world.level.boss) results.push(world.rescued+'/3 shelters')
+    if(world.rangeCleared) results.push('Reflection test passed')
+    if(world.level.relays) results.push(world.linkedRelays.size+'/2 relays powered')
     if(world.ship) results.push(world.ship.disabled+'/3 trackers')
-    if(world.won && world.level.boss) results.push(world.peace?'Guardian spared':'Guardian destroyed')
+    if(world.won && world.level.boss) results.push(world.peace?'Guardian in standby':'Guardian destroyed')
     detail=results.join(' · ')
     if(world.won){
       if(next && world.collected.size<world.level.shards.length && index===0) detail+=' · Collect all shards for an extra life'
@@ -245,6 +281,7 @@ function moveSignal(next){
 function closeScene(){menu(scene===6?'end':'')}
 function resume(){
   if(panel==='title'){world.god=false;practice=false;start(0,false,true)}
+  else if(panel==='soundtrack') menu('title')
   else if(panel==='controls' || panel==='admin') menu(back)
   else if(panel==='scene'){
     if([0,1,3].includes(scene)){scene++;menu('scene')}
@@ -265,12 +302,12 @@ function admin(){
   if(panel!=='controls') back=panel
   menu('admin')
 }
-function nearby(){return free() && world.ground?interactable(world):''}
+function nearby(){return free() && world.ground?interaction(world):undefined}
 function use(){
-  const action=nearby()
-  if(action==='lift'||action==='rescue'){
+  const action=nearby()?.action
+  if(['lift','rescue','relay','breaker','range'].includes(action)){
     activate(world,action)
-    if(action==='rescue') sound.play('rescue')
+    if(action!=='lift') sound.play(action==='rescue'?'rescue':'unlock')
   } else if(action) menu(action)
 }
 get('#admin').onclick=admin
@@ -281,11 +318,14 @@ get('#resume').onclick=resume
 get('#skip').onclick=closeScene
 get('#use').onclick=use
 get('#sound').onclick=()=>{
-  const muted=sound.toggle(!panel || panel==='title' || panel==='scene')
+  const muted=sound.toggle(!panel || ['title','scene','soundtrack','end'].includes(panel))
   write('#sound',muted?'×':'♫')
   get('#sound').setAttribute('aria-label',muted?'Enable sound':'Mute sound')
 }
-get('#tommy').onclick=()=>{ if(free()) toggleTommy(world) }
+get('#tommy').onclick=()=>{
+  if(free()) toggleTommy(world)
+  syncFireSound()
+}
 for(const channel of ['music','effects']){
   const slider=get('#'+channel)
   const value='#'+channel+'Value'
@@ -318,6 +358,7 @@ function press(action){
   else if(action==='Jump'){jump=true;held.add('Jump')}
   else if(action==='Dash') dash=true
   else held.add(action)
+  syncFireSound()
 }
 const arrows={ArrowLeft:'Left',ArrowRight:'Right',ArrowUp:'Jump',ArrowDown:'Use'}
 const actionFor=code=>arrows[code] || Object.keys(keys).find(k=>keys[k]===code)
@@ -351,7 +392,11 @@ window.addEventListener('keydown',e=>{
   else if((k==='Enter'||k==='Space') && panel && (k==='Space'||e.target?.tagName!=='BUTTON')) resume()
   else if(actionFor(k)) press(actionFor(k))
 })
-window.addEventListener('keyup',e=>held.delete(actionFor(e.code)))
+window.addEventListener('keyup',e=>{
+  const action=actionFor(e.code)
+  held.delete(action)
+  if(action==='Fire') syncFireSound()
+})
 window.addEventListener('blur',()=>{if(!panel) menu('pause')})
 window.addEventListener('iji:visibility',event=>{
   if(event.detail && !panel) menu('pause')
@@ -363,17 +408,28 @@ for(const button of document.querySelectorAll('[data-key]')){
     button.setPointerCapture(e.pointerId)
     press(action)
   }
-  button.onlostpointercapture=()=>held.delete(action)
+  button.onlostpointercapture=()=>{
+    held.delete(action)
+    if(action==='Fire') syncFireSound()
+  }
 }
 stageInfo()
 menu('title')
 function hud(){
   const progress=(world.x-world.level.spawn[0])/(world.level.finish-world.level.spawn[0])
   segment.style?.setProperty('--progress',Math.round(100*Math.max(0,Math.min(1,progress)))+'%')
-  const action=nearby()
-  get('#use').hidden=!action
-  const labels={lift:'Start now',station:'Upgrade',crack:'Crack',rescue:'Open shelter',log:'Read log',tunnel:'Enter grate'}
-  if(action) write('#use',(action==='tunnel'?'↓':keyName(keys.Use))+' · '+labels[action])
+  const target=nearby()
+  const prompt=get('#use')
+  prompt.hidden=!target
+  if(target){
+    const labels={lift:'Start lift',station:'Cyborg upgrades',crack:'Crack shutter',
+      rescue:'Open shelter',log:'Read log',tunnel:'Enter grate',relay:'Power relay',breaker:'Switch off breaker',range:'Start reflection test'}
+    write('#use',(target.action==='tunnel'?'↓':keyName(keys.Use))+' · '+labels[target.action])
+    const screenX=(target.x-world.camera)/480*100
+    const screenY=(target.y+(world.headroom||0)-58)/270*100
+    prompt.style?.setProperty('--prompt-x',Math.max(22,Math.min(78,screenX))+'%')
+    prompt.style?.setProperty('--prompt-y',Math.max(4,screenY)+'%')
+  }
   const gun=get('#tommy')
   gun.hidden=!world.tommy || !free()
   if(!gun.hidden){
@@ -388,13 +444,16 @@ function hud(){
   write('#boost',world.recharge?'DASH '+world.recharge.toFixed(1):'DASH ◆')
   write('#weapon',keyName(keys.Weapon)+' · '+(world.auto?'TOMMY':world.weapon.toUpperCase()))
   const labGoal=world.trainer && world.x>224?(world.x<833?'Ride the second lift past the test rig.':'Reach the green doors →'):''
-  const goal=globalThis.IIIRun.phaseHint(world) || labGoal || (world.cooled?'Vents offline · Reach the green doors →':'') || (world.ship?expressHint(world):world.level.shelters ? (world.saved.size===3?'All aboard · Reach the doors →':
+  const relayGoal=world.level.relays
+    ?world.linkedRelays.size===world.level.relays.length?'Shuttle powered · Reach the doors →':world.linkedRelays.size+'/2 relays · '+(world.linkedRelays.has(0)?'Take the lift or climb to the upper relay':'Find the lower relay')
+    :''
+  const goal=(world.rangeArmed?'Weapons test · Reflect the marked shot':'') || globalThis.IIIRun.phaseHint(world) || relayGoal || labGoal || (world.cooled?'Vents offline · Reach the green doors →':'') || (world.ship?expressHint(world):world.level.shelters ? (world.saved.size===3?'All aboard · Reach the doors →':
     world.saved.size+'/3 shelters · Open all three') : world.level.goal)
-  const target=world.level.shelters?.find((_,i)=>!world.saved.has(i))
-  const hint=target ? ' · Next '+(Math.abs(target[0]-world.x)<26?'':target[0]<world.x?'←':'→')+
-    (target[1]<world.y-20?'↑':target[1]>world.y+20?'↓':'') : ''
+  const shelter=world.level.shelters?.find((_,i)=>!world.saved.has(i))
+  const hint=shelter ? ' · Next '+(Math.abs(shelter[0]-world.x)<26?'':shelter[0]<world.x?'←':'→')+
+    (shelter[1]<world.y-20?'↑':shelter[1]>world.y+20?'↓':'') : ''
   write('#goal',world.ship?.lock || world.ship?.tracking || world.boss?.charging ? goal : world.departure?'Channel 37 · Train outbound':world.noticeTime?world.notice:goal+hint)
-  const hintText=world.ship?'Cloak the train for a shield and 1,000 bonus points.':world.cooled?'Cooling online. Blue vents are safe.':index>=4?'Dash through a shot to send it back.':'Tap jump to hop. Hold to reach higher ledges.'
+  const hintText=world.level.theme==='intercept'?'High catwalks bypass the heavy guns. Reflections pierce closed armor.':world.ship?'Cloak the train for a shield and 1,000 bonus points.':world.cooled?'Cooling online. Blue vents are safe.':index>=4?'Dash through a shot to send it back.':'Tap jump to hop. Hold to reach higher ledges.'
   write('#tip','Nano '+world.nano+' · '+world.points+' upgrade points · '+hintText)
   let line=radio(world)
   if(world.ground && world.catches.some(p=>p.y===world.y && world.x>=p.left && world.x<=p.right)) line='DAN  /  Hold '+keyName(keys.Jump)+' and move right to climb out.'
@@ -424,6 +483,10 @@ function hud(){
 }
 const dt=1/120
 let previous=performance.now(), pending=0
+function syncFireSound(){
+  const gun=world.auto?'tommy':world.rapid && held.has('Fire')?world.weapon:''
+  sound.continuous(free()?(gun==='pistol'?'fire':gun):'')
+}
 function frame(now){
   pending+=Math.min(.1,(now-previous)/1000)
   previous=now
@@ -435,12 +498,15 @@ function frame(now){
         save('posters',posters)
       }
       dash=false
+      syncFireSound()
       // Let important cues cut through continuous gunfire and avoid stacked impacts.
-      const cues=new Set(world.events)
-      if(cues.has('stomp')) cues.delete('boom')
-      if(cues.has('land') || cues.has('jump')) cues.delete('step')
-      if(cues.has('gameover')){cues.delete('hurt');cues.delete('fall')}
-      for(const cue of cues) sound.play(cue)
+      const cues=world.events.length?new Set(world.events):null
+      if(cues){
+        if(cues.has('stomp')) cues.delete('boom')
+        if(cues.has('land') || cues.has('jump')) cues.delete('step')
+        if(cues.has('gameover')){cues.delete('hurt');cues.delete('fall')}
+        for(const cue of cues) sound.play(cue)
+      }
       jump=false
       if(finished()){
         if(world.won && !practice && !world.god){
@@ -457,6 +523,7 @@ function frame(now){
     }
     pending-=dt
   }
+  if(!panel && sectorTrack()!==playTrack) music()
   draw(ctx,world)
   hud()
   requestAnimationFrame(frame)

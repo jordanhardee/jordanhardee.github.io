@@ -60,3 +60,18 @@ test('taskbar and Credits controls can opt in and pause as before', async () => 
   assert.equal(page.tray['aria-pressed'],'false');
   assert.match(page.status.textContent,/Music is off/);
 });
+
+test('IJI Run yields desktop music on minimize and close', async () => {
+  const page = harness();
+  page.tray.handlers.click();
+  await Promise.resolve();
+  const fire = name => page.listeners.get('xp:' + name)({detail:{window:'iji-run'}});
+  fire('window-opened');
+  assert.equal(page.pauses(),1);
+  fire('minimized');
+  assert.equal(page.plays(),2);
+  fire('restored');
+  assert.equal(page.pauses(),2);
+  fire('closed');
+  assert.equal(page.plays(),3);
+});

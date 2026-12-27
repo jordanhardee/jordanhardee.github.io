@@ -6,7 +6,9 @@ const themes={
   lab:['#142544','#408cca','#adfff9'],
   refuge:['#351c55','#af507f','#ffd684'],
   forge:['#230e25','#ad3824','#ffb343'],
-  orbit:['#04091b','#363d88','#a194ff']
+  orbit:['#04091b','#363d88','#a194ff'],
+  underworks:['#101626','#31493c','#b4e2a1'],
+  intercept:['#110c2c','#584367','#ffe4a0']
 }
 function scenery(c,w,box,theme){
   const [dark,mid,light]=themes[theme]
@@ -14,7 +16,7 @@ function scenery(c,w,box,theme){
   g.addColorStop(0,dark)
   g.addColorStop(1,mid)
   box(0,0,480,270,g)
-  if(theme==='orbit' || theme==='refuge'){
+  if(theme==='orbit' || theme==='refuge' || theme==='intercept'){
     for(let i=0;i<130;i++) box((i*73+960-w.camera*.06)%480,i*i*13%200,1,1,'#fff9')
     const radius=theme==='orbit'?116:41
     for(let y=-radius;y<=radius;y++){
@@ -60,6 +62,22 @@ function scenery(c,w,box,theme){
       box(x+17,h+7,46,2,light)
       for(let j=0;j<4;j++) box(x+24+j*9,h+20,5,71,'#c84d23')
       for(let j=0;j<22;j++) box(x+(j*37)%96,220-(w.time*36+j*j*7)%218,1,2,light)
+    } else if(theme==='underworks'){
+      box(x+42,0,10,270,dark)
+      for(const y of [36,78,191]){
+        box(x,y,96,11,dark)
+        box(x,y+3,96,1,light)
+      }
+      box(x+15,98,62,76,dark)
+      for(let j=0;j<7;j++) box(x+20,103+j*9,52,3,'#426251')
+      box(x+46,182,3,5,'#ffd27b')
+    } else if(theme==='intercept'){
+      box(x+10,0,8,270,'#211832')
+      box(x+56,0,4,270,'#322747')
+      for(let j=0;j<7;j++){
+        box(x+12+j*7,20+j*4,10,3,dark)
+        box(x+12+j*7,194-j*4,10,3,dark)
+      }
     } else if(theme==='refuge'){
       const y=101+Math.abs(i%3)*23
       box(x+9,y,74,190,dark)
@@ -123,10 +141,12 @@ function draw(c,w) {
   } else scenery(c,w,box,theme)
   c.save()
   c.translate(-w.camera,Math.round(w.headroom||0))
+  const visible=(x,width)=>x+width>=w.camera && x<=w.camera+480
   if(theme==='sunset'){
     // The same broadcast mast seen above the skyline marks the checkpoint.
     const mast='#3b294f'
     for(const [x,base,height] of [[12,216,83],[686,175,103],[1390,171,64]]){
+      if(!visible(x-48,96)) continue
       for(let h=0;h<height;h++){
         const r=3+Math.floor((height-h)*.13)
         box(x-r,base-h,3,1,mast)
@@ -145,18 +165,20 @@ function draw(c,w) {
       }
     }
     for(const [x,y,width] of w.level.roofs){
+      if(!visible(x,width)) continue
       box(x+3,y-14,width-6,2,mast)
-      for(let j=4;j<width-3;j+=17) box(x+j,y-13,2,13,mast)
+      for(let j=Math.max(4,4+17*Math.floor((w.camera-x-4)/17));j<width-3 && x+j<w.camera+480;j+=17) box(x+j,y-13,2,13,mast)
     }
   }
   if(w.ship) globalThis.IIIRun.cars(c,w,box)
   else for(const [x,y,b] of w.level.roofs){
+    if(!visible(x,b)) continue
     box(x,y,b,270-y,ink)
     const trim=themes[theme]?.[2] || '#ffccaa'
     box(x,y,b,2,trim)
     box(x,y+2,b,4,themes[theme]?.[1] || '#945781')
     box(x,y+8,b,1,'#493660')
-    for(let j=4;j<b-12;j+=16){
+    for(let j=Math.max(4,4+16*Math.floor((w.camera-x-4)/16));j<b-12 && x+j<w.camera+480;j+=16){
       box(x+j,y+13,12,95,'#252040')
       box(x+j,y+17,12,2,ink)
       box(x+j,y+29,12,2,ink)
@@ -174,7 +196,7 @@ function draw(c,w) {
   }
   globalThis.IIIRun.props(c,w,box)
   w.level.shards.forEach(([x,y],i)=>{
-    if(w.collected.has(i)) return
+    if(w.collected.has(i) || !visible(x-8,16)) return
     y+=Math.sin(w.time*4+i)*2
     for(let j=-6;j<=6;j++){
       const r=4-Math.ceil(Math.abs(j)*.65)
@@ -194,6 +216,7 @@ function draw(c,w) {
     box(x-18,y,36,2,Math.sin(w.time*4)>0?cyan:'#458fff')
   }
   for(const block of w.blocks){
+    if(!visible(block.x-22,44)) continue
     const x=block.x-10, y=block.y-20-5*Math.sin(block.bump*5*Math.PI)
     if (!block.power) {
       box(x,y,20,20,ink)
@@ -228,6 +251,7 @@ function draw(c,w) {
     }
   }
   for(const d of w.drones){
+    if(!visible(d.x-18,36)) continue
     const x=d.x,y=d.y-10+Math.sin(w.time*7+d.home)*1.5
     box(x-11,y-4,22,7,ink)
     box(x-8,y-8,16,14,ink)
@@ -238,6 +262,7 @@ function draw(c,w) {
     for(const offset of [-8,6]) box(x+offset,y+4,2,3+Math.round(Math.sin(w.time*26)),gold)
   }
   for(const b of w.shots){
+    if(!visible(b.x-8,16)) continue
     if(b.gun==='return'){
       box(b.x-5,b.y-5,10,10,cyan)
       box(b.x-3,b.y-3,6,6,'white')
@@ -247,6 +272,7 @@ function draw(c,w) {
     box(b.x-4,b.y-1,8,2,'white')
   }
   for(const e of w.effects){
+    if(!visible(e.x-80,160)) continue
     if(e.type==='land' || e.type==='step'){
       if(e.age<.23) for(const sign of [-1,1]){
         for(let j=0;j<(e.type==='land'?5:2);j++){

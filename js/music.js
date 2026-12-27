@@ -45,7 +45,7 @@
     if (status && isWater() && enabled) {
       status.textContent = message.textContent;
     } else if (status) {
-      status.textContent = !enabled ? 'Music is off.' : activeVideos.has('kali') ? 'Paused for Kali soundtrack.' : activeVideos.size ? 'Paused while a video plays.' : failure ||
+      status.textContent = !enabled ? 'Music is off.' : activeVideos.has('kali') ? 'Paused for Kali soundtrack.' : activeVideos.has('iji-run') ? 'Paused for IJI Run.' : activeVideos.size ? 'Paused while a video plays.' : failure ||
         (audio.paused ? 'Music will start after a tap if autoplay is blocked.' : 'Playing on repeat.');
     }
   }
@@ -138,19 +138,27 @@
     });
   }
   // These games have their own audio. Do not mix the SM64 menu music into them.
-  const gameWindows = new Set(['doom', 'space-cadet-pinball']);
-  document.addEventListener('xp:window-opened', event => {
+  const gameWindows = new Set(['doom', 'space-cadet-pinball', 'iji-run']);
+  function gameOpened(event) {
     const game = event.detail?.window;
     if (!gameWindows.has(game)) return;
     activeVideos.add(game);
     pauseSound();
     refresh();
-  });
-  document.addEventListener('xp:closed', event => {
+  }
+  function gameClosed(event) {
     const game = event.detail?.window;
     if (!gameWindows.has(game) || !activeVideos.delete(game)) return;
     if (enabled) tryPlay();
     refresh();
+  }
+  document.addEventListener('xp:window-opened', gameOpened);
+  document.addEventListener('xp:closed', gameClosed);
+  document.addEventListener('xp:minimized', event => {
+    if (event.detail?.window === 'iji-run') gameClosed(event);
+  });
+  document.addEventListener('xp:restored', event => {
+    if (event.detail?.window === 'iji-run') gameOpened(event);
   });
   document.addEventListener('click', retryAfterInteraction, { capture: true });
   document.addEventListener('keydown', retryAfterInteraction, { capture: true });

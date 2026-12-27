@@ -9,8 +9,8 @@ function createWorld(level) {
     entry:level.roofs.find(([x,,b])=>x+b===left)[1],
     exit:level.roofs.find(([x])=>x===left+width)[1]
   }))
-  const lifts=(level.lifts||[]).map(([x,y,end,top,sign])=>({
-    x,y,end,top,sign,wall:level.roofs.some(([left,h])=>left===x+30 && h===top),base:x,floor:y,previous:y,progress:0,wait:0,empty:0,
+  const lifts=(level.lifts||[]).map(([x,y,end,top,sign,needsPower])=>({
+    x,y,end,top,sign,needsPower,wall:level.roofs.some(([left,h])=>left===x+30 && h===top),base:x,floor:y,previous:y,progress:0,wait:0,empty:0,
     duration:1.06+Math.abs(end-x)/170
   }))
   return {...systems(level),lifts,catches,god:false,level,x,y,vx:0,vy:0,face:1,ground:true,grace:0,buffer:0,
@@ -68,6 +68,7 @@ const ease=t=>t*t*(3-2*t)
 function advanceLift(w,f,dt){
   const aboard=w.ground && Math.abs(w.x-f.x)<=30 && w.y===f.y
   f.previous=f.y
+  if(f.needsPower && !w.linkedRelays.has(0)) return
   if(!f.progress){
     if(!aboard) f.ready=false
     f.wait=aboard && Math.abs(w.vx)<5?f.wait+dt:0

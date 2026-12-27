@@ -1,13 +1,26 @@
 (() => {
 'use strict'
 // Each scene uses a quadrant of the illustrated sequence in signal-v2.png.
+const themes={
+  secintro:'Make Your Mind Up',relay:'Kinda Green',sec2:'3 Cans Later',sec3:'Welcome to the Party, Pal',
+  sec4:'For Stronger Bones',sec5:'Seven Four',boss:'Face to Face',tor:'Tor',ending:'Further',
+  mainmenu:'Men And You',clear:'Level Clear',darkstroke:'Dark Stroke',lightstroke:'Light Stroke',
+  calm:'All That Can Wait',dark:'Hade Shade',sad:'Glass Soldier',asha:'Asha',gameover:'Game over',
+  hero3d:'Hero (Wretched8 Remix)',doom:'Doom'
+}
+const musicCredits={
+  mainmenu:'Chris Geehan',boss:'Tom Mauritzon',
+  ending:'VNV Nation · Performed by LifeForce',
+  hero3d:'Machinae Supremacy · Covered by Captain Goodnight',
+  doom:'Chris Geehan & Daniel Remar'
+}
 const scenes=[
   ['pod','Dan · Medical bay','“Blink twice if you can hear me.” The glass fogs. Two clear circles appear under your fingertips.'],
   ['pod','Iji','“Dan? Why is there a radio in my arm?”'],
   ['city','Dan · Relay District','“It’s a Nanofield. It kept you alive. And someone’s using it to call for help. Follow the green doors. I’ll stay on the line.”'],
   ['train','Unknown voice · Channel 37','“Thirty-four. Thirty-five. Thirty-six…” A child takes a breath. “Can we count you too?”'],
   ['train','Iji · Platform 6','The distress call is Tasen. They’re sheltering in three locked cars. “Tell the driver to wait for me.”'],
-  ['earth','Dan · Orbit','“That guardian is following the train’s signal. You can break its core, or reach the console above it and send it to sleep.”'],
+  ['earth','Dan · Orbit','“That guardian is following the train’s signal. You can break its core, or climb to the three breakers and put it in standby.”'],
   ['earth','Iji · Open channel','“Thirty-seven,” I say. The child laughs, and a train full of voices starts counting again. This time, they count the stars.'],
   ['train','Dan · Night Express','“There are three trackers on the roof. Stand on each orange pad until the gunship locks on. Then get out of the red zone. Let them shoot their own equipment.”']
 ]
@@ -18,7 +31,9 @@ const transmissions={
   '2-1':[[110,'DAN','The blue deck senses weight. Stand on it.'],[735,'CHANNEL 37','The doors won’t open from this side.']],
   '2-2':[[48,'IJI','Knock twice if you can hear me.'],[1060,'DRIVER','I’ll keep the doors open until you give the word.']],
   '3-1':[[100,'DAN','Watch the grates. Yellow means you have a heartbeat to move.'],[953,'IJI','I can hear the wheels through the floor. They made it.']],
-  '3-2':[[110,'DAN','That console on the upper deck can put the guardian to sleep.']]
+  '4-1':[[125,'DAN','The lower relay powers the lift. Hunters blink to the blue outlines after each shot.'],[899,'CHANNEL 37','Can you see the train from up there? We can see your light.']],
+  '4-2':[[190,'DAN','The heavy guns open their plating to aim. Your dash can send their shots right back.'],[1170,'IJI','One last door. Keep counting.']],
+  '3-2':[[110,'DAN','Cut the three breakers in order. The last one will trigger a final sweep.']]
 }
 const reports=[
   'DRIVER  /  Three trackers. If they follow us, they find everyone.',
@@ -49,5 +64,5 @@ function snapshot(w,index){
 function checkpoint(w,index){
   return save('sector',snapshot(w,index))
 }
-Object.assign(globalThis.IIIRun,{scenes,radio,defaults,keyName,read,save,snapshot,checkpoint})
+Object.assign(globalThis.IIIRun,{scenes,radio,themes,musicCredits,defaults,keyName,read,save,snapshot,checkpoint})
 })()

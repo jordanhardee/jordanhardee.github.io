@@ -1,6 +1,7 @@
 (() => {
 'use strict'
-let ctx, muted=false, active=false, hidden=false, timer, beat=0
+let ctx, track, muted=false, hidden=false, active=false, fallback=false, timer, beat=0
+let song='relay'
 const sounds={
   jump:[235,750,.14],step:[115,46,.045,.022],land:[150,45,.085,.05],
   fire:[850,140,.08,.045],pickup:[800,1580,.13],power:[350,1450,.3],
@@ -11,7 +12,7 @@ const sounds={
   tommy:[370,52,.065,.055]
 }
 function playTone(from,to,duration,volume=.075,type='triangle',delay=0){
-  if(!ctx || muted || volume<=0) return
+  if(!ctx || hidden || muted || volume<=0) return
   const osc=ctx.createOscillator(), gain=ctx.createGain(), t=ctx.currentTime+delay
   osc.type=type
   osc.frequency.setValueAtTime(from,t)
@@ -23,11 +24,39 @@ function playTone(from,to,duration,volume=.075,type='triangle',delay=0){
   osc.start(t)
   osc.stop(t+duration)
 }
+// Local PCM clips use the same playback API as the MP3 soundtrack.
 // Keep independent voices for overlapping shots, impacts and footsteps.
 const clips=new Set(
   'boom bump check checkpoint dash enemy equip fall fire fracture gameover heal hurt jump land lift link lock nano perfect pickup ping power pulse reflect rescue respawn scatter shard1 shard2 shard3 shard4 shard5 shieldbreak siren step stomp strike switch tommy train unlock upgrade vent wave win'.split(' ')
 )
 const voices=new Map()
+const bursts=new Map()
+const unavailableBursts=new Set()
+let burstName=''
+function continuous(name){
+  if(hidden || muted || !mix.effects || typeof Audio==='undefined' || unavailableBursts.has(name)) name=''
+  if(name===burstName) return
+  bursts.get(burstName)?.pause()
+  burstName=name
+  if(!name) return
+  let stream=bursts.get(name)
+  const failed=error=>{
+    if(error?.name==='AbortError') return
+    unavailableBursts.add(name)
+    if(burstName===name) continuous('')
+  }
+  try{
+    if(!stream){
+      stream=new Audio('./assets/continuous/'+name+'.wav')
+      stream.loop=true
+      stream.onerror=()=>failed()
+      bursts.set(name,stream)
+    }
+    stream.volume=gainFor(name)
+    stream.currentTime=0
+    stream.play().catch(failed)
+  } catch(error){failed(error)}
+}
 const mix={music:35,effects:80}
 try{
   const stored=JSON.parse(localStorage.getItem('iii-run.mix'))
@@ -38,7 +67,10 @@ const gainFor=name=>(trim[name]??1)*mix.effects/100
 function setLevel(key,value){
   if(!Object.hasOwn(mix,key) || !Number.isFinite(value)) return
   mix[key]=Math.max(0,Math.min(100,value))
+  if(track) track.volume=.6*mix.music/100
   for(const [name,pool] of voices) for(const audio of pool) audio.volume=gainFor(name)
+  for(const [name,stream] of bursts) stream.volume=gainFor(name)
+  if(!mix.effects) continuous('')
   try{localStorage.setItem('iii-run.mix',JSON.stringify(mix))}catch{}
 }
 function voice(name){
@@ -58,7 +90,7 @@ function voice(name){
   return player
 }
 function play(name){
-  if(muted || hidden || !mix.effects) return
+  if(hidden || muted || !mix.effects || name===burstName) return
   if(!clips.has(name) || typeof Audio==='undefined') return synth(name)
   const audio=voice(name)
   try{
@@ -95,7 +127,7 @@ function synth(name){
   else if(sounds[name]) tone(...sounds[name])
   else tone(500,750,.13)
 }
-// Original synth loop for the web release.
+// An original synth loop keeps checkouts playable without the local soundtrack.
 function pulse(){
   const root=[110,87.31,130.81,98][Math.floor(beat/8)%4]
   const n=root*[2,3,4,3,6,4,3,4][beat%8]
@@ -108,10 +140,34 @@ function pulse(){
 function music(on){
   active=on
   clearInterval(timer)
-  timer=undefined
-  if(ctx && on && !muted && !hidden) timer=setInterval(pulse,150)
+  if(!track || !on || hidden || muted) { track?.pause(); return }
+  if(fallback) timer=setInterval(pulse,150)
+  else {
+    const player=track
+    player.play().catch(()=>{
+      if(player===track && player.error && !fallback){ fallback=true; music(active) }
+    })
+  }
+}
+function loadTrack(){
+  if(track) {
+    track.onerror=null
+    track.pause()
+  }
+  fallback=false
+  track=new Audio('./assets/'+song+'.mp3')
+  track.loop=!['ending','gameover','lightstroke','darkstroke','doom'].includes(song)
+  track.volume=.6*mix.music/100
+  track.onerror=()=>{ fallback=true; music(active) }
+}
+function select(name){
+  if(name===song) return
+  song=name
+  if(track) { loadTrack(); music(active) }
 }
 function unlock(on){
+  if(typeof Audio==='undefined') return
+  if(!track) loadTrack()
   if(!ctx || ctx.state==='closed'){
     const Engine=window.AudioContext || window.webkitAudioContext
     if(Engine) try { ctx=new Engine() } catch { ctx=null }
@@ -119,22 +175,24 @@ function unlock(on){
   if(ctx && (ctx.state==='suspended' || ctx.state==='interrupted')){
     ctx.resume().catch(()=>{})
   }
-  if(on && !timer) music(true)
-}
-function stopEffects(){
-  for(const pool of voices.values()) for(const audio of pool) audio.pause()
+  if(on && (!active || track.paused && !fallback)) music(true)
 }
 function toggle(on){
   muted=!muted
-  if(muted) stopEffects()
-  else unlock(on)
+  if(muted){
+    continuous('')
+    for(const pool of voices.values()) for(const audio of pool) audio.pause()
+  } else unlock(on)
   music(on)
   return muted
 }
 function setHidden(value){
   hidden=value
-  if(hidden) stopEffects()
+  if(hidden){
+    continuous('')
+    for(const pool of voices.values()) for(const audio of pool) audio.pause()
+  }
   music(active)
 }
-globalThis.IIIRun.sound={play,music,unlock,toggle,mix,setLevel,setHidden}
+globalThis.IIIRun.sound={setHidden,play,music,unlock,toggle,select,mix,setLevel,continuous}
 })()

@@ -67,7 +67,7 @@ test('the launcher loads only same-origin files from the pinned build', () => {
   for (const match of launcher.matchAll(/\b(?:src|href)="([^"]+)"/g)) {
     assert.doesNotMatch(match[1], /^(?:https?:)?\/\//, `${match[1]} must be same-origin`);
   }
-  assert.match(load('js/music.js'), /gameWindows = new Set\(\['doom', 'space-cadet-pinball'\]\)/);
+  assert.match(load('js/music.js'), /gameWindows = new Set\(\['doom', 'space-cadet-pinball', 'iji-run'\]\)/);
   assert.match(load('js/kali-soundtrack.js'), /'#doom-frame, #club-penguin-frame, #pinball-frame'/);
 });
 
