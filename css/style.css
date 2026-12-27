@@ -1393,7 +1393,7 @@ blockquote {
 .xp-task-icon { display: grid; place-items: center; flex: none; width: 15px; height: 15px; border: 1px solid #eee; border-radius: 2px; font: bold 11px Arial, sans-serif; }
 .xp-fish-icon { position: relative; background: linear-gradient(135deg, #9ceeff, #0e66b0); }
 .xp-fish-icon::after { content: ''; width: 8px; height: 5px; border-radius: 50%; background: #ffbe59; }
-.xp-tray { display: flex; align-items: center; justify-content: center; gap: 8px; flex: none; min-width: 82px; padding: 0 10px; border-left: 1px solid #80d5f7; background: linear-gradient(#54c4f2, #168dd6 25%, #096fbe); box-shadow: inset 1px 0 rgba(255,255,255,.48); white-space: nowrap; }
+.xp-tray { display: flex; align-items: center; justify-content: center; gap: 3px; flex: none; min-width: 82px; padding: 0 10px; border-left: 1px solid #80d5f7; background: linear-gradient(#54c4f2, #168dd6 25%, #096fbe); box-shadow: inset 1px 0 rgba(255,255,255,.48); white-space: nowrap; }
 .xp-tray-led { width: 7px; height: 7px; border-radius: 50%; background: #86f8a3; box-shadow: 0 0 4px #e6ffb9; }
 .module-minimized, .module-closed, .module-task-hidden { display: none !important; }
 
@@ -1765,7 +1765,7 @@ button.playing-card { padding:0; cursor:pointer; }
 .xp-tray-music:hover,.xp-tray-music:focus-visible { border-color:#90daff; background:#0062ab; outline:none; }
 .xp-tray-music[aria-pressed="false"] { color:#bed2dd; }
 /* The moon only means something where the wallpaper follows the time of day. */
-.xp-tray-moon { display:none; place-items:center; width:25px; height:26px; padding:0; margin-left:-6px; flex:none; border:1px solid transparent; border-radius:3px; background:transparent; cursor:pointer; }
+.xp-tray-moon { display:none; place-items:center; width:25px; height:26px; padding:0; flex:none; border:1px solid transparent; border-radius:3px; background:transparent; cursor:pointer; }
 html[data-aquarium=starlight] .xp-tray-moon { display:grid; }
 .xp-tray-moon svg { display:block; width:14px; height:14px; fill:#fff; }
 .xp-tray-moon:is(:hover,:focus-visible,[aria-expanded="true"]) { border-color:#90daff; background:#0062ab; outline:none; }
@@ -3519,11 +3519,13 @@ html.xp-busy, html.xp-busy * { cursor: progress !important; }
   font: var(--caption)/1.13 Tahoma, sans-serif;
 }
 
-/* Keep the Pinball artwork at its original color until highlighted. */
-.nostalgia-icon-grid .pinball-shortcut .xp-desktop-shortcut-image { filter:none; }
-.nostalgia-icon-grid .pinball-shortcut:is(:hover,:focus-visible,.is-selected) .xp-desktop-shortcut-image {
+/* Pinball uses the colored artwork until the shortcut is selected. */
+.nostalgia-icon-grid .pinball-shortcut .xp-desktop-shortcut-image,
+.xp-pinball-icon,
+:is(.xp-menu-image-icon,.xp-task-image-icon)[src="assets/nostalgia/xp/space-cadet-pinball.png"] {
   filter:brightness(.75) sepia(1) hue-rotate(178deg) saturate(3);
 }
+.nostalgia-icon-grid .pinball-shortcut.is-selected .xp-desktop-shortcut-image { filter:none; }
 
 /* Aquarium view keeps the live wallpaper and slides the taskbar offscreen. */
 .xp-aquarium-toggle {
@@ -3538,21 +3540,28 @@ html[data-aquarium="off"] .xp-aquarium-toggle,
 .xp-aquarium-edge { display:none; }
 html.aquarium-view { overflow:hidden; }
 html.aquarium-view body > :not(.site-matrix-background,.site-aquarium-background,.xp-taskbar,.xp-aquarium-edge),
-html.aquarium-view :is(.aquarium-construction,.aquarium-fish-killer-sign),
-html.aquarium-view .xp-taskbar > :not(.xp-tray),
-html.aquarium-view .xp-tray > :not(.xp-aquarium-toggle) { visibility:hidden !important; }
+html.aquarium-view :is(.aquarium-construction,.aquarium-fish-killer-sign) { visibility:hidden !important; }
 html.aquarium-view .xp-aquarium-edge {
-  display:block; position:fixed; inset:auto 0 0; height:8px; z-index:9999;
+  display:block; position:fixed; inset:auto 0 0; height:8px; z-index:9999; touch-action:manipulation;
 }
 html.aquarium-view .xp-taskbar {
   translate:0 calc(100% + 6px);
-  justify-content:flex-end;
   transition:translate .24s ease;
 }
-html.aquarium-view :is(.xp-taskbar.aquarium-taskbar-visible,.xp-taskbar:has(.xp-aquarium-toggle:focus-visible)) { translate:0 0; }
+html.aquarium-view :is(.xp-taskbar.aquarium-taskbar-visible,.xp-taskbar:has(:focus-visible)) { translate:0 0; }
 html.aquarium-view.aquarium-cursor-idle,
 html.aquarium-view.aquarium-cursor-idle body,
 html.aquarium-view.aquarium-cursor-idle body * { cursor:none !important; }
 @media (prefers-reduced-motion:reduce) {
   html.aquarium-view .xp-taskbar { transition:none; }
+}
+
+.xp-clock-settings {
+  border:1px solid transparent; border-radius:3px; padding:4px 5px; min-width:5ch;
+  background:transparent; color:inherit; cursor:pointer; font:inherit; font-variant-numeric:tabular-nums;
+}
+.xp-clock-settings:is(:hover,:focus-visible) { border-color:currentColor; }
+.cp-clock-icon {
+  display:grid; flex:none; place-items:center; width:48px; height:48px;
+  color:#eaf5ff; text-shadow:0 2px #24487f; font:42px/1 Arial,sans-serif;
 }

@@ -58,6 +58,12 @@
     document.dispatchEvent(new CustomEvent('xp:fart-mode'));
   }, 'jordanhardee-fart-mode');
   fart.onclick = () => $('cp-fart').click();
+  preference('cp-clock-format', value => document.dispatchEvent(new CustomEvent('xp:clock-format', { detail: value })));
+  $('xp-clock-settings').addEventListener('click', () => {
+    show(categories.querySelector('[data-page="cp-clock"]'));
+    document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: 'control-panel' } }));
+    $('cp-clock-format').focus();
+  });
   preference('cp-session', enabled => { if (!enabled) sessionAudio.pause(); });
   const properties = $('display-properties');
   const style = $('cp-style');
@@ -65,6 +71,7 @@
   const scheme = () => style.value === 'xp' ? theme.value : style.value;
   const effect = $('cp-effect');
   const tank = $('cp-aquarium');
+  const fish = $('cp-fish');
   function scene() {
     if (tank.value !== 'auto') return tank.value;
     return style.value === 'xp' ? 'starlight' : 'classic';
@@ -95,6 +102,7 @@
   select(style, read('cp-style', previousScheme));
   select(theme, previousScheme);
   select(tank, read('cp-aquarium','auto'));
+  select(fish, read('cp-fish','animated'));
   select(effect, read('cp-effect','plumbing'));
   select(fonts, read('cp-font','Normal'));
   delay.value = read('cp-delay','5');
@@ -106,13 +114,14 @@
   function apply(save) {
     if (!delay.reportValidity()) return false;
     saved = {
-      'cp-aquarium': tank.value, 'cp-style': style.value, 'cp-theme': theme.value, 'cp-delay': delay.value, 'cp-effect': effect.value,
+      'cp-aquarium': tank.value, 'cp-fish': fish.value, 'cp-style': style.value, 'cp-theme': theme.value, 'cp-delay': delay.value, 'cp-effect': effect.value,
       'cp-shortcuts': shortcuts.checked, 'cp-font': fonts.value, 'saver-options': JSON.stringify(draft),
     };
     const root = document.documentElement;
     root.dataset.luna = scheme();
     root.dataset.desktop = style.value;
     root.dataset.aquarium = scene();
+    root.dataset.fish = fish.value;
     document.dispatchEvent(new CustomEvent('aquarium:scene', { detail: scene() }));
     root.style.setProperty('--luna-size', [11,13,15][fonts.selectedIndex] + 'px');
     document.body.classList.toggle('hide-shortcuts', !shortcuts.checked);
@@ -167,6 +176,7 @@
   properties.onclose = () => {
     $('dp-task').classList.add('module-task-hidden');
     tank.value = saved['cp-aquarium'];
+    fish.value = saved['cp-fish'];
     style.value = saved['cp-style'];
     theme.value = saved['cp-theme'];
     effect.value = saved['cp-effect'];

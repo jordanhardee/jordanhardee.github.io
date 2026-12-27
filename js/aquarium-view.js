@@ -53,6 +53,11 @@
     }
   });
 
+  taskbar.addEventListener('click', event => {
+    // Using the revealed taskbar should open the selected item on the desktop.
+    if (active() && event.target.closest('button') && !button.contains(event.target)) exit();
+  }, true);
+
   document.addEventListener('fullscreenchange', () => {
     const wasFullscreen = nativeFullscreen;
     nativeFullscreen = document.fullscreenElement === root;
@@ -73,7 +78,7 @@
   root.addEventListener('pointerleave', event => {
     if (active() && !touchInput && event.pointerType !== 'touch') revealTaskbar(false);
   });
-  edge.addEventListener('pointerdown', () => {
+  edge.addEventListener('click', () => {
     if (active()) revealTaskbar(true);
   });
   document.addEventListener('pointerdown', event => {

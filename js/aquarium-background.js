@@ -1174,6 +1174,8 @@
       }
     }
 
+    if (scene === 'starlight' && drain.stage >= 4) window.drawAquariumCity?.(context, width, height, drain.level);
+
     if (sprites.naturalWidth) {
       const nominalWidth = baseWidth();
       const drawTime = performance.now() / 1000;
@@ -1185,10 +1187,27 @@
         const fishHeight = fishWidth * cropH / cropW;
         context.save();
         const pose = f.pose;
+        const yaw = f.yaw ?? (f.vx < 0 ? Math.PI : 0);
+        const naturalSwim = window.drawAquariumFish && !reducedMotion && !pose &&
+          document.documentElement.dataset.fish !== 'classic' && !(grudge.heist && grudge.fish === f);
         context.translate((pose?.x ?? f.x) * width, (pose?.y ?? f.y) * height + (pose ? 0 : Math.sin(elapsed * 1.4 + f.phase) * 7));
+        if (naturalSwim) {
+          const zoom = f.zoom ?? 1;
+          const lean = Math.sin(yaw) * .09 + Math.sin(elapsed * 1.8 + f.phase) * .025;
+          context.scale(zoom, zoom);
+          context.rotate((f.pitch || 0) + lean);
+          const drawAtlas = (atlas, opacity, headOn) => {
+            const sx = atlas.naturalWidth / 1536, sy = atlas.naturalHeight / 1024;
+            window.drawAquariumFish(context, atlas, [cropX * sx, cropY * sy, cropW * sx, cropH * sy],
+              f, fishWidth, fishHeight, yaw, elapsed, opacity, headOn);
+          };
+          if (showCatfish < 1) drawAtlas(sprites, .92 * (1 - showCatfish), true);
+          if (showCatfish > 0) drawAtlas(catfishSprites, .92 * showCatfish, false);
+          context.restore();
+          continue;
+        }
         if (pose) { context.rotate(pose.rotation); context.scale(pose.scale * (pose.mirror ?? 1), pose.scale); }
         else {
-          const yaw = f.yaw ?? (f.vx < 0 ? Math.PI : 0);
           const side = Math.cos(yaw);
           // Never quite a zero-width line: edge-on, a fish is a thin sliver.
           // Head-on (biting a finger) he's narrow but not a sliver, and nearer the glass.

@@ -249,10 +249,11 @@
     updateButtons();
   }
 
+  let clockFormat = '24';
   function refreshClock() {
     if (!clock) return;
     const now = new Date();
-    clock.textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    clock.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hourCycle: clockFormat === '12' ? 'h12' : 'h23' });
     clock.dateTime = now.toISOString();
   }
 
@@ -277,6 +278,10 @@
   document.addEventListener('fullscreenchange', updateButtons);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && overlay) closeOverlay();
+  });
+  document.addEventListener('xp:clock-format', event => {
+    clockFormat = event.detail;
+    refreshClock();
   });
   refreshClock();
   window.setInterval(refreshClock, 30000);
