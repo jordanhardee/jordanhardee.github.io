@@ -6,6 +6,7 @@
   const active = () => root.classList.contains('aquarium-view');
   let cursorTimer;
   let nativeFullscreen = false;
+  let touchInput = false;
 
   function revealTaskbar(reveal) {
     taskbar.classList.toggle('aquarium-taskbar-visible', reveal);
@@ -23,8 +24,10 @@
     button.title = enabled ? 'Exit fullscreen aquarium' : 'Fullscreen aquarium';
     button.setAttribute('aria-label', button.title);
     revealTaskbar(false);
-    if (enabled) showCursor();
-    else {
+    if (enabled) {
+      button.blur();
+      showCursor();
+    } else {
       clearTimeout(cursorTimer);
       root.classList.remove('aquarium-cursor-idle');
     }
@@ -61,18 +64,21 @@
   });
   document.addEventListener('pointermove', event => {
     if (!active() || event.pointerType === 'touch') return;
+    touchInput = false;
     const overTaskbar = taskbar.contains(event.target);
     const atEdge = event.clientY >= innerHeight - 8;
     revealTaskbar(overTaskbar || atEdge);
     showCursor();
   });
-  root.addEventListener('pointerleave', () => {
-    if (active()) revealTaskbar(false);
+  root.addEventListener('pointerleave', event => {
+    if (active() && !touchInput && event.pointerType !== 'touch') revealTaskbar(false);
   });
   edge.addEventListener('pointerdown', () => {
     if (active()) revealTaskbar(true);
   });
   document.addEventListener('pointerdown', event => {
-    if (active() && !taskbar.contains(event.target) && event.target !== edge) revealTaskbar(false);
+    if (!active()) return;
+    touchInput = event.pointerType === 'touch';
+    if (!taskbar.contains(event.target) && event.target !== edge) revealTaskbar(false);
   });
 })();

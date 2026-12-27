@@ -3550,7 +3550,9 @@ html.aquarium-view .xp-taskbar {
   transition:translate .24s ease;
 }
 html.aquarium-view :is(.xp-taskbar.aquarium-taskbar-visible,.xp-taskbar:has(.xp-aquarium-toggle:focus-visible)) { translate:0 0; }
-html.aquarium-view.aquarium-cursor-idle body { cursor:none; }
+html.aquarium-view.aquarium-cursor-idle,
+html.aquarium-view.aquarium-cursor-idle body,
+html.aquarium-view.aquarium-cursor-idle body * { cursor:none !important; }
 @media (prefers-reduced-motion:reduce) {
   html.aquarium-view .xp-taskbar { transition:none; }
 }
