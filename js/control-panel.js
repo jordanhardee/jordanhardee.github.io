@@ -95,7 +95,7 @@
   select(style, read('cp-style', previousScheme));
   select(theme, previousScheme);
   select(tank, read('cp-aquarium','auto'));
-  select(effect, read('cp-effect','xp'));
+  select(effect, read('cp-effect','plumbing'));
   select(fonts, read('cp-font','Normal'));
   delay.value = read('cp-delay','5');
   if (!delay.validity.valid) delay.value = 5;

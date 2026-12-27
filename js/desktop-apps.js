@@ -120,7 +120,7 @@
       'unit-converter', 'graph-calculator', 'fractal-explorer'],
     mine: ['about', 'contact', 'biblio', 'cyberchef', 'mitre-attack', 'mitre-atlas', 'patrick-stewart', 'credits', 'todo-folder-shortcut'],
     links: ['hacker-news', 'threat-intel', 'news', 'wikipedia-featured', 'stellarium', 'nasa-apod', 'daily-office', 'bitcoin-wallet-shortcut'],
-    games: ['doom', 'space-cadet-pinball-shortcut', 'solitaire', 'chess', 'blackjack', 'brainrot-slots', 'xp-hack-planet'],
+    games: ['doom', 'space-cadet-pinball-shortcut', 'solitaire', 'chess', 'blackjack', 'brainrot-slots', 'xp-hack-planet', 'iji-run'],
     people: ['guestbook', 'messenger-shortcut'],
     cats: ['release-cats'],
   };

@@ -122,8 +122,13 @@
     event.stopPropagation();
     finish();
   }
+  const aquariumViewActive = () => document.documentElement.classList.contains('aquarium-view');
+  document.addEventListener('aquarium:view', () => {
+    lastActivity = Date.now();
+    if (aquariumViewActive()) finish();
+  });
   function start(name, options) {
-    if (overlay || name === 'none') return;
+    if (overlay || aquariumViewActive() || name === 'none') return;
     overlay = document.createElement('dialog');
     overlay.className = 'xp-screensaver';
     overlay.dataset.saver = name;
@@ -142,7 +147,7 @@
   }, {capture:true,passive:true}));
   window.setInterval(() => {
     const {kind,minutes,options} = window.xpSaverSettings();
-    if (overlay || document.hidden || document.fullscreenElement || document.querySelector('dialog[open],.media-body.is-playing,html.libreboot-booting,#xp-session-screen:not([hidden])')) return;
+    if (overlay || aquariumViewActive() || document.hidden || document.fullscreenElement || document.querySelector('dialog[open],.media-body.is-playing,html.libreboot-booting,#xp-session-screen:not([hidden])')) return;
     if (Date.now() - lastActivity < (minutes * 60000 || IDLE_MS)) return;
     if (![...document.querySelectorAll('video')].some(v => !v.paused && !v.ended)) start(kind,options);
   }, 5000);
