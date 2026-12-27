@@ -1393,8 +1393,8 @@ blockquote {
 .xp-task-icon { display: grid; place-items: center; flex: none; width: 15px; height: 15px; border: 1px solid #eee; border-radius: 2px; font: bold 11px Arial, sans-serif; }
 .xp-fish-icon { position: relative; background: linear-gradient(135deg, #9ceeff, #0e66b0); }
 .xp-fish-icon::after { content: ''; width: 8px; height: 5px; border-radius: 50%; background: #ffbe59; }
-.xp-tray { display: flex; align-items: center; justify-content: center; gap: 3px; flex: none; min-width: 82px; padding: 0 10px; border-left: 1px solid #80d5f7; background: linear-gradient(#54c4f2, #168dd6 25%, #096fbe); box-shadow: inset 1px 0 rgba(255,255,255,.48); white-space: nowrap; }
-.xp-tray-led { width: 7px; height: 7px; border-radius: 50%; background: #86f8a3; box-shadow: 0 0 4px #e6ffb9; }
+.xp-tray { display: flex; align-items: center; justify-content: center; gap: 0; flex: none; min-width: 82px; padding: 0 6px 0 6px; border-left: 1px solid #80d5f7; background: linear-gradient(#54c4f2, #168dd6 25%, #096fbe); box-shadow: inset 1px 0 rgba(255,255,255,.48); white-space: nowrap; }
+.xp-tray-led { margin:0 4px; width: 7px; height: 7px; border-radius: 50%; background: #86f8a3; box-shadow: 0 0 4px #e6ffb9; }
 .module-minimized, .module-closed, .module-task-hidden { display: none !important; }
 
 /* Four real, movable desktop windows. Phone layouts remain in normal flow. */
@@ -1449,7 +1449,7 @@ blockquote {
   .xp-start { width: 75px; font-size: 14px; }
   .xp-task-button { flex: 1 1 0; justify-content: center; padding: 0 2px; }
   .xp-task-label { display: none; }
-  .xp-tray { min-width: 58px; padding: 0 5px; font-size: 10px; }
+  .xp-tray { min-width: 58px; padding: 0 3px 0 5px; font-size: 10px; }
   .xp-tray-led { display: none; }
 }
 
@@ -1769,7 +1769,7 @@ button.playing-card { padding:0; cursor:pointer; }
 html[data-aquarium=starlight] .xp-tray-moon { display:grid; }
 .xp-tray-moon svg { display:block; width:14px; height:14px; fill:#fff; }
 .xp-tray-moon:is(:hover,:focus-visible,[aria-expanded="true"]) { border-color:#90daff; background:#0062ab; outline:none; }
-.xp-time-popup { position:fixed; z-index:10002; right:6px; bottom:calc(var(--xp-taskbar-height) + 6px); box-sizing:border-box; width:min(270px,calc(100vw - 12px)); padding:9px 11px 10px; border:1px solid #0a3c96; border-radius:5px; background:#ece9d8; box-shadow:inset 0 0 0 1px #fff,2px 3px 7px #0006; color:#17263f; font:11px/1.3 Tahoma,Verdana,sans-serif; }
+.xp-sound-popup, .xp-time-popup { position:fixed; z-index:10002; right:6px; bottom:calc(var(--xp-taskbar-height) + 6px); box-sizing:border-box; width:min(270px,calc(100vw - 12px)); padding:9px 11px 10px; border:1px solid #0a3c96; border-radius:5px; background:#ece9d8; box-shadow:inset 0 0 0 1px #fff,2px 3px 7px #0006; color:#17263f; font:11px/1.3 Tahoma,Verdana,sans-serif; }
 .xp-time-popup[hidden], html:not([data-aquarium=starlight]) .xp-time-popup { display:none; }
 .xp-time-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:23px; }
 .xp-time-row output { font-weight:bold; font-size:13px; font-variant-numeric:tabular-nums; }
@@ -3411,7 +3411,7 @@ img.xp-art, .xp-app-shortcut img.xp-art {
   to { transform:translateX(-50%) perspective(1200px) rotateY(360deg); }
 }
 @media (prefers-reduced-motion:reduce) { .xp-saver-banner { animation:none; } }
-.desktop-app-icons .xp-draggable-icon.is-selected:not(.pinball-shortcut) img:not(.xp-desktop-shortcut-arrow) {
+.desktop-app-icons .xp-draggable-icon.is-selected img:not(.xp-desktop-shortcut-arrow) {
   filter:brightness(.75) sepia(1) hue-rotate(178deg) saturate(3) !important;
 }
 .desktop-app-icons .xp-draggable-icon.is-selected > span:last-child {
@@ -3519,13 +3519,11 @@ html.xp-busy, html.xp-busy * { cursor: progress !important; }
   font: var(--caption)/1.13 Tahoma, sans-serif;
 }
 
-/* Pinball uses the colored artwork until the shortcut is selected. */
-.nostalgia-icon-grid .pinball-shortcut .xp-desktop-shortcut-image,
-.xp-pinball-icon,
-:is(.xp-menu-image-icon,.xp-task-image-icon)[src="assets/nostalgia/xp/space-cadet-pinball.png"] {
-  filter:brightness(.75) sepia(1) hue-rotate(178deg) saturate(3);
+/* Only the image receives the same selection tint as other shortcuts. */
+.desktop-app-icons .pinball-shortcut.is-selected .xp-desktop-shortcut-image {
+  outline:none;
+  filter:drop-shadow(1px 2px 1px #0011249c);
 }
-.nostalgia-icon-grid .pinball-shortcut.is-selected .xp-desktop-shortcut-image { filter:none; }
 
 /* Aquarium view keeps the live wallpaper and slides the taskbar offscreen. */
 .xp-aquarium-toggle {
@@ -3539,7 +3537,7 @@ html.xp-busy, html.xp-busy * { cursor: progress !important; }
 html[data-aquarium="off"] .xp-aquarium-toggle,
 .xp-aquarium-edge { display:none; }
 html.aquarium-view { overflow:hidden; }
-html.aquarium-view body > :not(.site-matrix-background,.site-aquarium-background,.xp-taskbar,.xp-aquarium-edge),
+html.aquarium-view body > :not(.site-matrix-background,.site-aquarium-background,.xp-taskbar,.xp-aquarium-edge,#xp-start-menu,#xp-time-popup,#xp-sound-popup),
 html.aquarium-view :is(.aquarium-construction,.aquarium-fish-killer-sign) { visibility:hidden !important; }
 html.aquarium-view .xp-aquarium-edge {
   display:block; position:fixed; inset:auto 0 0; height:8px; z-index:9999; touch-action:manipulation;
@@ -3548,6 +3546,7 @@ html.aquarium-view .xp-taskbar {
   translate:0 calc(100% + 6px);
   transition:translate .24s ease;
 }
+html.aquarium-view:has(:is(#xp-start-menu,#xp-time-popup,#xp-sound-popup):not([hidden])) .xp-taskbar,
 html.aquarium-view :is(.xp-taskbar.aquarium-taskbar-visible,.xp-taskbar:has(:focus-visible)) { translate:0 0; }
 html.aquarium-view.aquarium-cursor-idle,
 html.aquarium-view.aquarium-cursor-idle body,
@@ -3565,3 +3564,19 @@ html.aquarium-view.aquarium-cursor-idle body * { cursor:none !important; }
   display:grid; flex:none; place-items:center; width:48px; height:48px;
   color:#eaf5ff; text-shadow:0 2px #24487f; font:42px/1 Arial,sans-serif;
 }
+
+.xp-sound-popup:not([hidden]) {
+  display:grid; grid-template-columns:auto 1fr auto; gap:10px 8px; align-items:center;
+}
+.xp-sound-popup :is(button,select) { color:#142348; font:inherit; }
+.xp-sound-popup select { grid-column:2 / -1; min-width:0; padding:3px; }
+.xp-sound-popup input { width:100%; margin:0; accent-color:#2063bb; }
+.xp-sound-popup output { min-width:4ch; text-align:right; }
+.xp-sound-popup button {
+  min-width:56px; border:1px solid #003c74; border-radius:3px; padding:4px;
+  background:linear-gradient(white,#e1dfd4); cursor:pointer;
+}
+.xp-sound-popup button:hover { box-shadow:inset 0 0 0 2px #ffc36a; }
+#xp-sound-status { grid-column:2 / -1; }
+.xp-tray > :is(.xp-tray-music,.xp-tray-moon,.xp-aquarium-toggle) { box-sizing:border-box; width:24px; margin:0; }
+.xp-tray-music[aria-expanded=true] { border-color:#90daff; background:#0062ab; }

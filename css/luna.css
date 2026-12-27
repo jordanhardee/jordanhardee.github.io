@@ -4,7 +4,7 @@
 [data-luna=olive] {--edge:#758558;--title:white;--shadow:#535f3b;--ink:white;--face:#ece9d8;--link:#56642d;--active:#93a070}
 [data-luna=silver] {--edge:#777894;--title:#161627;--shadow:#ffffff70;--ink:#111;--face:#e0dfe3;--link:#383a69;--active:#7979a9}
 html[data-luna] .xp-taskbar {background:var(--TaskbarBackground) center/auto 100% repeat-x;border-color:var(--edge);box-shadow:none}
-html[data-luna] .xp-tray {background:var(--TaskbarTray) left/100% 100% no-repeat;border:none;color:var(--ink);box-shadow:none}
+html[data-luna] .xp-tray {background:var(--TaskbarTray) right/115% 100% no-repeat;border:none;color:var(--ink);box-shadow:none}
 html[data-luna] :is(.xp-tray time,.xp-tray-music,.xp-task-button){color:var(--ink);text-shadow:none}
 html[data-luna] .xp-task-button {background:none;box-shadow:none;border:0 solid transparent;border-image:var(--TaskBandButton-1) 5 fill / 5px}
 html[data-luna] .xp-task-button.is-open {border-image-source:var(--TaskBandButton-3)}

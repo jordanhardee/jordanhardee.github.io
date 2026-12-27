@@ -12,25 +12,52 @@
   audio.volume = 0.18;
   audio.preload = 'none';
 
+  const popup = document.getElementById('xp-sound-popup');
+  const source = document.getElementById('xp-sound-source');
+  const volume = document.getElementById('xp-sound-volume');
+  const play = document.getElementById('xp-sound-play');
+  const output = document.getElementById('xp-volume-value');
+  const message = document.getElementById('xp-sound-status');
+  let water = null;
   let enabled = false;
+  const isWater = () => source?.value === 'water';
+  function pauseSound() {
+    water?.stop();
+    water = null;
+    audio.pause();
+  }
+
   const activeVideos = new Set();
   let failure = '';
 
   function refresh() {
     trayButton.textContent = enabled ? '♫' : '♪';
     trayButton.setAttribute('aria-pressed', String(enabled));
-    trayButton.setAttribute('aria-label', enabled ? 'Mute background music' : 'Play background music');
-    trayButton.title = enabled ? 'Mute music' : 'Play music';
+    if (popup) {
+      play.textContent = enabled ? 'Pause' : 'Play';
+      message.textContent = !enabled ? '' : activeVideos.size ? 'Paused for other audio.' :
+        failure || (isWater() ? 'Waterfall playing' : audio.paused ? 'Loading music…' : 'Music playing');
+    } else {
+      trayButton.setAttribute('aria-label', enabled ? 'Mute background music' : 'Play background music');
+    }
     creditsButton.textContent = enabled ? 'Mute music' : 'Play music';
     creditsButton.setAttribute('aria-pressed', String(enabled));
-    if (status) {
+    if (status && isWater() && enabled) {
+      status.textContent = message.textContent;
+    } else if (status) {
       status.textContent = !enabled ? 'Music is off.' : activeVideos.has('kali') ? 'Paused for Kali soundtrack.' : activeVideos.size ? 'Paused while a video plays.' : failure ||
         (audio.paused ? 'Music will start after a tap if autoplay is blocked.' : 'Playing on repeat.');
     }
   }
 
   function tryPlay() {
-    if (!enabled || activeVideos.size || !audio.paused) return;
+    if (!enabled || activeVideos.size || water || !audio.paused) return;
+    if (isWater()) {
+      water = window.playAquariumWater?.(audio.volume);
+      failure = water ? '' : 'Waterfall unavailable. Try again.';
+      refresh();
+      return;
+    }
     if (!audio.src) audio.src = track;
     failure = '';
     const playback = audio.play();
@@ -39,7 +66,7 @@
         failure = '';
         refresh();
       }).catch(error => {
-        if (!enabled || activeVideos.size) return;
+        if (!enabled || activeVideos.size || isWater() || error.name === 'AbortError') return;
         failure = error.name === 'NotAllowedError'
           ? 'Tap anywhere on the page to start the music.'
           : 'The Archive.org music stream is unavailable right now.';
@@ -52,22 +79,56 @@
   function toggleMusic() {
     enabled = !enabled;
     if (enabled) tryPlay();
-    else { audio.pause(); failure = ''; }
+    else { pauseSound(); failure = ''; }
     refresh();
   }
 
   function retryAfterInteraction(event) {
-    if (!enabled || activeVideos.size || !audio.paused) return;
+    if (!enabled || activeVideos.size || water || !audio.paused) return;
+    if (isWater()) return;
     if (event.target instanceof Element && event.target.closest('#xp-music-toggle, #credits-music-toggle, #xp-hack-planet')) return;
     tryPlay();
   }
 
-  trayButton.addEventListener('click', toggleMusic);
-  creditsButton.addEventListener('click', toggleMusic);
+  if (popup) {
+    function show(open) {
+      popup.hidden = !open;
+      trayButton.setAttribute('aria-expanded', String(open));
+      if (open) source.focus({preventScroll:true});
+    }
+    trayButton.addEventListener('click', () => show(popup.hidden));
+    play.addEventListener('click', toggleMusic);
+    volume.addEventListener('input', () => {
+      audio.volume = Number(volume.value) / 100;
+      water?.setVolume(audio.volume);
+      output.textContent = volume.value + '%';
+    });
+    source.addEventListener('change', () => {
+      pauseSound();
+      failure = '';
+      if (enabled) tryPlay();
+      refresh();
+    });
+    document.addEventListener('pointerdown', event => {
+      if (!popup.hidden && !popup.contains(event.target) && !trayButton.contains(event.target)) show(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !popup.hidden) {
+        show(false);
+        trayButton.focus();
+      }
+    });
+  } else {
+    trayButton.addEventListener('click', toggleMusic);
+  }
+  creditsButton.addEventListener('click', () => {
+    if (!enabled && source) source.value = 'music';
+    toggleMusic();
+  });
   for (const kind of ['happy', 'hack', 'huh', 'floppa', 'kali', 'slots', 'aquarium']) {
     document.addEventListener(`xp:${kind}-playback-start`, () => {
       activeVideos.add(kind);
-      audio.pause();
+      pauseSound();
       refresh();
     });
     document.addEventListener(`xp:${kind}-playback-stop`, () => {
@@ -82,7 +143,7 @@
     const game = event.detail?.window;
     if (!gameWindows.has(game)) return;
     activeVideos.add(game);
-    audio.pause();
+    pauseSound();
     refresh();
   });
   document.addEventListener('xp:closed', event => {
@@ -94,6 +155,7 @@
   document.addEventListener('click', retryAfterInteraction, { capture: true });
   document.addEventListener('keydown', retryAfterInteraction, { capture: true });
   audio.addEventListener('error', () => {
+    if (isWater()) return;
     failure = 'The Archive.org music stream is unavailable right now.';
     refresh();
   });

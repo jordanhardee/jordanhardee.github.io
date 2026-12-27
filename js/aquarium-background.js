@@ -42,6 +42,7 @@
   document.addEventListener('aquarium:scene', event => {
     const changeDepth = (scene === 'starlight') !== (event.detail === 'starlight');
     scene = event.detail;
+    updateFishChoice();
     if (changeDepth && !drain.stage) fish.forEach(f => { f.y = cruisingDepth(f); });
     if (scene === 'off') {
       fadeWarning();
@@ -64,7 +65,12 @@
   const stats = canvas.dataset || {};
   let drain = { stage: 0, progress: 0, level: 0, anchor: { x: .8, y: .7 }, outlet: { x: .8, y: .7 } };
   let catfishBlend = 0;
+  let catsReleased = false;
   let catfishTarget = 0;
+  function updateFishChoice() {
+    catfishTarget = catsReleased || document.documentElement?.dataset?.fish === 'catfish' ? 1 : 0;
+    if (reducedMotion) catfishBlend = catfishSprites.naturalWidth ? catfishTarget : 0;
+  }
   let cursorShield = null, inputLocked = false, suppressClickUntil = -1;
   const blockedPointers = new Set();
   let glassTap = null; // A small, capped avoidance response that builds over a few taps.
@@ -1187,27 +1193,10 @@
         const fishHeight = fishWidth * cropH / cropW;
         context.save();
         const pose = f.pose;
-        const yaw = f.yaw ?? (f.vx < 0 ? Math.PI : 0);
-        const naturalSwim = window.drawAquariumFish && !reducedMotion && !pose &&
-          document.documentElement.dataset.fish !== 'classic' && !(grudge.heist && grudge.fish === f);
         context.translate((pose?.x ?? f.x) * width, (pose?.y ?? f.y) * height + (pose ? 0 : Math.sin(elapsed * 1.4 + f.phase) * 7));
-        if (naturalSwim) {
-          const zoom = f.zoom ?? 1;
-          const lean = Math.sin(yaw) * .09 + Math.sin(elapsed * 1.8 + f.phase) * .025;
-          context.scale(zoom, zoom);
-          context.rotate((f.pitch || 0) + lean);
-          const drawAtlas = (atlas, opacity, headOn) => {
-            const sx = atlas.naturalWidth / 1536, sy = atlas.naturalHeight / 1024;
-            window.drawAquariumFish(context, atlas, [cropX * sx, cropY * sy, cropW * sx, cropH * sy],
-              f, fishWidth, fishHeight, yaw, elapsed, opacity, headOn);
-          };
-          if (showCatfish < 1) drawAtlas(sprites, .92 * (1 - showCatfish), true);
-          if (showCatfish > 0) drawAtlas(catfishSprites, .92 * showCatfish, false);
-          context.restore();
-          continue;
-        }
         if (pose) { context.rotate(pose.rotation); context.scale(pose.scale * (pose.mirror ?? 1), pose.scale); }
         else {
+          const yaw = f.yaw ?? (f.vx < 0 ? Math.PI : 0);
           const side = Math.cos(yaw);
           // Never quite a zero-width line: edge-on, a fish is a thin sliver.
           // Head-on (biting a finger) he's narrow but not a sliver, and nearer the glass.
@@ -1356,8 +1345,8 @@
 
   window.addEventListener('resize', resize);
   document.addEventListener('xp:cats-state', event => {
-    catfishTarget = event.detail?.released ? 1 : 0;
-    if (reducedMotion) catfishBlend = catfishSprites.naturalWidth ? catfishTarget : 0;
+    catsReleased = event.detail?.released;
+    updateFishChoice();
     draw();
   });
   document.addEventListener('visibilitychange', () => {

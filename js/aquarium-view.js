@@ -15,7 +15,11 @@
   function showCursor() {
     clearTimeout(cursorTimer);
     root.classList.remove('aquarium-cursor-idle');
-    cursorTimer = setTimeout(() => root.classList.add('aquarium-cursor-idle'), 1800);
+    cursorTimer = setTimeout(() => {
+      if (!taskbar.matches(':hover') && !document.querySelector('#xp-start-menu:not([hidden]), #xp-sound-popup:not([hidden]), #xp-time-popup:not([hidden])')) {
+        root.classList.add('aquarium-cursor-idle');
+      }
+    }, 1800);
   }
 
   function setActive(enabled) {
@@ -23,6 +27,9 @@
     button.setAttribute('aria-pressed', String(enabled));
     button.title = enabled ? 'Exit fullscreen aquarium' : 'Fullscreen aquarium';
     button.setAttribute('aria-label', button.title);
+    const clock = document.getElementById('xp-clock-settings');
+    clock.title = enabled ? 'Switch between 12-hour and 24-hour time' : 'Clock settings';
+    clock.setAttribute('aria-label', clock.title);
     revealTaskbar(false);
     if (enabled) {
       button.blur();
@@ -55,7 +62,11 @@
 
   taskbar.addEventListener('click', event => {
     // Using the revealed taskbar should open the selected item on the desktop.
-    if (active() && event.target.closest('button') && !button.contains(event.target)) exit();
+    if (active() && event.target.closest('.xp-task-button')) exit();
+  }, true);
+
+  document.getElementById('xp-start-menu').addEventListener('click', event => {
+    if (active() && event.target.closest('button:not([data-folder-toggle],#xp-all-programs-toggle),a')) exit();
   }, true);
 
   document.addEventListener('fullscreenchange', () => {
@@ -65,7 +76,7 @@
   });
 
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && active()) exit();
+    if (event.key === 'Escape' && active() && !document.querySelector('#xp-start-menu:not([hidden]), #xp-sound-popup:not([hidden]), #xp-time-popup:not([hidden])')) exit();
   });
   document.addEventListener('pointermove', event => {
     if (!active() || event.pointerType === 'touch') return;

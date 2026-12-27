@@ -60,6 +60,12 @@
   fart.onclick = () => $('cp-fart').click();
   preference('cp-clock-format', value => document.dispatchEvent(new CustomEvent('xp:clock-format', { detail: value })));
   $('xp-clock-settings').addEventListener('click', () => {
+    if (document.documentElement.classList.contains('aquarium-view')) {
+      const format = $('cp-clock-format');
+      format.value = format.value === '24' ? '12' : '24';
+      format.dispatchEvent(new Event('change'));
+      return;
+    }
     show(categories.querySelector('[data-page="cp-clock"]'));
     document.dispatchEvent(new CustomEvent('xp:open-window', { detail: { window: 'control-panel' } }));
     $('cp-clock-format').focus();
@@ -102,7 +108,7 @@
   select(style, read('cp-style', previousScheme));
   select(theme, previousScheme);
   select(tank, read('cp-aquarium','auto'));
-  select(fish, read('cp-fish','animated'));
+  select(fish, read('cp-fish','classic'));
   select(effect, read('cp-effect','plumbing'));
   select(fonts, read('cp-font','Normal'));
   delay.value = read('cp-delay','5');

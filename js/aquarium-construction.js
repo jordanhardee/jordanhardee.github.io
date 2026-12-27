@@ -134,30 +134,55 @@
     }
   }
 
+  function createWaterLoop(output) {
+    const source = context.createBufferSource();
+    source.buffer = noiseBuffer;
+    source.loop = true;
+    const lowpass = context.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = 1950;
+    const highpass = context.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.value = 95;
+    const envelope = context.createGain();
+    envelope.gain.setValueAtTime(.0001, context.currentTime);
+    envelope.gain.linearRampToValueAtTime(.7, context.currentTime + .65);
+    const swell = context.createOscillator();
+    swell.frequency.value = .23;
+    const depth = context.createGain();
+    depth.gain.value = .08;
+    swell.connect(depth).connect(envelope.gain);
+    source.connect(lowpass).connect(highpass).connect(envelope).connect(output);
+    source.start();
+    swell.start();
+    return { source, lowpass, highpass, envelope, swell, depth };
+  }
+
+  // Reuse the existing waterfall independently of the glass damage sequence.
+  window.playAquariumWater = volume => {
+    if (!unlockAudio()) return null;
+    const gain = context.createGain();
+    gain.gain.value = volume;
+    gain.connect(master);
+    const loop = createWaterLoop(gain);
+    return {
+      setVolume(value) { gain.gain.setTargetAtTime(value, context.currentTime, .02); },
+      stop() {
+        gain.gain.setTargetAtTime(0, context.currentTime, .02);
+        loop.source.onended = () => {
+          Object.values(loop).forEach(node => node.disconnect());
+          gain.disconnect();
+        };
+        loop.source.stop(context.currentTime + .12);
+        loop.swell.stop(context.currentTime + .12);
+      }
+    };
+  };
+
   function startWaterSound() {
     if (repairPhase || damage < 3 || (damage === 5 && phaseSettled) || waterSound || !unlockAudio()) return;
     try {
-      const source = context.createBufferSource();
-      source.buffer = noiseBuffer;
-      source.loop = true;
-      const lowpass = context.createBiquadFilter();
-      lowpass.type = 'lowpass';
-      lowpass.frequency.value = 1950;
-      const highpass = context.createBiquadFilter();
-      highpass.type = 'highpass';
-      highpass.frequency.value = 95;
-      const envelope = context.createGain();
-      envelope.gain.setValueAtTime(.0001, context.currentTime);
-      envelope.gain.linearRampToValueAtTime(.7, context.currentTime + .65);
-      const swell = context.createOscillator();
-      swell.frequency.value = .23;
-      const depth = context.createGain();
-      depth.gain.value = .08;
-      swell.connect(depth).connect(envelope.gain);
-      source.connect(lowpass).connect(highpass).connect(envelope).connect(master);
-      source.start();
-      swell.start();
-      waterSound = { source, lowpass, highpass, envelope, swell, depth };
+      waterSound = createWaterLoop(master);
       announceSound(true);
     } catch {
       controls.dataset.sound = 'unavailable';
