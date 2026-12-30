@@ -49,6 +49,7 @@
       'patrick-stewart': 'Patrick Stewart Memorial',
       'release-cats': 'Release the Cats',
       'happy-exe': 'happy.exe',
+      'peacock-lantern': 'Peacock Lantern',
       'zoom-exe': 'Zoom.exe'
     };
     return names[module.dataset.window] || 'Window';
