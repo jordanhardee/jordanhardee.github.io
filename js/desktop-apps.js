@@ -116,7 +116,7 @@
   // programs over Jordan's own pages, and other sites over games. Guestbook and
   // AIM hang down the right, and the cats sit on top of the visitor counter.
   const SECTIONS = {
-    programs: ['media-player', 'vlc-shortcut', 'internet-explorer', 'cmd-shortcut', 'torrent-shortcut', 'ios-folder-shortcut',
+    programs: ['peacock-lantern', 'media-player', 'vlc-shortcut', 'internet-explorer', 'cmd-shortcut', 'torrent-shortcut', 'ios-folder-shortcut',
       'unit-converter', 'graph-calculator', 'fractal-explorer'],
     mine: ['about', 'contact', 'biblio', 'cyberchef', 'mitre-attack', 'mitre-atlas', 'patrick-stewart', 'credits', 'todo-folder-shortcut'],
     links: ['hacker-news', 'threat-intel', 'news', 'wikipedia-featured', 'stellarium', 'nasa-apod', 'daily-office', 'bitcoin-wallet-shortcut'],
