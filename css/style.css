@@ -3368,7 +3368,7 @@ img.xp-art, .xp-app-shortcut img.xp-art {
 }
 
 .xp-folder-icon { flex:none; width:24px; height:24px; background:center/contain no-repeat url('../assets/windows-xp/folder.png'); }
-.xp-folder-toggle[aria-expanded=true] .xp-folder-icon { background-image:url('../assets/windows-xp/open.png'); }
+.xp-folder-toggle[aria-expanded=true] .xp-folder-icon { background-image:url('../assets/windows-xp/folder.png'); }
 .hide-shortcuts .desktop-app-icons .xp-app-shortcut { display:none; }
 .xp-app-window .cp-body { margin:0; display:flex; flex-direction:column; overflow:hidden; font:12px var(--xp-ui-font); color:black; background:#ece9d8; container-type:inline-size; }
 .cp-body [hidden] { display:none !important; }
