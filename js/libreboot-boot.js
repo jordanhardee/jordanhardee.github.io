@@ -177,33 +177,9 @@
   }
 
   function chooseBootSound() {
-    // Ask only before boot, when audible autoplay isn't known to be allowed.
-    try {
-      if (navigator.getAutoplayPolicy?.(hackersVideo) === 'allowed' || navigator.userActivation?.hasBeenActive) return Promise.resolve();
-    } catch { /* Unknown autoplay policy. */ }
-    return cancellable((done, job) => {
-      const prompt = document.createElement('div');
-      prompt.className = 'libreboot-sound-choice';
-      prompt.setAttribute('role', 'group');
-      prompt.setAttribute('aria-label', 'Boot sound');
-      prompt.innerHTML = '<p>Enable sound for the boot sequence?</p>'
-        + '<div><button type="button" data-sound="on">Enable sound</button>'
-        + '<button type="button" data-sound="off">Continue without sound</button></div>';
-      overlay.insertBefore(prompt, skipButton);
-      job.cleanup = () => { prompt.remove(); if (!finished) overlay.focus({ preventScroll: true }); };
-      prompt.querySelector('[data-sound="on"]').addEventListener('click', () => {
-        bootSoundEnabled = true;
-        primeBootSound();
-        done();
-      });
-      prompt.querySelector('[data-sound="off"]').addEventListener('click', () => {
-        bootSoundEnabled = false;
-        done();
-      });
-      // If ignored, continue automatically and try audible playback first.
-      job.timer = setTimeout(done, 6000);
-      prompt.querySelector('[data-sound="on"]').focus({ preventScroll: true });
-    });
+    // No custom permission screen. Try sound automatically and retry on ordinary input.
+    wakeKeyboard();
+    return Promise.resolve();
   }
 
   // The clip is 4:3. On a wider screen, zoom it until the icons near its top
@@ -261,6 +237,14 @@
           } else done(false);
         });
       }
+      function restoreAudible(event) {
+        if (!event.isTrusted || !active || !video.muted) return;
+        video.muted = false;
+        video.play().catch(() => { if(active) {video.muted=true;video.play().catch(()=>{});} });
+      }
+      bind(window,'click',restoreAudible);
+      bind(window,'touchend',restoreAudible);
+      bind(window,'keydown',restoreAudible);
       bind(video, 'playing', () => {
         clearTimeout(pendingTimer);
         clearTimeout(job.timer);
@@ -961,7 +945,7 @@
 
   function onKey(event) {
     if (finished) return;
-    if ((event.target === skipButton || event.target?.closest?.('.libreboot-sound-choice button')) && (event.key === 'Enter' || event.key === ' ')) return;
+    if (event.target === skipButton && (event.key === 'Enter' || event.key === ' ')) return;
     if (event.key === 'Escape') {
       // Nested GRUB menus go back on Esc, as their help text says; elsewhere Esc skips.
       event.preventDefault();
