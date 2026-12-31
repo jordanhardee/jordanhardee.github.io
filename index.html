@@ -432,8 +432,8 @@
 <div id="true-coin-face" aria-hidden="true" style="margin:0 auto 6px;width:64px;height:64px;border-radius:50%;border:4px double #98701b;background:radial-gradient(circle at 30% 25%,#fff3aa,#e0aa38);display:grid;place-items:center;font:bold 28px Georgia;color:#77500e">?</div>
 <strong id="true-coin-result" role="status" style="display:block;font-size:19px;margin:6px">Ready to flip</strong>
 <button id="true-coin-flip" type="button" style="min-width:120px;padding:6px 14px">Flip coin</button>
-<p id="true-coin-source" style="font-size:11px;margin:8px">Physical entropy: atmospheric radio noise from RANDOM.ORG. No pseudorandom fallback.</p>
-<div id="true-coin-backup" hidden><p>Direct access unavailable. Use the official entropy generator below: 0 = Heads, 1 = Tails.</p><iframe title="Physical entropy coin flip" style="border:0;width:220px;height:175px;max-width:100%" data-src="https://www.random.org/widgets/integers/iframe.php?title=Coin+Flip&amp;buttontxt=Flip+coin&amp;width=220&amp;height=175&amp;border=off&amp;bgcolor=%23ECE9D8&amp;txtcolor=%23222222&amp;altbgcolor=%23FFFFFF&amp;alttxtcolor=%23000000&amp;defaultmin=0&amp;defaultmax=1&amp;fixed=on"></iframe></div>
+<p id="true-coin-source" style="font-size:11px;margin:8px">RANDOM.ORG physical entropy first; secure Web Crypto fallback.</p>
+<div id="true-coin-backup" hidden><p>Both automatic sources unavailable. Try the official entropy generator below: 0 = Heads, 1 = Tails.</p><iframe title="Physical entropy coin flip" style="border:0;width:220px;height:175px;max-width:100%" data-src="https://www.random.org/widgets/integers/iframe.php?title=Coin+Flip&amp;buttontxt=Flip+coin&amp;width=220&amp;height=175&amp;border=off&amp;bgcolor=%23ECE9D8&amp;txtcolor=%23222222&amp;altbgcolor=%23FFFFFF&amp;alttxtcolor=%23000000&amp;defaultmin=0&amp;defaultmax=1&amp;fixed=on"></iframe></div>
 <a href="https://www.random.org/randomness/" target="_blank" rel="noopener noreferrer" style="font-size:11px">About the entropy source</a>
 </div></section>
 <section class="xp-app-window iji-run-panel module-closed" data-window="iji-run" aria-labelledby="iji-run-heading">
@@ -1432,19 +1432,29 @@
     </div>
     <script>
 (function(){
-const button=document.getElementById('true-coin-flip'),face=document.getElementById('true-coin-face'),result=document.getElementById('true-coin-result'),backup=document.getElementById('true-coin-backup');
+const button=document.getElementById('true-coin-flip'),face=document.getElementById('true-coin-face'),result=document.getElementById('true-coin-result'),source=document.getElementById('true-coin-source'),backup=document.getElementById('true-coin-backup');
 button.addEventListener('click',async()=>{
-button.disabled=true; result.textContent='Receiving physical entropy…'; face.textContent='?';
-const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);
-try{
+button.disabled=true; backup.hidden=true; result.textContent='Receiving entropy…'; source.textContent='Trying RANDOM.ORG physical entropy first…'; face.textContent='?';
+try {
+let bit,method;
+const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),2500);
+try {
+if(navigator.onLine===false) throw Error('Offline');
 const response=await fetch('https://www.random.org/integers/?num=1&min=0&max=1&col=1&base=10&format=plain&rnd=new',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
 if(!response.ok)throw Error('Entropy unavailable');
-const bit=(await response.text()).trim();if(!/^[01]$/.test(bit))throw Error('Invalid entropy');
-const heads=bit==='0';
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches && face.animate) await face.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(1080deg)'}],{duration:650,easing:'ease-out'}).finished;
-face.textContent=heads?'H':'T';result.textContent=heads?'Heads':'Tails';backup.hidden=true;
-}catch(e){result.textContent='Direct entropy unavailable';backup.hidden=false;const frame=backup.querySelector('iframe');if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;}
-finally{clearTimeout(timeout);button.disabled=false;}
+const raw=(await response.text()).trim();if(!/^[01]$/.test(raw))throw Error('Invalid entropy');
+bit=Number(raw);method='RANDOM.ORG — physical atmospheric noise';
+} catch(e) {
+bit=globalThis.crypto.getRandomValues(new Uint8Array(1))[0]&1;
+method='Web Crypto API — cryptographically secure randomness (fallback)';
+} finally {clearTimeout(timeout);}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches && face.animate){
+try{await face.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(1080deg)'}],{duration:650,easing:'ease-out'}).finished;}catch(e){}
+}
+face.textContent=bit===0?'H':'T';result.textContent=bit===0?'Heads':'Tails';source.textContent='Source: '+method;
+} catch(e) {
+result.textContent='Secure entropy unavailable';source.textContent='No insecure random generator is used.';backup.hidden=false;const frame=backup.querySelector('iframe');if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;
+} finally {button.disabled=false;}
 });
 })();
 </script>
