@@ -19,12 +19,22 @@
 <script defer src="./src/story.js?v=ed396bc"></script>
 <script defer src="./src/circuit.js?v=ed396bc"></script>
 <script defer src="./src/main.js?v=ed396bc"></script>
+<style>
+body.iji-fullscreen { min-height:100dvh; }
+body.iji-fullscreen main { width:min(98vw,calc(max(120px,100dvh - 190px) * 1.77778));padding:4px 0; }
+body.iji-fullscreen :is(#tip,small,#keys,#strip) {display:none}
+body.iji-fullscreen #route {margin:3px 0}
+body.iji-fullscreen #radio {min-height:0;padding:3px}
+body.iji-fullscreen header {gap:4px}
+@media (max-width:600px) {header {gap:3px} header button {min-width:28px;padding:5px;font-size:15px}}
+</style>
 </head>
 <body>
 <main>
 <header>
 <h1><i>IJI</i> RUN</h1>
 <span id="stage"></span>
+<button id="fullscreen" title="Fullscreen" aria-label="Enter fullscreen" aria-pressed="false">⛶</button>
 <button id="home" title="Main menu" aria-label="Main menu">☰</button>
 <button id="sound" aria-label="Mute sound" title="Sound (M)">♫</button>
 <button id="pause" aria-label="Pause" title="Pause (P)">Ⅱ</button>
@@ -62,5 +72,57 @@
 <p id="tip">Collect two blue Nano fields to earn a Cyborg upgrade. Green shards earn points.</p>
 <small>Music · <span id="song"></span> · Iji by Daniel Remar · <a href="https://github.com/jordanhardee/iii-run" target="_blank" rel="noopener noreferrer">Source on GitHub</a></small>
 </main>
+<script>
+(() => {
+  const button = document.getElementById('fullscreen');
+  let fallback = false;
+  let hostPanel = null;
+  const sync = () => {
+    const active = !!document.fullscreenElement || fallback;
+    document.body.classList.toggle('iji-fullscreen', active);
+    button.setAttribute('aria-pressed', String(active));
+    button.title = active ? 'Exit fullscreen' : 'Fullscreen';
+    button.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen');
+    button.textContent = active ? '❐' : '⛶';
+  };
+  button.addEventListener('click', async () => {
+    if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+    if (fallback) {
+      if (hostPanel) hostPanel.querySelector('.module-fullscreen-button')?.click();
+      fallback = false; hostPanel = null; sync(); return;
+    }
+    try {
+      if (document.documentElement.requestFullscreen && document.fullscreenEnabled) {
+        await document.documentElement.requestFullscreen(); sync(); return;
+      }
+    } catch {}
+    try {
+      hostPanel = window.frameElement?.closest('[data-window]');
+      if (hostPanel && !hostPanel.classList.contains('module-is-expanded') &&
+          parent.document.fullscreenElement !== hostPanel) {
+        hostPanel.querySelector('.module-fullscreen-button')?.click();
+      }
+    } catch {}
+    fallback = true; sync();
+  });
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && fallback) button.click();
+  });
+  try {
+    const panel = window.frameElement?.closest('[data-window]');
+    if (panel) {
+      const check = () => {
+        if (fallback && !panel.classList.contains('module-is-expanded') &&
+            parent.document.fullscreenElement !== panel) {
+          fallback = false; hostPanel = null; sync();
+        }
+      };
+      new MutationObserver(check).observe(panel, {attributes:true,attributeFilter:['class']});
+      parent.document.addEventListener('fullscreenchange', check);
+    }
+  } catch {}
+})();
+</script>
 </body>
 </html>
