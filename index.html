@@ -426,7 +426,17 @@
         </div>
         <div class="xp-app-footer">ORIGINAL DOOM SHAREWARE · EPISODE 1 <a href="./doom.html?fullscreen=1&amp;v=20261104-touch-fix" target="_blank" rel="noopener noreferrer">⛶ OPEN FULLSCREEN TAB</a></div>
       </section>
-      <section class="xp-app-window iji-run-panel module-closed" data-window="iji-run" aria-labelledby="iji-run-heading">
+      <section class="xp-app-window module-closed" data-window="true-coin" aria-labelledby="true-coin-heading">
+<div class="xp-app-header"><h2 id="true-coin-heading"><img class="xp-app-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2221%22%20fill%3D%22%239a681a%22%20stroke%3D%22%236e4812%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2218%22%20fill%3D%22%23f5ce60%22%20stroke%3D%22%23fff0a1%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23b68025%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M22%2010v24m7-19c-12-7-17%207-7%207s5%2014-7%207%22%20fill%3D%22none%22%20stroke%3D%22%239a681a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt=""> Coin Flip</h2><span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize Coin Flip">_</button><button class="xp-close module-close-button" type="button" aria-label="Close Coin Flip">×</button></span></div>
+<div class="xp-app-body" style="overflow:auto;text-align:center;background:#ece9d8;color:#222;padding:12px;font:13px Tahoma,Arial,sans-serif">
+<div id="true-coin-face" aria-hidden="true" style="margin:0 auto 6px;width:64px;height:64px;border-radius:50%;border:4px double #98701b;background:radial-gradient(circle at 30% 25%,#fff3aa,#e0aa38);display:grid;place-items:center;font:bold 28px Georgia;color:#77500e">?</div>
+<strong id="true-coin-result" role="status" style="display:block;font-size:19px;margin:6px">Ready to flip</strong>
+<button id="true-coin-flip" type="button" style="min-width:120px;padding:6px 14px">Flip coin</button>
+<p id="true-coin-source" style="font-size:11px;margin:8px">Physical entropy: atmospheric radio noise from RANDOM.ORG. No pseudorandom fallback.</p>
+<div id="true-coin-backup" hidden><p>Direct access unavailable. Use the official entropy generator below: 0 = Heads, 1 = Tails.</p><iframe title="Physical entropy coin flip" style="border:0;width:220px;height:175px;max-width:100%" data-src="https://www.random.org/widgets/integers/iframe.php?title=Coin+Flip&amp;buttontxt=Flip+coin&amp;width=220&amp;height=175&amp;border=off&amp;bgcolor=%23ECE9D8&amp;txtcolor=%23222222&amp;altbgcolor=%23FFFFFF&amp;alttxtcolor=%23000000&amp;defaultmin=0&amp;defaultmax=1&amp;fixed=on"></iframe></div>
+<a href="https://www.random.org/randomness/" target="_blank" rel="noopener noreferrer" style="font-size:11px">About the entropy source</a>
+</div></section>
+<section class="xp-app-window iji-run-panel module-closed" data-window="iji-run" aria-labelledby="iji-run-heading">
         <div class="xp-app-header">
           <h2 id="iji-run-heading"><img class="xp-app-icon" src="assets/xp-icons/iji-run.png" alt=""> IJI Run</h2>
           <span class="xp-window-controls"><button class="xp-minimize module-minimize-button" type="button" aria-label="Minimize IJI Run">_</button><button class="xp-maximize module-fullscreen-button" type="button" aria-label="Maximize IJI Run">□</button><button class="xp-close module-close-button" type="button" aria-label="Close IJI Run">×</button></span>
@@ -1107,6 +1117,7 @@
           <button class="xp-menu-item xp-folder-toggle" type="button" data-folder-toggle aria-expanded="false" aria-controls="xp-folder-games"><span class="xp-folder-icon" aria-hidden="true"></span><span class="xp-menu-label"><strong>Games</strong></span><span class="xp-folder-caret" aria-hidden="true">▸</span></button>
           <div class="xp-folder-contents" id="xp-folder-games" hidden>
             <button class="xp-menu-item" type="button" data-open-window="doom"><img class="xp-app-icon xp-art" src="assets/xp-icons/doom.svg" alt=""><span class="xp-menu-label"><strong>DOOM.exe</strong><small>Original 1993 shareware · Episode 1</small></span></button>
+            <button class="xp-menu-item" type="button" data-open-window="true-coin"><img class="xp-menu-image-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2221%22%20fill%3D%22%239a681a%22%20stroke%3D%22%236e4812%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2218%22%20fill%3D%22%23f5ce60%22%20stroke%3D%22%23fff0a1%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23b68025%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M22%2010v24m7-19c-12-7-17%207-7%207s5%2014-7%207%22%20fill%3D%22none%22%20stroke%3D%22%239a681a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt=""><span class="xp-menu-label"><strong>Coin Flip</strong><small>True physical randomness</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="iji-run"><img class="xp-menu-image-icon" src="assets/xp-icons/iji-run.png" alt=""><span class="xp-menu-label"><strong>IJI Run</strong><small>Side-scrolling platform game</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="space-cadet-pinball"><img class="xp-menu-image-icon" src="assets/nostalgia/xp/space-cadet-pinball.png" alt=""><span class="xp-menu-label"><strong>3D Pinball</strong><small>Space Cadet · the Windows classic</small></span></button>
             <button class="xp-menu-item" type="button" data-open-window="blackjack"><img class="xp-app-icon xp-art" src="assets/xp-icons/blackjack.svg" alt=""><span class="xp-menu-label"><strong>Blackjack</strong><small>Play against the dealer</small></span></button>
@@ -1367,6 +1378,7 @@
         <button class="xp-task-button module-task-hidden" type="button" data-window="club-penguin" aria-label="Restore Club Penguin" aria-pressed="false"><img class="xp-task-image-icon" src="assets/nostalgia/club-penguin/orange-penguin.png" alt=""><span class="xp-task-label">Club Penguin.exe</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="doom" aria-label="Restore DOOM" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/xp-icons/doom.svg" alt=""><span class="xp-task-label">DOOM.exe</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="torrent" aria-label="Restore TorrentXP" aria-pressed="false"><img class="xp-task-image-icon" src="torrent/icon.svg" alt=""><span class="xp-task-label">TorrentXP</span></button>
+        <button class="xp-task-button module-task-hidden" type="button" data-window="true-coin" aria-label="Restore Coin Flip" aria-pressed="false"><img class="xp-task-image-icon" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2224%22%20r%3D%2221%22%20fill%3D%22%239a681a%22%20stroke%3D%22%236e4812%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2218%22%20fill%3D%22%23f5ce60%22%20stroke%3D%22%23fff0a1%22%20stroke-width%3D%222%22%2F%3E%3Ccircle%20cx%3D%2222%22%20cy%3D%2222%22%20r%3D%2214%22%20fill%3D%22none%22%20stroke%3D%22%23b68025%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M22%2010v24m7-19c-12-7-17%207-7%207s5%2014-7%207%22%20fill%3D%22none%22%20stroke%3D%22%239a681a%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" alt=""><span class="xp-task-label">Coin Flip</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="iji-run" aria-label="Restore IJI Run" aria-pressed="false"><img class="xp-task-image-icon" src="assets/xp-icons/iji-run.png" alt=""><span class="xp-task-label">IJI Run</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="space-cadet-pinball" aria-label="Restore 3D Pinball" aria-pressed="false"><img class="xp-task-image-icon" src="assets/nostalgia/xp/space-cadet-pinball.png" alt=""><span class="xp-task-label">3D Pinball</span></button>
         <button class="xp-task-button module-task-hidden" type="button" data-window="qube-manager" aria-label="Restore Qube Manager" aria-pressed="false"><img class="xp-task-icon xp-art" src="assets/linux/qubes-logo.png" alt=""><span class="xp-task-label">Qube Manager</span></button>
@@ -1418,7 +1430,25 @@
       <input id="xp-time-slider" type="range" min="0" max="1439" step="1" aria-label="Time of day">
       <div class="xp-time-ends" aria-hidden="true"><span>Midnight</span><span>Noon</span><span>Midnight</span></div>
     </div>
-    <script src="js/lagoon-clock.js?v=moon-1"></script>
+    <script>
+(function(){
+const button=document.getElementById('true-coin-flip'),face=document.getElementById('true-coin-face'),result=document.getElementById('true-coin-result'),backup=document.getElementById('true-coin-backup');
+button.addEventListener('click',async()=>{
+button.disabled=true; result.textContent='Receiving physical entropy…'; face.textContent='?';
+const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),10000);
+try{
+const response=await fetch('https://www.random.org/integers/?num=1&min=0&max=1&col=1&base=10&format=plain&rnd=new',{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+if(!response.ok)throw Error('Entropy unavailable');
+const bit=(await response.text()).trim();if(!/^[01]$/.test(bit))throw Error('Invalid entropy');
+const heads=bit==='0';
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches && face.animate) await face.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(1080deg)'}],{duration:650,easing:'ease-out'}).finished;
+face.textContent=heads?'H':'T';result.textContent=heads?'Heads':'Tails';backup.hidden=true;
+}catch(e){result.textContent='Direct entropy unavailable';backup.hidden=false;const frame=backup.querySelector('iframe');if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;}
+finally{clearTimeout(timeout);button.disabled=false;}
+});
+})();
+</script>
+<script src="js/lagoon-clock.js?v=moon-1"></script>
     <script src="js/lagoon-ocean.js?v=ebb-2"></script>
     <script src="js/matrix-rain.js?v=sky-3"></script>
     <script src="js/aquarium-city.js?v=1"></script>
