@@ -485,47 +485,72 @@
 .jpod-app-view.is-closing { animation: jpod-close .26s ease-in forwards; }
 @keyframes jpod-open { from { transform: scale(.12); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes jpod-close { to { transform: scale(.12); opacity: 0; } }
+.jpod-app-view[data-app="peanut-butter-jelly-time"] {
+  inset: 0;
+  z-index: 13;
+}
 .jpod-banana {
+  position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   flex: 1;
   min-height: 0;
-  background: #fff;
+  background: #000;
+  color: #fff;
 }
-.jpod-banana header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  background: #ffea4b;
-}
-.jpod-banana h3 {
-  margin: 0;
-  font: bold 19px/1.2 Helvetica, Arial, sans-serif;
+.jpod-banana-stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
 }
 .jpod-banana img {
   width: 100%;
   height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
+  transform: scale(1.14);
+  filter: drop-shadow(0 0 1px #777);
+}
+.jpod-banana h3 {
+  margin: 0;
+  padding: 0 14px 10px;
+  color: #fff000;
+  text-align: center;
+  text-transform: uppercase;
+  font: 900 25px/.98 Impact, "Arial Narrow", sans-serif;
 }
 .jpod-banana footer {
-  padding: 10px 16px;
-  background: #241933;
-}
-.jpod-banana audio {
-  display: block;
-  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 13px;
 }
 .jpod-banana button {
-  padding: 7px 12px;
-  border: 1px solid currentColor;
+  min-width: 52px;
+  min-height: 32px;
+  border: 1px solid #666;
   border-radius: 5px;
-  background: transparent;
+  background: #161616;
   color: inherit;
-  font: 14px/1.2 Helvetica, Arial, sans-serif;
+  font: bold 13px Helvetica, Arial, sans-serif;
   cursor: pointer;
+}
+.jpod-banana .jpod-banana-info {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  left: 14px;
+  min-width: 34px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 18px;
+}
+.jpod-banana input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  accent-color: #fff000;
 }
 .jpod-nav {
   position: relative;

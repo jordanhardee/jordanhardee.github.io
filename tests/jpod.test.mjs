@@ -248,7 +248,7 @@ test('The desktop VLC icon opens the iPod on its side playing the film', () => {
 test('iBeer is gone; the App Store is on the first page and shows the iTunes Rewind 2010 charts', () => {
   assert.doesNotMatch(jpod, /ibeer|iBeer/);
   assert.ok(!existsSync(new URL('assets/jpod/ipod/game-ibeer.png', root)));
-  assert.match(jpod, /\['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes', 'appstore'\]/);
+  assert.match(jpod, /\['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes', 'appstore', 'peanut-butter-jelly-time'\]/);
   // Apple's published year-end lists (US), in order. Apple only published ten of each.
   const paid = ['Angry Birds', 'Doodle Jump - BE WARNED: Insanely Addictive!', 'Skee-Ball', 'Bejeweled 2 \\+ Blitz', 'Fruit Ninja', 'Cut the Rope', 'ALL-IN-1 GAMEBOX', 'The Moron Test', 'Plants vs\\. Zombies', 'Pocket God'];
   const free = ['Facebook', 'Angry Birds Lite', 'Words With Friends Free', 'Skype', 'Tap Tap Revenge 3', 'The Weather Channel®', 'Paper Toss', 'Bing', 'ROCK BAND FREE', 'Talking Tom Cat'];

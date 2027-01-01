@@ -142,7 +142,7 @@
     bankrun: { label: 'Bank Run', icon: game('bankrun'), deletable: true },
     'peanut-butter-jelly-time': {
       label: 'Peanut Butter Jelly Time',
-      icon: { stock: `${PBJT}icon.png`, theme: `${PBJT}icon.png` },
+      icon: { stock: `${PBJT}icon.png?v=2`, theme: `${PBJT}icon.png?v=2` },
       app: 'peanut-butter-jelly-time',
     },
     iteleport: { label: 'iTeleport', icon: game('iteleport'), deletable: true },
@@ -172,7 +172,7 @@
     holybible: { label: 'Holy Bible', icon: game('holybible'), xp: 'biblio', deletable: true },
   };
   const JAILBREAK_PAGE = ['winterboard', 'installer', 'redsn0w', 'ifile', 'terminal', 'openssh', 'snes4iphone', 'checkra1n'];
-  const GAMES_PAGE = ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun', 'peanut-butter-jelly-time'];
+  const GAMES_PAGE = ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun'];
   const EXTRA_PAGES = [
     ['iteleport', 'installous', 'parkour', 'pockettanks', 'freemouse', 'onn', 'buzzer', 'labyrinth', 'redegeneration', 're4', 'iemoji', 'pocketgod', 'papijump', 'crazytanks', 'funnypro'],
     ['netflix', 'pgcomics', 'uno', 'spavatar', 'icover', 'crazymouth', 'liquid', 'mim', 'visiontest', 'moviequizzle', 'holybible'],
@@ -182,7 +182,7 @@
   // Store's place in the dock, so the App Store sits on the first page.
   const LAYOUT = {
     pages: [
-      ['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes', 'appstore'],
+      ['mail', 'calendar', 'photos', 'contacts', 'youtube', 'stocks', 'maps', 'weather', 'notes', 'utilities', 'settings', 'itunes', 'appstore', 'peanut-butter-jelly-time'],
       ['rock', 'icy', ...JAILBREAK_PAGE],
       GAMES_PAGE,
       ...EXTRA_PAGES,
@@ -624,6 +624,7 @@
     playSound('unlock');
     resetKnob(false);
     setState('home');
+    goToPage(1);
     arrive();
   }
   function arrive() {
@@ -979,27 +980,41 @@
   // ---------- Apps ----------
   const apps = {
     'peanut-butter-jelly-time'(root) {
-      const heading = el('h3', { text: 'Peanut Butter Jelly Time' });
+      const heading = el('h3', { text: 'It’s Peanut Butter Jelly Time!' });
       const banana = el('img', {
-        src: `${PBJT}dancing-banana.gif`,
+        src: `${PBJT}dancing-banana.gif?v=2`,
         alt: 'The pixel-art Dancing Banana',
         width: '500',
         height: '500',
       });
-      const credits = el('button', {
+      const info = el('button', {
+        class: 'jpod-banana-info',
         type: 'button',
-        text: 'Credits',
+        'aria-label': 'About Peanut Butter Jelly Time',
+        text: 'ⓘ',
         onclick: () => toast('Peanut Butter Jelly Time', 'Dancing Banana by Trym Stene. Original iPhone app by Monkey Prism.'),
       });
-      const audio = el('audio', {
-        src: `${PBJT}peanut-butter-jelly-time.mp3`,
-        controls: '',
-        'aria-label': 'Peanut Butter Jelly Time playback',
+      const audio = el('audio', { src: `${PBJT}peanut-butter-jelly-time.mp3` });
+      const play = el('button', { type: 'button', text: 'Play' });
+      const seek = el('input', { type: 'range', min: '0', max: '0', step: '0.1', value: '0', disabled: '', 'aria-label': 'Playback position' });
+      const start = () => audio.play().catch(() => {});
+
+      play.addEventListener('click', () => {
+        if (audio.paused) start();
+        else audio.pause();
       });
-      root.append(el('section', { class: 'jpod-banana' }, el('header', {}, heading, credits), banana,
-        el('footer', {}, audio)));
-      // The native controls also let visitors start playback if the browser blocks it.
-      audio.play().catch(() => {});
+      seek.addEventListener('input', () => { audio.currentTime = seek.valueAsNumber; });
+      audio.addEventListener('durationchange', () => {
+        seek.disabled = !Number.isFinite(audio.duration);
+        if (!seek.disabled) seek.max = String(audio.duration);
+      });
+      audio.addEventListener('timeupdate', () => { seek.value = String(audio.currentTime); });
+      const updatePlay = () => { play.textContent = audio.paused ? 'Play' : 'Pause'; };
+      ['play', 'pause', 'ended'].forEach(event => audio.addEventListener(event, updatePlay));
+      root.append(el('section', { class: 'jpod-banana' }, info,
+        el('div', { class: 'jpod-banana-stage' }, banana), heading,
+        el('footer', {}, play, seek, audio)));
+      start();
       return () => audio.pause();
     },
     // ---------- App Store, as it looked on iOS 4 ----------
