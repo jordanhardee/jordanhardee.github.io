@@ -92,6 +92,7 @@
   // ---------- The apps on Jordan's iPod (icons cropped from his own screenshots) ----------
   const IPOD = 'assets/jpod/ipod/';
   const JB = 'assets/nostalgia/ios/';
+  const PBJT = 'assets/jpod/peanut-butter-jelly-time/';
   const both = file => ({ stock: `${IPOD}stock-${file}.png`, theme: `${IPOD}theme-${file}.png` });
   const jb = file => ({ stock: `${JB}${file}.png`, theme: `${JB}${file}.png` });
   const game = file => ({ stock: `${IPOD}game-${file}.png`, theme: `${IPOD}game-${file}.png` });
@@ -139,6 +140,11 @@
     imunchies: { label: 'iMunchies', icon: game('imunchies'), deletable: true },
     insults: { label: 'Insults', icon: game('insults'), deletable: true },
     bankrun: { label: 'Bank Run', icon: game('bankrun'), deletable: true },
+    'peanut-butter-jelly-time': {
+      label: 'Peanut Butter Jelly Time',
+      icon: { stock: `${PBJT}icon.png`, theme: `${PBJT}icon.png` },
+      app: 'peanut-butter-jelly-time',
+    },
     iteleport: { label: 'iTeleport', icon: game('iteleport'), deletable: true },
     parkour: { label: 'Parkour Pro', icon: game('parkour'), deletable: true },
     pockettanks: { label: 'Pocket Tanks', icon: game('pockettanks'), deletable: true },
@@ -166,7 +172,7 @@
     holybible: { label: 'Holy Bible', icon: game('holybible'), xp: 'biblio', deletable: true },
   };
   const JAILBREAK_PAGE = ['winterboard', 'installer', 'redsn0w', 'ifile', 'terminal', 'openssh', 'snes4iphone', 'checkra1n'];
-  const GAMES_PAGE = ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun'];
+  const GAMES_PAGE = ['gpsphone', 'ibug', 'maxinjury', 'fs5hockey', 'zippo', '21pro', 'gameloft', 'isoda', 'imilk', 'fragger', 'imunchies', 'insults', 'bankrun', 'peanut-butter-jelly-time'];
   const EXTRA_PAGES = [
     ['iteleport', 'installous', 'parkour', 'pockettanks', 'freemouse', 'onn', 'buzzer', 'labyrinth', 'redegeneration', 're4', 'iemoji', 'pocketgod', 'papijump', 'crazytanks', 'funnypro'],
     ['netflix', 'pgcomics', 'uno', 'spavatar', 'icover', 'crazymouth', 'liquid', 'mim', 'visiontest', 'moviequizzle', 'holybible'],
@@ -972,6 +978,30 @@
 
   // ---------- Apps ----------
   const apps = {
+    'peanut-butter-jelly-time'(root) {
+      const heading = el('h3', { text: 'Peanut Butter Jelly Time' });
+      const banana = el('img', {
+        src: `${PBJT}dancing-banana.gif`,
+        alt: 'The pixel-art Dancing Banana',
+        width: '500',
+        height: '500',
+      });
+      const credits = el('button', {
+        type: 'button',
+        text: 'Credits',
+        onclick: () => toast('Peanut Butter Jelly Time', 'Dancing Banana by Trym Stene. Original iPhone app by Monkey Prism.'),
+      });
+      const audio = el('audio', {
+        src: `${PBJT}peanut-butter-jelly-time.mp3`,
+        controls: '',
+        'aria-label': 'Peanut Butter Jelly Time playback',
+      });
+      root.append(el('section', { class: 'jpod-banana' }, el('header', {}, heading, credits), banana,
+        el('footer', {}, audio)));
+      // The native controls also let visitors start playback if the browser blocks it.
+      audio.play().catch(() => {});
+      return () => audio.pause();
+    },
     // ---------- App Store, as it looked on iOS 4 ----------
     // A museum piece: Apple's own iTunes Rewind 2010 year-end charts for
     // iPhone and iPod touch (US store, published December 9, 2010). Apple
